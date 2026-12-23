@@ -2,6 +2,13 @@
 
 Dernière mise à jour : 23 décembre 2026.
 
+## Pour reprendre avec Claude Code
+
+1. Travailler sur la branche `parcours-lecons`.
+2. Commencer par l'étape Supabase, puis le connecteur Claude.
+3. Le propriétaire débute avec ces outils : avancer une étape à la fois, avec des mots simples, et lui dire exactement où cliquer.
+4. Montrer la migration avant de l'appliquer. Vérifier que l'ordinateur est relié au bon compte Supabase : l'ancien contient d'autres projets, à ne pas toucher.
+
 ## Où on en est
 
 La nouvelle version est sur la branche `parcours-lecons`. `main` contient encore l'ancienne app React.
@@ -50,19 +57,21 @@ npx supabase db push --dry-run              # vérifier ce qui sera appliqué
 npx supabase db push
 ```
 
-## Étape suivante : créer un cours par photo, dans l'app
+## Étape suivante : le connecteur Claude
 
-But : tout se passe dans StudyAI. On appuie sur Ajouter, on prend la photo, le cours apparaît.
+But : prendre une leçon en photo dans l'app Claude, écrire « ajoute ce cours », et la retrouver dans StudyAI. Sans copier-coller, sans API payante, avec un abonnement Claude Pro.
 
-1. **Fonction Supabase** `supabase/functions/create-course/` : reçoit le texte ou les photos, appelle l'IA, renvoie le JSON du cours.
-2. **IA de départ** : `glm-4.6v-flash` de Zhipu (open.bigmodel.cn), gratuite et accessible en Chine. API au format OpenAI, donc l'adresse, le modèle et la clé sont des réglages : on peut passer à `glm-4.6v` ou à un modèle Qwen sans changer le code.
-3. **Clé secrète** `AI_API_KEY` : dans les secrets de Supabase, saisie par le propriétaire. Jamais dans le site, le dépôt ou une conversation.
-4. **Protection** : la fonction exige un utilisateur connecté, limite le nombre de cours par jour, le nombre de photos (4) et leur taille.
-5. **Photos** : réduites sur le téléphone avant l'envoi. Bouton appareil photo et bouton galerie. Elles ne sont pas conservées.
-6. **Qualité** : réponse validée par `parseCourse` et par l'alignement du pinyin (`tokenizer.js`), avec une seule nouvelle tentative qui indique l'erreur. L'élève relit et corrige le cours avant de l'ajouter.
-7. **À faire en premier** : comparer `glm-4.6v-flash`, `glm-4.6v` et un modèle Qwen sur 3 vraies photos (texte, pinyin, traduction), puis choisir.
+1. **Serveur MCP distant** dans une fonction Supabase (`supabase/functions/mcp/`), relié à Claude comme connecteur personnalisé.
+2. **Deux outils** :
+   - `ajouter_cours` : reçoit le cours en JSON (`title`, `sentences`, `words`, `grammar`). Sa description reprend les règles de `COURSE_PROMPT` ;
+   - `lister_cours` : titres des cours déjà présents, pour éviter les doublons.
+3. **Pas de photo à transférer.** Claude lit la photo dans la conversation et envoie seulement le JSON.
+4. **Validation** avec `parseCourse`. En cas d'erreur, répondre ce qui manque, pour que Claude corrige tout seul.
+5. **Sécurité** : la fonction est publique sur Internet, donc elle exige une authentification et n'écrit que dans le compte du propriétaire. Vérifier dans la documentation de Claude ce que Pro permet (en-tête fixe ou OAuth). Aucun secret dans le dépôt.
+6. **Dans l'app** : les nouveaux cours arrivent à l'ouverture et au retour au premier plan. L'onglet Ajouter explique la marche à suivre. Le copier-coller reste en secours.
+7. **À tester tôt, avant de tout construire** : un connecteur minimal, appelé depuis l'app Claude du téléphone avec une vraie photo.
 
-Le copier-coller reste en secours. Dans Claude, la page continue d'utiliser Claude.
+Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app. Voir https://code.claude.com/docs/en/legal-and-compliance.
 
 ## Ensuite
 
@@ -71,8 +80,10 @@ Le copier-coller reste en secours. Dans Claude, la page continue d'utiliser Clau
 
 ## Décisions
 
-| Sujet                             | Choix                                                 | Raison                                                            |
-| --------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| Création des cours hors de Claude | API d'une IA chinoise, derrière une fonction Supabase | Tout se passe dans l'app, gratuit ou presque, accessible en Chine |
-| Technique                         | Modules ES, sans framework                            | Rien à compiler, facile à lire                                    |
-| Cœurs (vies)                      | Pas de cœurs                                          | Se tromper fait partie de l'apprentissage                         |
+| Sujet                             | Choix                                             | Raison                                         |
+| --------------------------------- | ------------------------------------------------- | ---------------------------------------------- |
+| Création des cours hors de Claude | Connecteur Claude (MCP), copier-coller en secours | Marche avec l'abonnement Pro, sans API payante |
+| Technique                         | Modules ES, sans framework                        | Rien à compiler, facile à lire                 |
+| Cœurs (vies)                      | Pas de cœurs                                      | Se tromper fait partie de l'apprentissage      |
+| IA gratuites (GLM Flash, etc.)    | Écartées                                          | Qualité jugée insuffisante par le propriétaire |
+| API Claude payante                | Écartée pour l'instant                            | Coût ; Pro n'inclut pas de crédits API         |
