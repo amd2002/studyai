@@ -1,0 +1,63 @@
+import { speak } from '../../services/audio.js';
+import { html } from '../html.js';
+import { mountStimulus, renderStimulus } from './stimulus.js';
+
+const chipLabel = (chip) => html`${chip.zh}<small>${chip.py}</small>`;
+
+export const order = {
+  action: 'Vérifier',
+  /** Le chinois admet parfois plusieurs ordres : l'élève peut valider sa version. */
+  canOverride: (exercise) => !exercise.stimulus.listen,
+
+  render: ({ stimulus, chips }) =>
+    html` ${renderStimulus(stimulus)}
+      <div class="answer-line" aria-label="Ta réponse"></div>
+      <div class="chips">
+        ${chips.map(
+          (chip, i) =>
+            html`<button class="card-button chip" data-chip="${i}" lang="zh">
+              ${chipLabel(chip)}
+            </button>`,
+        )}
+      </div>`,
+
+  mount(root, exercise, controls) {
+    const line = root.querySelector('.answer-line');
+    const chips = [...root.querySelectorAll('[data-chip]')];
+    let picked = [];
+
+    const check = () => {
+      root.querySelectorAll('.chip').forEach((chip) => (chip.disabled = true));
+      return picked.map((i) => exercise.chips[i].zh).join('') === exercise.answer;
+    };
+
+    const update = () => {
+      line.innerHTML = picked
+        .map(
+          (i) =>
+            html`<button class="card-button chip" data-picked="${i}" lang="zh">
+              ${chipLabel(exercise.chips[i])}
+            </button>`,
+        )
+        .join('');
+      chips.forEach((chip, i) => chip.classList.toggle('is-used', picked.includes(i)));
+      if (picked.length) controls.ready(check);
+      else controls.notReady();
+    };
+
+    chips.forEach((chip, i) =>
+      chip.addEventListener('click', () => {
+        picked.push(i);
+        if (!exercise.stimulus.listen) speak(exercise.chips[i].zh);
+        update();
+      }),
+    );
+    line.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-picked]');
+      if (!chip) return;
+      picked = picked.filter((i) => i !== Number(chip.dataset.picked));
+      update();
+    });
+    mountStimulus(root, exercise.stimulus, controls);
+  },
+};

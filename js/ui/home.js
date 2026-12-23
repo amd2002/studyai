@@ -1,0 +1,184 @@
+import { dayKey } from '../core/dates.js';
+import { LESSON_INFO, PATH, isChestReady, nextLessonId, stepId } from '../core/path.js';
+import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
+import { uniqueBy } from '../core/random.js';
+import { effectsEnabled } from '../services/effects.js';
+import { getCourses, getProgress, getSyncStatus } from '../services/store.js';
+import { entry, speechBubble } from './components.js';
+import { html } from './html.js';
+import { TAB_ICONS, bookIcon, chestIcon } from './icons.js';
+import { streakUnit } from './labels.js';
+import { mascot } from './mascot.js';
+
+/** Écran d'accueil et ses onglets. Affichage seulement : les actions sont dans main.js. */
+const TABS = [
+  { id: 'path', name: 'Parcours' },
+  { id: 'words', name: 'Mots' },
+  { id: 'add', name: 'Ajouter' },
+  { id: 'profile', name: 'Profil' },
+];
+const THEMES = ['red', 'teal', 'blue', 'ochre'];
+const STEP_HEIGHT = 162;
+/** Position horizontale (%) de chaque étape : c'est ce qui fait serpenter le parcours. */
+const STEP_POSITIONS = [50, 68, 74, 54, 32, 26, 42, 64, 50];
+const STRENGTH_BARS = [1, 2, 3, 4, 5];
+const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const SYNC_LABELS = {
+  local: 'Progression gardée sur cet appareil.',
+  synced: 'Progression sauvegardée sur ton compte.',
+  error: 'La sauvegarde sur ton compte a échoué. Ta progression reste sur cet appareil.',
+};
+
+/* ---------- Parcours ---------- */
+
+function lessonStep(id, step, progress, isNext) {
+  const { name, sign } = LESSON_INFO[step.number];
+  const state = [progress.done[id] && 'is-done', isNext && 'is-next'].filter(Boolean).join(' ');
+  return {
+    className: `step ${state}`,
+    data: html`data-lesson="${id}"`,
+    content: html`${isNext && html`<em>Commencer</em>`} <i lang="zh" aria-hidden="true">${sign}</i
+      ><span>${name}</span>`,
+  };
+}
+
+function chestStep(id, step, courseId, progress) {
+  const isOpen = Boolean(progress.done[id]);
+  const isReady = isChestReady(progress, courseId, step);
+  const state = isOpen ? '' : isReady ? 'is-ready' : 'is-closed';
+  const label = isOpen ? 'Ouvert' : isReady ? 'Ouvre-moi' : 'Coffre';
+  return {
+    className: `step chest ${state}`,
+    data: html`data-chest="${step.key}" data-course="${courseId}"`,
+    content: html`${chestIcon(isOpen)}<span>${label}</span>`,
+  };
+}
+
+function coursePath(course, courseIndex, progress, nextId) {
+  const isMirrored = courseIndex % 2 === 1;
+  const steps = PATH.map((step, i) => {
+    const isLesson = step.type === 'lesson';
+    const id = stepId(course.id, isLesson ? step.number : step.key);
+    const { className, data, content } = isLesson
+      ? lessonStep(id, step, progress, id === nextId)
+      : chestStep(id, step, course.id, progress);
+    const left = isMirrored ? 100 - STEP_POSITIONS[i] : STEP_POSITIONS[i];
+    return html`<button class="${className}" style="left:${left}%;top:${i * STEP_HEIGHT}px" ${data}>
+      ${content}
+    </button>`;
+  });
+
+  return html`<section class="theme-${THEMES[courseIndex % THEMES.length]}">
+    <div class="course-banner">
+      <div>
+        <h2>${course.title.fr}</h2>
+        <p lang="zh">${course.title.zh}</p>
+        <p class="pinyin">${course.title.py}</p>
+      </div>
+      <button data-read="${course.id}" aria-label="Relire le cours">${bookIcon}</button>
+    </div>
+    <div class="path" style="height:${PATH.length * STEP_HEIGHT}px">
+      ${steps}
+      <div class="path-mascot ${isMirrored ? 'is-right' : ''}">
+        ${mascot(isMirrored ? 'happy' : 'idle')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function pathTab(progress) {
+  const courses = getCourses();
+  const nextId = nextLessonId(progress, courses);
+  return html`${courses.map((course, i) => coursePath(course, i, progress, nextId))}`;
+}
+
+/* ---------- Mots ---------- */
+
+function reviewMessage(dueCount, seenCount) {
+  if (dueCount)
+    return `${dueCount} ${dueCount > 1 ? 'mots sont' : 'mot est'} à revoir aujourd’hui.`;
+  if (seenCount) return 'Rien d’urgent. Tu peux quand même renforcer tes mots les plus fragiles.';
+  return 'Fais une première leçon et tes mots à revoir arriveront ici.';
+}
+
+function wordRow(word, level) {
+  return html`<div class="word-row">
+    <div>${entry(word, 'small')}</div>
+    <div class="strength" role="img" aria-label="Niveau ${Math.min(5, level)} sur 5">
+      ${STRENGTH_BARS.map((bar) => html`<b class="${level >= bar ? 'is-on' : ''}"></b>`)}
+    </div>
+  </div>`;
+}
+
+function wordsTab(progress) {
+  const words = uniqueBy(
+    getCourses().flatMap((course) => course.words),
+    (word) => word.zh,
+  );
+  const seen = words.filter((word) => progress.words[word.zh]);
+  const dueCount = seen.filter((word) => isDue(progress.words[word.zh])).length;
+  return html` ${speechBubble(html`<p>${reviewMessage(dueCount, seen.length)}</p>`)}
+    <button class="button-primary" data-action="review" ${!seen.length && html`disabled`}>
+      ${dueCount ? 'Réviser maintenant' : 'Renforcer mes mots'}
+    </button>
+    <h2 class="section-title">Tes ${words.length} mots</h2>
+    ${words.map((word) => wordRow(word, progress.words[word.zh]?.l ?? 0))}`;
+}
+
+/* ---------- Profil ---------- */
+
+function weekRow(progress) {
+  const mondayOffset = -((new Date().getDay() + 6) % 7);
+  return html`<div class="week">
+    ${WEEK_DAYS.map((name, i) => {
+      const isActive = progress.days[dayKey(mondayOffset + i)];
+      return html`<div>${name}<i class="${isActive ? 'is-on' : ''}"></i></div>`;
+    })}
+  </div>`;
+}
+
+function profileTab(progress) {
+  const xpToday = progress.days[dayKey()] ?? 0;
+  const isReached = xpToday >= DAILY_GOAL;
+  const count = streak(progress);
+  const lessonsDone = Object.keys(progress.done).filter((id) => /-\d$/.test(id)).length;
+  return html` <div class="profile-mascot">${mascot(isReached ? 'happy' : 'idle')}</div>
+    <h2 class="section-title">${isReached ? 'Objectif du jour atteint' : 'Objectif du jour'}</h2>
+    <div class="progress">
+      <i style="width:${Math.min(100, (100 * xpToday) / DAILY_GOAL)}%"></i>
+    </div>
+    <p>${xpToday} sur ${DAILY_GOAL} XP</p>
+    <div class="figures">
+      <div><b>${count}</b>${streakUnit(count)}</div>
+      <div><b>${progress.xp}</b>XP au total</div>
+      <div><b>${lessonsDone}</b>${lessonsDone > 1 ? 'leçons finies' : 'leçon finie'}</div>
+    </div>
+    <h2 class="section-title">Cette semaine</h2>
+    ${weekRow(progress)}
+    <button class="button-outline is-wide" data-action="effects">
+      Effets sonores : ${effectsEnabled() ? 'activés' : 'coupés'}
+    </button>
+    <p class="note">Caractères bien écrits de mémoire : ${countAcquired(progress.hz)}</p>
+    <p class="note">${SYNC_LABELS[getSyncStatus()]}</p>
+    <p class="note">Tracés : Hanzi Writer et Make Me a Hanzi (licence Arphic).</p>`;
+}
+
+/* ---------- Ensemble ---------- */
+
+const TAB_CONTENT = { path: pathTab, words: wordsTab, profile: profileTab };
+
+export function renderHome(activeTab) {
+  const progress = getProgress();
+  document.getElementById('streak').textContent = streak(progress);
+  document.getElementById('xp').textContent = progress.xp;
+  document.getElementById('acquired').textContent = countAcquired(progress.words);
+  document.getElementById('home').innerHTML = String(TAB_CONTENT[activeTab](progress));
+  document.getElementById('tabs').innerHTML = String(
+    html`${TABS.map(
+      ({ id, name }) =>
+        html`<button data-tab="${id}" ${id === activeTab && html`aria-current="page"`}>
+          <svg viewBox="0 0 28 28" aria-hidden="true">${TAB_ICONS[id]}</svg>${name}
+        </button>`,
+    )}`,
+  );
+}

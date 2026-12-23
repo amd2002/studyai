@@ -1,0 +1,55 @@
+const BASE_XP = 10;
+const PERFECT_BONUS = 5;
+
+/** Avancement dans une leçon. Un exercice raté revient à la fin, jusqu'à être réussi. */
+export class Session {
+  constructor({ exercises, lessonId = null, index = 0, mistakes = 0 }) {
+    this.exercises = [...exercises];
+    this.lessonId = lessonId;
+    this.index = index;
+    this.mistakes = mistakes;
+    /** @type {boolean | null} null tant que l'exercice n'est pas corrigé */
+    this.result = null;
+  }
+
+  get current() {
+    return this.exercises[this.index] ?? null;
+  }
+
+  get isFinished() {
+    return this.index >= this.exercises.length;
+  }
+
+  get ratio() {
+    return this.exercises.length ? this.index / this.exercises.length : 1;
+  }
+
+  get xp() {
+    return BASE_XP + (this.mistakes ? 0 : PERFECT_BONUS);
+  }
+
+  answer(correct) {
+    this.result = correct;
+  }
+
+  advance() {
+    if (this.result === false) {
+      this.mistakes++;
+      this.exercises.push(Session.retryOf(this.current));
+    }
+    this.result = null;
+    this.index++;
+  }
+
+  static retryOf(exercise) {
+    const retry = { ...exercise, isRetry: true };
+    return exercise.kind === 'write'
+      ? { ...retry, withModel: true, prompt: 'Repasse sur le caractère' }
+      : retry;
+  }
+
+  toJSON() {
+    const { exercises, lessonId, index, mistakes } = this;
+    return { exercises, lessonId, index, mistakes };
+  }
+}

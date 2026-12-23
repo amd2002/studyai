@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildLesson, buildReview } from '../js/core/exercises.js';
+import { LESSON, PATH, isChestReady, nextLessonId } from '../js/core/path.js';
+import { emptyProgress } from '../js/core/progress.js';
+import { Session } from '../js/core/session.js';
+import { SEED_COURSES as courses } from '../js/data/seed-courses.js';
+
+const REPEATS = 25; // Les leçons sont tirées au hasard.
+const progressWithWords = () => {
+  const progress = emptyProgress();
+  for (const { words } of courses)
+    for (const { zh } of words) progress.words[zh] = { l: 1, d: '2020-01-01', t: 0 };
+  return progress;
+};
+
+function assertSolvable(exercise) {
+  if (exercise.kind === 'choice') {
+    assert.ok(exercise.options.some((option) => option.zh === exercise.answer));
+    assert.equal(exercise.options.length, 4);
+    for (const key of ['zh', 'fr']) {
+      assert.equal(new Set(exercise.options.map((option) => option[key])).size, 4, exercise.answer);
+    }
+  }
+  if (exercise.kind === 'order') {
+    const chips = exercise.chips.map((chip) => chip.zh).sort((a, b) => b.length - a.length);
+    const letters = [...chips.join('')].sort().join('');
+    for (const char of exercise.answer) assert.ok(letters.includes(char));
+    assert.ok(exercise.chips.length <= 15);
+  }
+  if (exercise.kind === 'pairs')
+    assert.equal(new Set(exercise.left.map((w) => w.fr)).size, exercise.left.length);
+}
+
+test('toutes les leçons de tous les cours ont une solution', () => {
+  for (const progress of [emptyProgress(), progressWithWords()]) {
+    for (const canListen of [true, false]) {
+      for (const course of courses) {
+        for (const number of Object.values(LESSON)) {
+          for (let i = 0; i < REPEATS; i++) {
+            const exercises = buildLesson(course, number, { courses, progress, canListen });
+            assert.ok(exercises.length >= 9, `${course.id}-${number} : ${exercises.length}`);
+            exercises.forEach(assertSolvable);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('sans son, aucune question de mots ne demande d’écouter', () => {
+  const exercises = buildLesson(courses[0], LESSON.WORDS_1, {
+    courses,
+    progress: emptyProgress(),
+    canListen: false,
+  });
+  assert.ok(exercises.every((exercise) => !exercise.stimulus?.listen));
+});
+
+test('la révision ne propose que des mots déjà vus', () => {
+  assert.deepEqual(buildReview({ courses, progress: emptyProgress(), canListen: true }), []);
+  const progress = emptyProgress();
+  progress.words.附近 = { l: 0, d: '2020-01-01', t: 0 };
+  const [exercise] = buildReview({ courses, progress, canListen: true });
+  assert.equal(exercise.practises, '附近');
+});
+
+test('un exercice raté revient à la fin, avec le modèle pour l’écriture', () => {
+  const session = new Session({
+    exercises: [{ kind: 'write', withModel: false }, { kind: 'choice' }],
+  });
+  session.answer(false);
+  session.advance();
+  assert.equal(session.exercises.length, 3);
+  assert.equal(session.exercises[2].withModel, true);
+  session.advance();
+  session.answer(true);
+  session.advance();
+  assert.ok(session.isFinished);
+  assert.equal(session.xp, 10);
+});
+
+test('le coffre attend toutes ses leçons', () => {
+  const progress = emptyProgress();
+  const chest = PATH.find((step) => step.key === 'c0');
+  assert.equal(nextLessonId(progress, courses), 's1-0');
+  progress.done = { 's1-0': 1, 's1-1': 1 };
+  assert.equal(isChestReady(progress, 's1', chest), false);
+  assert.equal(nextLessonId(progress, courses), 's1-6');
+  progress.done['s1-6'] = 1;
+  assert.equal(isChestReady(progress, 's1', chest), true);
+});

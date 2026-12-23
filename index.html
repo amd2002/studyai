@@ -1,15 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#080810" />
-    <title>汉字圈</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="汉字圈" />
+    <meta charset="utf-8" />
+    <title>StudyAI chinois</title>
+    <meta
+      name="claude:search"
+      content="Application pour apprendre le chinois avec ses propres cours, en leçons courtes et ludiques : choix, paires, phrases à remettre en ordre, textes à trous, écoute, tracé des caractères au doigt, coffres, XP et série de jours. On ajoute un cours par texte ou photo et Claude en fait une unité. Parcours vertical de boutons ronds en relief, onglets en bas, petite chèvre à écharpe rouge comme mascotte. Similaire à Duolingo."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d93a1c" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/lesson.css" />
+    <link rel="stylesheet" href="css/mascot.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="top-bar">
+      <h1 class="visually-hidden">StudyAI chinois</h1>
+      <div class="top-bar-content">
+        <div class="counter">
+          <svg viewBox="0 0 28 28" role="img" aria-label="Jours de suite">
+            <path
+              d="M14 2c1 5 9 8 9 15a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 4 2 4 3-3 1-7 3-11"
+              fill="#f0622b"
+            />
+            <path d="M14 13c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7" fill="#ffc43d" />
+          </svg>
+          <span id="streak">0</span>
+        </div>
+        <div class="counter">
+          <svg viewBox="0 0 28 28" role="img" aria-label="XP au total">
+            <path
+              d="M16 2L5 16h8l-2 10 12-15h-8z"
+              fill="#ffc43d"
+              stroke="#d99a00"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span id="xp">0</span>
+        </div>
+        <div class="counter">
+          <svg viewBox="0 0 28 28" role="img" aria-label="Mots acquis">
+            <rect x="3" y="3" width="22" height="22" rx="6" fill="#d93a1c" />
+            <path
+              d="M8 9h12M14 6v3M10 13h8l-4 3v6M8 17h12"
+              stroke="#fff"
+              stroke-width="2.2"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span id="acquired">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="home"></main>
+
+    <nav class="tab-bar" aria-label="Onglets"><div id="tabs"></div></nav>
+
+    <div id="overlay" role="dialog" aria-modal="true" aria-label="Leçon" hidden>
+      <div class="overlay-top">
+        <button id="overlay-close" aria-label="Fermer">×</button>
+        <div id="overlay-progress" class="progress"><i id="overlay-progress-bar"></i></div>
+      </div>
+      <div id="overlay-body"></div>
+      <div id="overlay-footer" class="overlay-footer">
+        <div>
+          <div id="feedback" role="status" hidden></div>
+          <button id="primary-action" class="button-primary"></button>
+          <button id="secondary-action" class="button-link" hidden></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" hidden></div>
+
+    <script src="vendor/hanzi-writer.min.js"></script>
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>

@@ -1,10 +1,5 @@
 node_modules/
 dist/
-dev-dist/
 .env
 .env.local
-.DS_Store
-.vscode/
-.idea/
-supabase/.branches/
-supabase/.temp/
+__pycache__/

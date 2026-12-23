@@ -1,0 +1,296 @@
+import { LESSON } from './path.js';
+import { isDue } from './progress.js';
+import { draw, shuffle, uniqueBy } from './random.js';
+import { findTokens, isHan, tokenize, wordsOf } from './tokenizer.js';
+
+/**
+ * Fabrique les exercices. Un exercice est un objet simple (sérialisable), sans affichage.
+ *
+ * @typedef {import('./course.js').Course} Course
+ * @typedef {import('./course.js').Entry} Entry
+ * @typedef {{ courses: Course[], progress: import('./progress.js').Progress, canListen: boolean }} Context
+ */
+
+const OPTIONS = 4;
+const PAIRS = 5;
+const MAX_WORDS_TO_ORDER = 12;
+const EXTRA_CHIPS = 3;
+const OLD_WORDS_PER_LESSON = 2;
+const REVIEW_LENGTH = 12;
+const CHARACTERS_PER_LESSON = 5;
+const LEVEL_WITHOUT_MODEL = 2;
+
+/* ---------- Briques ---------- */
+
+/** Quatre choix sans ambiguïté : ni deux fois le même chinois, ni deux fois le même sens. */
+function optionsFor(answer, ...pools) {
+  const candidates = pools.flatMap((pool) => shuffle(pool));
+  const distinct = uniqueBy(
+    uniqueBy([answer, ...candidates], (e) => e.zh),
+    (e) => e.fr,
+  );
+  return shuffle(distinct.slice(0, OPTIONS));
+}
+
+const allWords = (courses) => courses.flatMap((course) => course.words);
+
+const choice = (fields) => ({ kind: 'choice', ...fields });
+
+const wordToFrench = (word, course, { courses }) =>
+  choice({
+    prompt: 'Que veut dire ce mot ?',
+    stimulus: { word },
+    options: optionsFor(word, course.words, allWords(courses)),
+    optionsIn: 'fr',
+    answer: word.zh,
+    reveal: word,
+    practises: word.zh,
+  });
+
+const frenchToWord = (word, course, { courses }) =>
+  choice({
+    prompt: `Comment dit-on « ${word.fr} » ?`,
+    stimulus: {},
+    options: optionsFor(word, course.words, allWords(courses)),
+    optionsIn: 'zh',
+    answer: word.zh,
+    reveal: word,
+    practises: word.zh,
+  });
+
+const hearWord = (word, course, context) => ({
+  ...wordToFrench(word, course, context),
+  prompt: 'Quel mot entends-tu ?',
+  stimulus: { listen: word },
+});
+
+const sentenceToFrench = (sentence, course) =>
+  choice({
+    prompt: 'Que veut dire cette phrase ?',
+    stimulus: { sentence },
+    options: optionsFor(sentence, course.sentences),
+    optionsIn: 'fr',
+    answer: sentence.zh,
+    reveal: sentence,
+  });
+
+const hearSentence = (sentence, course) => ({
+  ...sentenceToFrench(sentence, course),
+  prompt: 'Écoute. Que veut dire la phrase ?',
+  stimulus: { listen: sentence },
+});
+
+function orderSentence(sentence, course, { listen = false } = {}) {
+  const words = wordsOf(sentence);
+  const used = new Set(words.map((word) => word.zh));
+  const others = uniqueBy(shuffle(course.sentences.flatMap(wordsOf)), (word) => word.zh);
+  const extras = others.filter((word) => !used.has(word.zh)).slice(0, EXTRA_CHIPS);
+  return {
+    kind: 'order',
+    prompt: listen ? 'Écoute et remets la phrase en ordre' : 'Traduis en chinois',
+    stimulus: listen ? { listen: sentence } : { fr: sentence.fr },
+    chips: shuffle([...words, ...extras]).map(({ zh, py }) => ({ zh, py })),
+    answer: words.map((word) => word.zh).join(''),
+    reveal: sentence,
+  };
+}
+
+/** null si le mot à cacher ne correspond pas à un découpage propre de la phrase. */
+function fillGap(sentence, answer, options, practises) {
+  if (!findTokens(tokenize(sentence), answer).size) return null;
+  return choice({
+    prompt: 'Complète la phrase',
+    stimulus: { sentence, gap: answer, fr: sentence.fr },
+    options,
+    optionsIn: 'zh',
+    answer,
+    reveal: sentence,
+    ...(practises && { practises }),
+  });
+}
+
+function fillWord(word, course, { courses }) {
+  const options = optionsFor(word, course.words, allWords(courses));
+  for (const sentence of shuffle(course.sentences)) {
+    const exercise = sentence.zh.includes(word.zh) && fillGap(sentence, word.zh, options, word.zh);
+    if (exercise) return exercise;
+  }
+  return null;
+}
+
+function matchPairs(words) {
+  const chosen = uniqueBy(shuffle(words), (word) => word.fr).slice(0, PAIRS);
+  return {
+    kind: 'pairs',
+    prompt: 'Associe les paires',
+    left: shuffle(chosen),
+    right: shuffle(chosen),
+  };
+}
+
+const writeCharacter = (char, word, withModel) => ({
+  kind: 'write',
+  prompt: withModel ? 'Repasse sur le caractère' : 'Écris-le de mémoire',
+  char,
+  withModel,
+  reveal: word,
+});
+
+const isShort = (sentence) => wordsOf(sentence).length <= MAX_WORDS_TO_ORDER;
+
+/** Alterne les façons de travailler un mot, pour varier la leçon. */
+function wordExercise(word, course, context, index) {
+  const types = [wordToFrench, frenchToWord, context.canListen ? hearWord : wordToFrench];
+  return types[index % types.length](word, course, context);
+}
+
+const compact = (list) => list.filter(Boolean);
+
+/* ---------- Leçons ---------- */
+
+function wordsLesson(words, course, context) {
+  const exercises = words.map((word, i) => wordExercise(word, course, context, i));
+  if (words.length > 2) exercises.splice(4, 0, matchPairs(words));
+  const gaps = shuffle(words)
+    .slice(0, 4)
+    .map((word) => fillWord(word, course, context));
+  return [...exercises, ...compact(gaps)];
+}
+
+function sentencesLesson(course) {
+  const short = course.sentences.filter(isShort);
+  const toRead = draw(course.sentences, 5);
+  const toOrder = draw(short.length ? short : course.sentences, 5);
+  return toRead.flatMap((sentence, i) => [
+    sentenceToFrench(sentence, course),
+    orderSentence(toOrder[i], course),
+  ]);
+}
+
+function grammarLesson(course, { courses }) {
+  const toOption = (point) => ({ zh: point.keyword, py: '', fr: point.fr });
+  const keywords = courses.flatMap((c) => c.grammar).map(toOption);
+  const points = course.grammar.flatMap((point) => {
+    const sentence = course.sentences[point.sentence];
+    return compact([
+      { kind: 'grammar', point, sentence },
+      fillGap(sentence, point.keyword, optionsFor(toOption(point), keywords)),
+      isShort(sentence) ? orderSentence(sentence, course) : sentenceToFrench(sentence, course),
+    ]);
+  });
+  const practice = draw(course.sentences.filter(isShort), 3);
+  return [...points, ...practice.map((sentence) => orderSentence(sentence, course))];
+}
+
+const listeningLesson = (course, context) => [
+  ...draw(course.words, 5).map((word) => hearWord(word, course, context)),
+  ...draw(course.sentences.filter(isShort), 4).map((s) =>
+    orderSentence(s, course, { listen: true }),
+  ),
+  ...draw(course.sentences, 3).map((sentence) => hearSentence(sentence, course)),
+];
+
+const summaryLesson = (course, context) =>
+  shuffle(
+    compact([
+      ...draw(course.words, 5).map((word, i) => wordExercise(word, course, context, i)),
+      matchPairs(course.words),
+      ...draw(course.sentences.filter(isShort), 3).map((s) => orderSentence(s, course)),
+      ...draw(course.sentences, 2).map((sentence) => hearSentence(sentence, course)),
+      ...shuffle(course.words)
+        .slice(0, 3)
+        .map((word) => fillWord(word, course, context)),
+    ]),
+  );
+
+/** Chaque caractère est tracé avec le modèle, puis redemandé de mémoire un peu plus tard. */
+function writingLesson(course, { progress }) {
+  const wordByChar = new Map();
+  for (const word of course.words) {
+    for (const char of word.zh) {
+      if (isHan(char) && !wordByChar.has(char)) wordByChar.set(char, word);
+    }
+  }
+  const priority = (char) => {
+    const memory = progress.hz[char];
+    if (!memory) return 1;
+    return isDue(memory) ? 0 : 2 + memory.l;
+  };
+  const chars = shuffle([...wordByChar.keys()])
+    .sort((a, b) => priority(a) - priority(b))
+    .slice(0, CHARACTERS_PER_LESSON);
+
+  const write = (char, withModel) => writeCharacter(char, wordByChar.get(char), withModel);
+  const exercises = chars.flatMap((char, i) =>
+    compact([
+      (progress.hz[char]?.l ?? 0) < LEVEL_WITHOUT_MODEL && write(char, true),
+      i > 0 && write(chars[i - 1], false),
+    ]),
+  );
+  if (chars.length) exercises.push(write(chars.at(-1), false));
+  return exercises;
+}
+
+/* ---------- Révision des mots déjà vus ---------- */
+
+/** Mots déjà travaillés : d'abord ceux à revoir aujourd'hui, puis les plus fragiles. */
+function seenWords({ courses, progress }, isExcluded = () => false) {
+  const items = courses.flatMap((course) => course.words.map((word) => ({ word, course })));
+  const seen = uniqueBy(items, ({ word }) => word.zh).filter(
+    ({ word }) => progress.words[word.zh] && !isExcluded(word),
+  );
+  const rank = ({ word }) => {
+    const memory = progress.words[word.zh];
+    return isDue(memory) ? -1 : memory.l;
+  };
+  return shuffle(seen).sort((a, b) => rank(a) - rank(b));
+}
+
+function mixOldWords(exercises, course, context) {
+  const own = new Set(course.words.map((word) => word.zh));
+  const old = seenWords(context, (word) => own.has(word.zh)).slice(0, OLD_WORDS_PER_LESSON);
+  const result = [...exercises];
+  old.forEach((item, i) => {
+    const exercise = wordExercise(item.word, item.course, context, i);
+    result.splice(Math.min(result.length, 5 + i * 4), 0, { ...exercise, fromOldCourse: true });
+  });
+  return result;
+}
+
+/** @param {Context} context */
+export function buildLesson(course, number, context) {
+  const half = Math.ceil(course.words.length / 2);
+  switch (number) {
+    case LESSON.WORDS_1:
+      return mixOldWords(
+        wordsLesson(course.words.slice(0, half), course, context),
+        course,
+        context,
+      );
+    case LESSON.WORDS_2:
+      return mixOldWords(wordsLesson(course.words.slice(half), course, context), course, context);
+    case LESSON.SENTENCES:
+      return mixOldWords(sentencesLesson(course), course, context);
+    case LESSON.GRAMMAR:
+      return mixOldWords(grammarLesson(course, context), course, context);
+    case LESSON.LISTENING:
+      return mixOldWords(listeningLesson(course, context), course, context);
+    case LESSON.SUMMARY:
+      return mixOldWords(summaryLesson(course, context), course, context);
+    case LESSON.WRITING:
+      return writingLesson(course, context);
+    default:
+      throw new Error(`Leçon inconnue : ${number}`);
+  }
+}
+
+/** @param {Context} context */
+export function buildReview(context) {
+  const items = seenWords(context).slice(0, REVIEW_LENGTH);
+  const exercises = items.map(({ word, course }, i) => {
+    const gap = i % 4 === 3 ? fillWord(word, course, context) : null;
+    return gap ?? wordExercise(word, course, context, i);
+  });
+  if (items.length >= PAIRS) exercises.splice(5, 0, matchPairs(items.map((item) => item.word)));
+  return exercises;
+}

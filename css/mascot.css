@@ -1,0 +1,74 @@
+.mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.mascot-head {
+  animation: mascot-breathe 3.4s ease-in-out infinite;
+}
+.mascot-eyes {
+  animation: mascot-blink 4.2s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot-ear-left,
+.mascot-ear-right {
+  animation: mascot-ear 5s infinite;
+  transform-box: fill-box;
+  transform-origin: 100% 40%;
+}
+.mascot-ear-right {
+  animation-delay: 0.12s;
+  transform-origin: 0 40%;
+}
+.mascot-happy {
+  animation: mascot-jump 0.55s ease-out;
+}
+.mascot-sad {
+  animation: mascot-shake 0.45s;
+}
+@keyframes mascot-breathe {
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes mascot-ear {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  90% {
+    transform: rotate(12deg);
+  }
+  94% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes mascot-jump {
+  35% {
+    transform: translateY(-16px) scale(1.04, 0.98);
+  }
+  70% {
+    transform: scale(1.05, 0.94);
+  }
+}
+@keyframes mascot-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(5px);
+  }
+}

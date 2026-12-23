@@ -1,0 +1,11 @@
+{
+  "name": "StudyAI chinois",
+  "short_name": "StudyAI",
+  "description": "Apprendre le chinois avec ses propres cours",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#d93a1c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

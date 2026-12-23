@@ -1,0 +1,254 @@
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+}
+.overlay-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 10px 14px;
+}
+.overlay-top .progress {
+  flex: 1;
+}
+#overlay-close {
+  flex: none;
+  width: 44px;
+  font-size: 26px;
+  line-height: 1;
+}
+#overlay-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 18px 20px;
+}
+#overlay-body > div,
+.overlay-footer > div {
+  max-width: 560px;
+  margin: auto;
+}
+.prompt {
+  margin-bottom: 16px;
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.overlay-footer {
+  flex: none;
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 2px solid var(--line);
+  background: var(--card);
+}
+.overlay-footer.is-correct,
+.overlay-footer.is-wrong {
+  border-color: transparent;
+  animation: slide-up 0.22s ease-out;
+}
+.overlay-footer.is-correct {
+  background: var(--correct-soft);
+}
+.overlay-footer.is-wrong {
+  background: var(--wrong-soft);
+}
+.is-correct .button-primary {
+  background: var(--teal);
+  box-shadow: 0 4px 0 var(--teal-dark);
+}
+#feedback {
+  max-height: 38vh;
+  margin-bottom: 12px;
+  overflow-y: auto;
+}
+.feedback-title {
+  font-size: 23px;
+  font-weight: 900;
+}
+.is-correct .feedback-title {
+  color: var(--correct);
+}
+.is-wrong .feedback-title {
+  color: var(--wrong);
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(36px);
+  }
+}
+
+/* La mascotte parle */
+.speech {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.speech .mascot {
+  flex: none;
+  width: 92px;
+}
+.bubble {
+  position: relative;
+  flex: 1;
+  margin-bottom: 22px;
+  padding: 13px 15px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+}
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 20px;
+  width: 14px;
+  height: 14px;
+  border: solid var(--line);
+  border-width: 0 0 2px 2px;
+  background: var(--background);
+  transform: rotate(45deg);
+}
+.listen-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.listen-row .listen {
+  margin: 0;
+}
+
+/* Exercices */
+.options {
+  display: grid;
+  gap: 10px;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pairs > div {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+.answer-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 82px;
+  margin: 14px 0 20px;
+  padding: 12px 0;
+  border: solid var(--line);
+  border-width: 2px 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.chip {
+  padding: 5px 12px;
+  font-size: 23px;
+  line-height: 1.2;
+  text-align: center;
+}
+.chip.is-used {
+  visibility: hidden;
+}
+.writing-pad {
+  width: min(100%, 46vh, 340px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 3px solid var(--red);
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--line), var(--line)) center/100% 2px no-repeat,
+    linear-gradient(90deg, var(--line), var(--line)) center/2px 100% no-repeat,
+    var(--card);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.writing-pad svg {
+  display: block;
+}
+.writing-help {
+  display: block;
+  margin: 6px auto 0;
+}
+
+.celebration {
+  padding-top: 4vh;
+  text-align: center;
+}
+.celebration .mascot,
+.celebration .chest-icon {
+  width: min(56vw, 230px);
+  margin: auto;
+}
+.celebration h2 {
+  margin: 18px 0 8px;
+  font-size: 34px;
+  line-height: 1.1;
+}
+.celebration p {
+  font-size: 19px;
+}
+
+/* Relire et ajouter un cours */
+.word-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.word-grid .panel {
+  margin: 0;
+}
+.gloss {
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border-top: 2px solid var(--line);
+  font-size: 15px;
+  list-style: none;
+}
+.course-form label {
+  display: block;
+  margin: 16px 0 6px;
+  font-weight: 800;
+}
+.course-form textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 17px;
+}
+.course-form input[type='file'] {
+  width: 100%;
+  font-size: 16px;
+}
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+}
+.steps button {
+  display: block;
+  margin-top: 6px;
+}
+.status {
+  min-height: 1.5em;
+  margin-top: 14px;
+}
