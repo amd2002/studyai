@@ -50,16 +50,31 @@ npx supabase db push --dry-run              # vérifier ce qui sera appliqué
 npx supabase db push
 ```
 
+## Étape suivante : le connecteur Claude
+
+But : prendre une leçon en photo dans l'app Claude, écrire « ajoute ce cours », et la retrouver dans StudyAI. Sans copier-coller, sans API payante, avec un abonnement Claude Pro.
+
+1. **Serveur MCP distant** dans une fonction Supabase (`supabase/functions/mcp/`), relié à Claude comme connecteur personnalisé.
+2. **Deux outils** :
+   - `ajouter_cours` : reçoit le cours en JSON (`title`, `sentences`, `words`, `grammar`). Sa description reprend les règles de `COURSE_PROMPT` ;
+   - `lister_cours` : titres des cours déjà présents, pour éviter les doublons.
+3. **Pas de photo à transférer.** Claude lit la photo dans la conversation et envoie seulement le JSON.
+4. **Validation** avec `parseCourse`. En cas d'erreur, répondre ce qui manque, pour que Claude corrige tout seul.
+5. **Sécurité** : la fonction est publique sur Internet, donc elle exige une authentification et n'écrit que dans le compte du propriétaire. Vérifier dans la documentation de Claude ce que Pro permet (en-tête fixe ou OAuth). Aucun secret dans le dépôt.
+6. **Dans l'app** : les nouveaux cours arrivent à l'ouverture et au retour au premier plan. L'onglet Ajouter explique la marche à suivre. Le copier-coller reste en secours.
+7. **À tester tôt, avant de tout construire** : un connecteur minimal, appelé depuis l'app Claude du téléphone avec une vraie photo.
+
+Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app. Voir https://code.claude.com/docs/en/legal-and-compliance.
+
 ## Ensuite
 
 1. Tester sur téléphone, puis fusionner `parcours-lecons` dans `main` pour mettre le site en ligne.
 2. Vérifier que Supabase répond bien depuis la Chine, avec et sans VPN.
-3. Selon l'usage : création automatique des cours hors de Claude. Il faudrait une clé d'API payante, gardée dans une fonction Supabase, jamais dans le site.
 
 ## Décisions
 
-| Sujet                             | Choix                           | Raison                                                            |
-| --------------------------------- | ------------------------------- | ----------------------------------------------------------------- |
-| Création des cours hors de Claude | Copier-coller avec l'app Claude | L'abonnement Claude ne donne pas accès à l'API dans une autre app |
-| Technique                         | Modules ES, sans framework      | Rien à compiler, facile à lire                                    |
-| Cœurs (vies)                      | Pas de cœurs                    | Se tromper fait partie de l'apprentissage                         |
+| Sujet                             | Choix                                             | Raison                                         |
+| --------------------------------- | ------------------------------------------------- | ---------------------------------------------- |
+| Création des cours hors de Claude | Connecteur Claude (MCP), copier-coller en secours | Marche avec l'abonnement Pro, sans API payante |
+| Technique                         | Modules ES, sans framework                        | Rien à compiler, facile à lire                 |
+| Cœurs (vies)                      | Pas de cœurs                                      | Se tromper fait partie de l'apprentissage      |
