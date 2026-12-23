@@ -4,7 +4,7 @@ import { buildLesson, buildReview } from '../js/core/exercises.js';
 import { LESSON, PATH, isChestReady, nextLessonId } from '../js/core/path.js';
 import { emptyProgress } from '../js/core/progress.js';
 import { Session } from '../js/core/session.js';
-import { SEED_COURSES as courses } from '../js/data/seed-courses.js';
+import { SAMPLE_COURSES as courses } from './fixtures/courses.js';
 
 const REPEATS = 25; // Les leçons sont tirées au hasard.
 const progressWithWords = () => {
@@ -89,4 +89,22 @@ test('le coffre attend toutes ses leçons', () => {
   assert.equal(nextLessonId(progress, courses), 's1-6');
   progress.done['s1-6'] = 1;
   assert.equal(isChestReady(progress, 's1', chest), true);
+});
+
+test('un cours tout seul a aussi des leçons solubles', () => {
+  for (const course of courses) {
+    for (const number of Object.values(LESSON)) {
+      const context = { courses: [course], progress: emptyProgress(), canListen: true };
+      for (let i = 0; i < REPEATS; i++)
+        buildLesson(course, number, context).forEach(assertSolvable);
+    }
+  }
+});
+
+test('le pinyin d’un choix ne trahit pas la bonne réponse', () => {
+  const context = { courses: [courses[0]], progress: emptyProgress(), canListen: false };
+  const choices = buildLesson(courses[0], LESSON.GRAMMAR, context).filter(
+    (e) => e.kind === 'choice',
+  );
+  for (const { options } of choices) assert.ok(options.every((option) => option.py));
 });

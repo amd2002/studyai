@@ -5,17 +5,26 @@
 const FILE_COUNT = 64;
 const files = new Map();
 
+async function download(number) {
+  const response = await fetch(`strokes/${number}.json`);
+  if (!response.ok) throw new Error(`Tracés indisponibles (${response.status})`);
+  return response.json();
+}
+
 function loadFile(number) {
   if (!files.has(number)) {
-    const request = fetch(`strokes/${number}.json`).then((response) => {
-      if (!response.ok) throw new Error(`Tracés indisponibles (${response.status})`);
-      return response.json();
-    });
+    // La connexion coupe souvent sur téléphone : un second essai suffit en général.
+    const request = download(number).catch(() => download(number));
     // Un échec ne reste pas en mémoire : on pourra réessayer.
     request.catch(() => files.delete(number));
     files.set(number, request);
   }
   return files.get(number);
+}
+
+/** Charge à l'avance les tracés d'une leçon ; un échec sera traité au moment d'écrire. */
+export function preloadStrokes(chars) {
+  for (const char of new Set(chars)) loadStrokes(char).catch(() => {});
 }
 
 export async function loadStrokes(char) {

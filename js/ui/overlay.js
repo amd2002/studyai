@@ -12,9 +12,15 @@ const feedback = byId('feedback');
 const primary = byId('primary-action');
 const secondary = byId('secondary-action');
 
+/** Un double appui sur « Vérifier » ne doit pas faire sauter la correction. */
+const DOUBLE_TAP_MS = 400;
+let feedbackShownAt = 0;
+
 let handlers = { onPrimary: () => {}, onSecondary: () => {}, onClose: () => {} };
 
-primary.addEventListener('click', () => handlers.onPrimary());
+primary.addEventListener('click', () => {
+  if (Date.now() - feedbackShownAt >= DOUBLE_TAP_MS) handlers.onPrimary();
+});
 secondary.addEventListener('click', () => handlers.onSecondary());
 byId('overlay-close').addEventListener('click', () => handlers.onClose());
 
@@ -51,6 +57,7 @@ export function setPrimary({ label, enabled }) {
 }
 
 export function showFeedback({ correct, content }) {
+  feedbackShownAt = Date.now();
   footer.classList.add(correct ? 'is-correct' : 'is-wrong');
   feedback.innerHTML = String(content);
   feedback.hidden = false;

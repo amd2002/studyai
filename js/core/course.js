@@ -35,7 +35,7 @@ const toEntries = (values) =>
     .filter((entry) => entry.zh && entry.py && entry.fr);
 
 function toGrammar(values, sentences) {
-  return (Array.isArray(values) ? values : [])
+  const points = (Array.isArray(values) ? values : [])
     .map((value) => {
       const keyword = text(value?.keyword ?? value?.k);
       const proposed = Number(value?.sentence ?? value?.s);
@@ -52,8 +52,8 @@ function toGrammar(values, sentences) {
         sentence,
       };
     })
-    .filter((point) => point.pattern && point.fr && point.sentence >= 0)
-    .slice(0, LIMITS.grammar);
+    .filter((point) => point.pattern && point.fr && point.sentence >= 0);
+  return uniqueBy(points, (point) => point.pattern).slice(0, LIMITS.grammar);
 }
 
 /**

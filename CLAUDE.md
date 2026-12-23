@@ -32,9 +32,12 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - HTML : toujours passer par `html` de `js/ui/html.js`, qui échappe les textes. Jamais de concaténation.
 - Aucune ressource externe (Google Fonts, CDN) : elles sont souvent bloquées en Chine. Tout est dans le dépôt.
 - L'app doit rester utilisable sans réseau.
-- Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la clé `studyai-zh-v1` ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
+- Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
+
+- Sur téléphone, le bouton du son est dessiné par Claude dans `#sound-slot`, et le son est coupé à chaque ouverture (`js/services/audio.js`).
+- Tout nouveau fichier de `js/` s'ajoute aux `modulepreload` de `index.html` (un test le vérifie).
 
 ## Secrets
 

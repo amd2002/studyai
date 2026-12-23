@@ -28,7 +28,7 @@ export const write = {
           <p class="pinyin">${exercise.reveal.py}</p>
           <p>${exercise.reveal.fr}</p>`,
       )}
-      <div class="writing-pad" role="img" aria-label="Zone de tracé"></div>
+      <div class="writing-pad is-loading" role="img" aria-label="Zone de tracé"></div>
       <button class="button-link writing-help" data-action="help">
         ${exercise.withModel ? 'Montre-moi l’ordre des traits' : 'Je ne sais plus'}
       </button>`,
@@ -58,7 +58,10 @@ export const write = {
       drawingWidth: 22,
       showHintAfterMisses: exercise.withModel ? 1 : 2,
       charDataLoader: (char, onLoad, onError) => {
-        loadStrokes(char).then(onLoad, onError);
+        loadStrokes(char).then((strokes) => {
+          pad.classList.remove('is-loading');
+          onLoad(strokes);
+        }, onError);
       },
       onLoadCharDataError: () => pad.isConnected && skip(),
     });

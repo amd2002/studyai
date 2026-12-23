@@ -1,6 +1,6 @@
 import { addXp, completeStep, review } from '../core/progress.js';
 import { Session } from '../core/session.js';
-import { speak, stop } from '../services/audio.js';
+import { isSoundWaiting, speak, stop } from '../services/audio.js';
 import { playEffect } from '../services/effects.js';
 import { getProgress, saveLocally, saveProgress } from '../services/store.js';
 import { confetti, entry } from './components.js';
@@ -30,7 +30,16 @@ let closeRequestedAt = 0;
 
 export const currentSession = () => session;
 
+/** Pour reprendre après un rechargement ; null s'il n'y a rien à reprendre. */
+export const saveSession = () => (session && !session.isFinished ? session.toJSON() : null);
+
+/** Réaffiche l'exercice en cours, par exemple quand le son disparaît. */
+export function refreshExercise() {
+  if (session && !session.isFinished && session.result === null) showExercise();
+}
+
 export function startLesson({ exercises, lessonId, onClose }) {
+  if (isSoundWaiting()) toast('Pour écouter le chinois, active le son en haut à droite.');
   runSession(new Session({ exercises, lessonId }), onClose);
 }
 

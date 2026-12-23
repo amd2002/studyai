@@ -255,6 +255,7 @@ small {
   font-size: 15px;
 }
 #toast {
+  pointer-events: none;
   position: fixed;
   left: 50%;
   bottom: 120px;

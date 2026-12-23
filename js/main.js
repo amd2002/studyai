@@ -1,13 +1,13 @@
 import { buildLesson, buildReview } from './core/exercises.js';
 import { canListen, initAudio, speak } from './services/audio.js';
-import { initCourseMaker } from './services/course-maker.js';
 import { toggleEffects } from './services/effects.js';
+import { preloadStrokes } from './services/strokes.js';
 import { findCourse, getCourses, getProgress, initStore, onChange } from './services/store.js';
 import { openAddCourse } from './ui/add-course.js';
 import { openChest } from './ui/chest.js';
 import { openCourseReader } from './ui/course-reader.js';
 import { renderHome } from './ui/home.js';
-import { currentSession, resumeLesson, startLesson } from './ui/lesson.js';
+import { refreshExercise, resumeLesson, saveSession, startLesson } from './ui/lesson.js';
 import { toast } from './ui/toast.js';
 
 let activeTab = 'path';
@@ -23,21 +23,28 @@ function openLesson(lessonId) {
   const separator = lessonId.lastIndexOf('-');
   const course = findCourse(lessonId.slice(0, separator));
   const number = Number(lessonId.slice(separator + 1));
+  const exercises = buildLesson(course, number, context());
+  preloadStrokes(exercises.filter(({ kind }) => kind === 'write').map(({ char }) => char));
   startLesson({
-    exercises: buildLesson(course, number, context()),
+    exercises,
     lessonId,
     onClose: refresh,
   });
 }
 
+function showCourse(courseId) {
+  activeTab = 'path';
+  refresh();
+  document.getElementById(`course-${courseId}`)?.scrollIntoView();
+}
+
+const addCourse = () =>
+  openAddCourse({
+    onClose: refresh,
+    onAdded: ({ id }) => openCourseReader(id, { onClose: () => showCourse(id) }),
+  });
+
 function selectTab(tab) {
-  if (tab === 'add') {
-    openAddCourse({
-      onClose: refresh,
-      onAdded: (course) => openCourseReader(course.id, { onClose: refresh }),
-    });
-    return;
-  }
   activeTab = tab;
   refresh();
   scrollTo(0, 0);
@@ -50,6 +57,7 @@ function handleHomeClick(event) {
   if (lesson) openLesson(lesson);
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
+  else if (action === 'add') addCourse();
   else if (action === 'review') {
     startLesson({ exercises: buildReview(context()), lessonId: null, onClose: refresh });
   } else if (action === 'effects') {
@@ -70,21 +78,25 @@ function start(saved) {
   document.getElementById('home').addEventListener('click', handleHomeClick);
   document.getElementById('tabs').addEventListener('click', (event) => {
     const tab = event.target.closest('button')?.dataset.tab;
-    if (tab) selectTab(tab);
+    if (tab === 'add') addCourse();
+    else if (tab) selectTab(tab);
   });
   document.addEventListener('click', handleSpeakClick);
 
   onChange(refresh);
   initStore();
-  initAudio({ onUnavailable: toast });
-  initCourseMaker();
+  initAudio({
+    soundSlot: document.getElementById('sound-slot'),
+    onMessage: toast,
+    onLost: refreshExercise,
+  });
   refresh();
   if (saved?.session) resumeLesson(saved.session, refresh);
 }
 
 /** Dans Claude, une mise à jour recharge la page : on garde la leçon en cours. */
 const hot = globalThis.claude?.hot;
-hot?.snapshot?.(() => ({ session: currentSession()?.toJSON() ?? null }));
+hot?.snapshot?.(() => ({ session: saveSession() }));
 if (hot?.ready) hot.ready(start);
 else start(hot?.data);
 

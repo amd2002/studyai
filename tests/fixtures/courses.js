@@ -1,5 +1,5 @@
-/** Les quatre cours fournis avec l'app. @type {import('../core/course.js').Course[]} */
-export const SEED_COURSES = [
+/** Quatre cours réels, utilisés par les tests. @type {import('../../js/core/course.js').Course[]} */
+export const SAMPLE_COURSES = [
   {
     id: 's1',
     title: {

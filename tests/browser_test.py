@@ -1,4 +1,7 @@
-"""Joue toute l'app dans un vrai navigateur : python3 tests/browser_test.py (demande Playwright)."""
+"""Joue toute l'app dans un vrai navigateur : python3 tests/browser_test.py (demande Playwright).
+
+Options : un dossier pour les captures, puis des cours JSON à jouer en plus.
+"""
 
 import functools
 import http.server
@@ -13,26 +16,33 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 
 CLAUDE = """
-window.saved = {};
-const course = {title:{zh:'<b>买水果',py:'mǎi shuǐguǒ',fr:'Acheter des fruits'},
- sentences:[{zh:'我去超市买水果。',py:'Wǒ qù chāoshì mǎi shuǐguǒ.',fr:'Je vais acheter des fruits.'},
- {zh:'苹果很便宜。',py:'Píngguǒ hěn piányi.',fr:'Les pommes sont bon marché.'},
- {zh:'香蕉也很好吃。',py:'Xiāngjiāo yě hěn hǎochī.',fr:'Les bananes sont bonnes aussi.'},
- {zh:'他喜欢喝牛奶。',py:'Tā xǐhuan hē niúnǎi.',fr:'Il aime le lait.'}],
- words:[['水果','shuǐguǒ','fruits'],['苹果','píngguǒ','pomme'],['香蕉','xiāngjiāo','banane'],['牛奶','niúnǎi','lait'],['超市','chāoshì','supermarché']],
- grammar:[{pattern:'也 + verbe',py:'yě',fr:'Aussi.',keyword:'也',sentence:2}]};
-window.course = course;
-const legacy = {id:'old1',title:'老课',title_py:'lǎo kè',title_fr:'Ancien cours',sentences:course.sentences.map(s=>[s.zh,s.py,s.fr]),words:course.words,grammar:[]};
-const docs = [{id:'progress',data:()=>({xp:40,days:{},done:{'s1-0':1},words:{},hz:{}})},{id:'old1',data:()=>legacy}];
-const sample = Object.assign(async()=>({}),{limits:async()=>({images:{maxCount:4}}),json:async()=>course});
-const caps = {db:{doc:p=>({set:async v=>{saved[p]=v}}),collection:()=>({get:async()=>({metadata:{fromCache:false},docs})})},
- user:{id:async()=>'u1'},tts:{speak:async()=>{},stop(){}},sample};
-window.claude = {use:async n=>caps[n]??null};
+// Compte Claude simulé : réponses tardives, base partagée, bouton du son comme sur téléphone.
+const later = (ms) => new Promise((r) => setTimeout(r, ms));
+window.saved = JSON.parse(sessionStorage.saved ?? '{}'); window.requests = []; window.spoken = 0;
+const PATH = 'data/users/u1/spaces/v2'; let listener = null;
+const emit = () => listener?.({metadata:{fromCache:false,hasPendingWrites:false},
+  docs:Object.entries(saved).filter(([k]) => k.startsWith(PATH)).map(([k,v]) => ({id:k.split('/').pop(),data:()=>structuredClone(v)}))});
+window.receive = (id, value) => { saved[`${PATH}/${id}`] = value; emit(); };
+const sample = Object.assign(async () => ({}), {json: async (prompt, options) => {
+  requests.push({images: options.images?.map((i) => [i.type, i.size]) ?? [], prompt});
+  await new Promise((ok, no) => { setTimeout(ok, window.sampleDelay ?? 50); options.signal.onabort = () => no({code:'cancelled'}); });
+  if (window.sampleFails) throw {code: window.sampleFails};
+  return COURSE; }});
+let soundHandler = () => {};
+window.turnSoundOn = () => soundHandler({drawn: true, on: true});
+const caps = {user:{id:async () => 'u1'}, sample,
+ db:{doc:(p) => ({set:async (v) => { await later(5); saved[p] = v; sessionStorage.saved = JSON.stringify(saved); emit(); }}),
+     collection:() => ({onSnapshot:(next) => { listener = next; next({metadata:{fromCache:true,hasPendingWrites:false},docs:[]}); setTimeout(emit, 100); }})},
+ tts:{speak:async () => { spoken++; }, stop:async () => {}, soundButton:async () => true, onSound:(h) => { soundHandler = h; h({drawn:true,on:false}); }}};
+window.claude = {use:async (n) => { await later(n === 'sample' ? 800 : 50); return caps[n] ?? null; }};
 """
+
+# Le temps avance tout seul entre deux appuis, pour ne pas attendre la protection anti double appui.
+FAST_CLOCK = "{ const real = Date.now, skew = {ms: 0}; Date.now = () => real() + skew.ms; window.skip = (ms) => { skew.ms += ms; }; }"
 
 SOLVE = """async (mistakes) => {
   const {currentSession} = await import('/js/ui/lesson.js');
-  const $ = (s) => document.querySelector(s), next = () => $('#primary-action').click();
+  const $ = (s) => document.querySelector(s), next = () => { skip(500); $('#primary-action').click(); };
   let wrong = 0, guard = 0;
   while (currentSession().current) {
     if (guard++ > 90) throw new Error('leçon sans fin');
@@ -79,84 +89,164 @@ def draw(page, shot=None):
         page.wait_for_timeout(120)
     page.wait_for_selector("#feedback:not([hidden])")
     assert page.locator(".overlay-footer.is-correct").count() == 1, f"tracé refusé : {char}"
+    page.evaluate("skip(500)")
     page.click("#primary-action")
 
 
-def run(browser, url, in_claude):
-    context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=1.5)
-    page = context.new_page()
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    if in_claude:
-        page.add_init_script(CLAUDE)
-    page.goto(url)
-    page.wait_for_timeout(500)
+def module(page, path, expression):
+    return page.evaluate(f"async()=>{{const m=await import('/js/{path}');return {expression}}}")
 
-    def shot(name):
-        if SHOTS and in_claude:
-            page.screenshot(path=SHOTS / f"{name}.png")
 
-    shot("home")
-    for course in ("s1", "s2", "s3", "s4"):
-        for lesson in range(6):
-            page.click(f'[data-lesson="{course}-{lesson}"]')
-            assert page.evaluate(SOLVE, lesson % 3) == "ok"
-    page.click('[data-lesson="s1-6"]')
-    draw(page, lambda: shot("write"))
+def play_course(page, course, mistakes=0):
+    for lesson in range(6):
+        page.click(f'[data-lesson="{course}-{lesson}"]')
+        assert page.evaluate(SOLVE, min(mistakes, lesson % 3)) == "ok"
+
+
+def play_writing(page, course, shot=lambda: None):
+    page.click(f'[data-lesson="{course}-6"]')
+    draw(page, shot)
     while page.locator(".celebration").count() == 0:
         draw(page)
     page.click("#primary-action")
-    page.click('[data-chest="c0"][data-course="s1"]')
-    page.wait_for_timeout(600)
-    shot("chest")
-    page.click("#primary-action")
-    page.click('[data-tab="profile"]')
-    shot("profile")
-    page.click('[data-tab="words"]')
-    shot("words")
-    page.click('[data-action="review"]')
-    assert page.evaluate(SOLVE, 2) == "ok"
 
-    page.click('[data-tab="add"]')
-    if in_claude:
-        page.fill("#course-text", "买水果")
-        shot("add")
-        page.click("#primary-action")
-    else:
-        page.fill("#course-answer", "n'importe quoi")
-        page.click("#primary-action")
-        assert "Je ne reconnais pas" in page.inner_text(".status")
-        course = json.dumps(PASTED, ensure_ascii=False)
-        page.fill("#course-answer", f"Voici :\n```json\n{course}\n```")
-        page.click("#primary-action")
+
+def open_app(browser, url, scripts=()):
+    context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=1.5, has_touch=True)
+    page = context.new_page()
+    page.errors = []
+    page.on("pageerror", lambda error: page.errors.append(str(error)))
+    page.add_init_script(FAST_CLOCK)
+    for script in scripts:
+        page.add_init_script(script)
+    page.goto(url)
+    page.wait_for_selector(".empty, .course-banner")
+    return page
+
+
+def shot(page, name):
+    if SHOTS:
+        page.screenshot(path=SHOTS / f"{name}.png")
+
+
+def test_inside_claude(browser, url, extra_courses):
+    page = open_app(browser, url, [CLAUDE.replace("COURSE;", json.dumps(PASTED, ensure_ascii=False) + ";")])
+    shot(page, "empty")
+    assert page.locator(".course-banner").count() == 0, "le parcours doit être vide au départ"
+
+    # Ouvrir Ajouter tout de suite, avant que Claude soit prêt : on voit les photos, pas le copier-coller.
+    page.click('[data-action="add"]')
+    assert page.locator("#photo-camera").count() == 1
+    assert page.locator("#primary-action").is_disabled()
+    page.set_input_files("#photo-camera", ROOT / "icon.png")
+    page.set_input_files("#photo-gallery", [ROOT / "icon.png"] * 5)
+    assert page.locator(".photo").count() == 4
+    page.click('[data-remove-photo="0"]')
+    shot(page, "photos")
+
+    # Panne, puis nouvel essai avec les mêmes photos.
+    page.evaluate("window.sampleFails = 'rate_limited'")
+    page.click("#primary-action")
+    page.wait_for_function("document.querySelector('.status').textContent.includes('Limite')")
+    page.evaluate("window.sampleFails = null")
+
+    # Fermer pendant l'attente, puis ouvrir autre chose : l'annulation ne doit rien casser.
+    page.evaluate("window.sampleDelay = 5000")
+    page.click("#primary-action")
+    page.wait_for_function("requests.length === 2")
+    page.click("#overlay-close")
+    assert page.locator("#overlay").is_visible(), "il faut confirmer avant d'arrêter"
+    page.click("#overlay-close")
+    page.click('[data-action="add"]')
+    page.wait_for_timeout(100)
+    assert page.inner_text(".status") == ""
+
+    page.evaluate("window.sampleDelay = 50")
+    page.set_input_files("#photo-camera", ROOT / "icon.png")
+    page.click("#primary-action")
     page.wait_for_selector(".word-grid")
+    assert page.evaluate("requests.at(-1).images[0][0]") == "image/jpeg"
     assert page.locator("#overlay-body b").count() == 0, "HTML d'un cours exécuté"
     page.click("#overlay-close")
-    page.click('[data-tab="path"]')
-    new = page.evaluate("async()=>(await import('/js/services/store.js')).getCourses().at(-1).id")
-    for lesson in range(6):
-        page.click(f'[data-lesson="{new}-{lesson}"]')
-        assert page.evaluate(SOLVE, 0) == "ok"
+    course = module(page, "services/store.js", "m.getCourses().at(-1).id")
+    shot(page, "path")
 
-    if in_claude:
-        saved = page.evaluate("saved")
-        assert "data/users/u1/progress" in saved and f"data/users/u1/{new}" in saved
-        assert page.locator('[data-read="old1"]').count() == 1, "ancien cours perdu"
-        assert "synced" == page.evaluate("async()=>(await import('/js/services/store.js')).getSyncStatus()")
-    page.click(f'[data-read="{new}"]')
+    # Le son de Claude est coupé au départ : pinyin affiché, puis écoute une fois activé.
+    page.click(f'[data-lesson="{course}-4"]')
+    page.wait_for_selector("text=lis le pinyin")
+    assert "active le son" in page.inner_text("#toast")
+    page.click("#overlay-close")
+    page.evaluate("turnSoundOn()")
+    page.click(f'[data-lesson="{course}-4"]')
+    page.wait_for_selector("[data-speak-slowly]")
+    assert page.evaluate("spoken") >= 1
+    shot(page, "listen")
+
+    # Double appui sur Vérifier : la correction reste affichée.
+    page.click("[data-option]")
+    page.evaluate("document.querySelector('#primary-action').click(); document.querySelector('#primary-action').click()")
+    assert page.locator("#feedback").is_visible(), "correction sautée"
+    page.click("#overlay-close")
+
+    play_course(page, course, 2)
+    play_writing(page, course, lambda: shot(page, "write"))
+    page.click(f'[data-chest="c0"][data-course="{course}"]')
+    page.click("#primary-action")
+    page.click('[data-tab="words"]')
+    page.click('[data-action="review"]')
+    assert page.evaluate(SOLVE, 2) == "ok"
+    page.click('[data-tab="profile"]')
+    shot(page, "profile")
+    page.click('[data-tab="path"]')
+
+    # Un autre appareil ajoute des cours et des XP : tout arrive sans recharger.
+    for extra in extra_courses:
+        page.evaluate("([id, value]) => receive(id, value)", [extra["id"], extra])
+        page.wait_for_selector(f'[data-read="{extra["id"]}"]')
+        play_course(page, extra["id"], 1)
+        play_writing(page, extra["id"])
+    page.evaluate("receive('progress', {...saved['data/users/u1/spaces/v2/progress'], xp: 5000})")
+    page.wait_for_function("document.querySelector('#xp').textContent === '5000'")
+
+    page.click(f'[data-read="{course}"]')
     page.click('[data-action="delete"]')
     page.click('[data-action="delete"]')
-    assert page.locator(f'[data-read="{new}"]').count() == 0
-    xp = page.inner_text("#xp")
+    page.wait_for_timeout(200)
+    assert page.evaluate(f"saved['data/users/u1/spaces/v2/{course}'].deleted") is True
+    page.evaluate("localStorage.clear()")
     page.reload()
-    page.wait_for_timeout(500)
-    assert page.inner_text("#xp") == xp, "progression perdue"
-    assert page.locator(f'[data-read="{new}"]').count() == 0, "cours supprimé revenu"
+    page.wait_for_function("document.querySelector('#xp').textContent === '5000'")
+    assert page.locator(f'[data-read="{course}"]').count() == 0, "cours supprimé revenu"
+    page.wait_for_timeout(200)
+    assert module(page, "services/store.js", "m.getSyncStatus()") == "synced"
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     page.emulate_media(color_scheme="dark")
-    shot("dark")
-    assert not errors, errors
-    context.close()
+    shot(page, "dark")
+    assert not page.errors, page.errors
+
+
+def test_outside_claude(browser, url):
+    page = open_app(browser, url)
+    page.click('[data-tab="add"]')
+    page.fill("#course-answer", "n'importe quoi")
+    page.click("#primary-action")
+    assert "Je ne reconnais pas" in page.inner_text(".status")
+    page.fill("#course-answer", f"Voici :\n```json\n{json.dumps(PASTED, ensure_ascii=False)}\n```")
+    page.click("#primary-action")
+    page.wait_for_selector(".word-grid")
+    page.click("#overlay-close")
+    course = module(page, "services/store.js", "m.getCourses()[0].id")
+    play_course(page, course, 1)
+    xp = page.inner_text("#xp")
+    page.reload()
+    page.wait_for_selector(".course-banner")
+    assert page.inner_text("#xp") == xp, "progression perdue"
+
+    # Tracés impossibles à charger : la leçon se termine quand même.
+    page.route("**/strokes/*", lambda route: route.abort())
+    page.click(f'[data-lesson="{course}-6"]')
+    page.wait_for_selector(".celebration")
+    assert not page.errors, page.errors
 
 
 PASTED = {
@@ -188,7 +278,9 @@ if __name__ == "__main__":
     address = f"http://localhost:{server.server_port}/index.html"
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for claude in (False, True):
-            run(chromium, address, claude)
-            print("OK", "dans Claude" if claude else "hors de Claude")
+        extra = [json.loads(pathlib.Path(path).read_text()) for path in sys.argv[2:]]
+        test_outside_claude(chromium, address)
+        print("OK hors de Claude")
+        test_inside_claude(chromium, address, extra)
+        print("OK dans Claude")
         chromium.close()

@@ -14,6 +14,46 @@
     <link rel="stylesheet" href="css/home.css" />
     <link rel="stylesheet" href="css/lesson.css" />
     <link rel="stylesheet" href="css/mascot.css" />
+
+    <!-- Tous les modules d'un coup : sinon chaque niveau d'import attend le précédent. -->
+    <link rel="modulepreload" href="js/core/course.js" />
+    <link rel="modulepreload" href="js/core/dates.js" />
+    <link rel="modulepreload" href="js/core/exercises.js" />
+    <link rel="modulepreload" href="js/core/loose-json.js" />
+    <link rel="modulepreload" href="js/core/path.js" />
+    <link rel="modulepreload" href="js/core/progress.js" />
+    <link rel="modulepreload" href="js/core/random.js" />
+    <link rel="modulepreload" href="js/core/session.js" />
+    <link rel="modulepreload" href="js/core/stable-json.js" />
+    <link rel="modulepreload" href="js/core/tokenizer.js" />
+    <link rel="modulepreload" href="js/services/audio.js" />
+    <link rel="modulepreload" href="js/services/claude.js" />
+    <link rel="modulepreload" href="js/services/course-maker.js" />
+    <link rel="modulepreload" href="js/services/effects.js" />
+    <link rel="modulepreload" href="js/services/local-storage.js" />
+    <link rel="modulepreload" href="js/services/photos.js" />
+    <link rel="modulepreload" href="js/services/remote-writer.js" />
+    <link rel="modulepreload" href="js/services/store.js" />
+    <link rel="modulepreload" href="js/services/strokes.js" />
+    <link rel="modulepreload" href="js/ui/add-course.js" />
+    <link rel="modulepreload" href="js/ui/chest.js" />
+    <link rel="modulepreload" href="js/ui/components.js" />
+    <link rel="modulepreload" href="js/ui/course-reader.js" />
+    <link rel="modulepreload" href="js/ui/exercises/choice.js" />
+    <link rel="modulepreload" href="js/ui/exercises/grammar.js" />
+    <link rel="modulepreload" href="js/ui/exercises/order.js" />
+    <link rel="modulepreload" href="js/ui/exercises/pairs.js" />
+    <link rel="modulepreload" href="js/ui/exercises/stimulus.js" />
+    <link rel="modulepreload" href="js/ui/exercises/write.js" />
+    <link rel="modulepreload" href="js/ui/home.js" />
+    <link rel="modulepreload" href="js/ui/html.js" />
+    <link rel="modulepreload" href="js/ui/icons.js" />
+    <link rel="modulepreload" href="js/ui/labels.js" />
+    <link rel="modulepreload" href="js/ui/lesson.js" />
+    <link rel="modulepreload" href="js/ui/mascot.js" />
+    <link rel="modulepreload" href="js/ui/overlay.js" />
+    <link rel="modulepreload" href="js/ui/photo-picker.js" />
+    <link rel="modulepreload" href="js/ui/toast.js" />
   </head>
   <body>
     <header class="top-bar">
@@ -58,7 +98,7 @@
       </div>
     </header>
 
-    <main id="home"></main>
+    <main id="home"><p class="loading">Chargement…</p></main>
 
     <nav class="tab-bar" aria-label="Onglets"><div id="tabs"></div></nav>
 
@@ -77,8 +117,19 @@
       </div>
     </div>
 
+    <div id="sound-slot" hidden></div>
     <div id="toast" role="status" hidden></div>
 
+    <!-- Connexion coupée pendant l'ouverture : proposer de réessayer au lieu d'une page vide. -->
+    <script>
+      setTimeout(() => {
+        const loading = document.querySelector('.loading');
+        if (!loading) return;
+        loading.innerHTML =
+          'La connexion est lente. <button class="button-outline">Réessayer</button>';
+        loading.querySelector('button').onclick = () => location.reload();
+      }, 15000);
+    </script>
     <script src="vendor/hanzi-writer.min.js"></script>
     <script type="module" src="js/main.js"></script>
   </body>

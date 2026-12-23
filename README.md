@@ -21,7 +21,6 @@ Il n'y a pas de compilation : `npm run build` copie seulement le site dans `dist
 | `js/core/`     | La logique : exercices, répétition espacée, découpage des phrases. Ni écran, ni réseau, donc facile à tester. |
 | `js/services/` | Le monde extérieur : sauvegarde, son, tracés, Claude.                                                         |
 | `js/ui/`       | L'affichage. Un fichier par écran, et un par type d'exercice dans `ui/exercises/`.                            |
-| `js/data/`     | Les cours fournis.                                                                                            |
 | `strokes/`     | Tracés de 3 755 caractères (Make Me a Hanzi, licence Arphic).                                                 |
 
 `core` n'importe jamais `services` ni `ui`.
@@ -40,5 +39,7 @@ Il n'y a pas de compilation : `npm run build` copie seulement le site dans `dist
 ## Sauvegarde
 
 La progression est gardée sur l'appareil. Dans Claude, elle l'est aussi sur le compte. Hors de Claude, il n'y a pas encore de synchronisation : elle est à brancher dans `js/services/store.js`.
+
+Le parcours est vide au départ. Des cours d'exemple existent dans `tests/fixtures/courses.js`.
 
 L'ancienne version (React et Supabase) reste dans l'historique Git ; `supabase/` est conservé.

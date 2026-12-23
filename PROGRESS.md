@@ -5,37 +5,31 @@ Dernière mise à jour : 23 décembre 2026.
 ## Pour reprendre avec Claude Code
 
 1. Travailler sur la branche `parcours-lecons`.
-2. Commencer par l'étape Supabase, puis le connecteur Claude.
+2. Lire « Où on en est ». Supabase et le connecteur ne sont utiles que hors de Claude.
 3. Le propriétaire débute avec ces outils : avancer une étape à la fois, avec des mots simples, et lui dire exactement où cliquer.
 4. Montrer la migration avant de l'appliquer. Vérifier que l'ordinateur est relié au bon compte Supabase : l'ancien contient d'autres projets, à ne pas toucher.
 
 ## Où on en est
 
-La nouvelle version est sur la branche `parcours-lecons`. `main` contient encore l'ancienne app React.
+Décision du 23 décembre 2026 : l'app utilisée est la page dans Claude (artefact « StudyAI chinois »). Le code est sur la branche `parcours-lecons` ; `main` contient encore l'ancienne app React.
 
 ### Fait
 
-- Parcours par cours : 7 leçons (Mots 1, Mots 2, Écriture, Phrases, Grammaire, Écoute, Bilan) et 2 coffres.
-- Exercices : choix, paires, phrase à remettre en ordre, texte à trous, écoute, tracé au doigt.
-- Les erreurs reviennent dans la leçon, puis les mots reviennent selon la répétition espacée.
-- XP, série de jours, objectif du jour, onglets Mots et Profil, mascotte animée, mode sombre.
-- 4 cours fournis et tracés de 3 755 caractères.
-- Ajout d'un cours : directement dans Claude, ou en copiant la demande dans Claude puis en collant la réponse.
-- Manifeste et service worker pour installer l'app et l'utiliser hors connexion.
-- 21 tests de la logique, plus un test complet dans un navigateur.
+- Parcours vide au départ. On ajoute un cours en photo (appareil ou galerie) ou en texte, et Claude crée les leçons avec l'abonnement.
+- Par cours : 7 leçons et 2 coffres. Erreurs reprises dans la leçon, puis répétition espacée.
+- Sauvegarde sur le compte Claude, reçue en direct par les autres appareils, réessayée après une coupure.
+- Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
+- 27 tests de la logique, et un test complet dans un navigateur.
 
 ### Pas encore vérifié sur un vrai téléphone
 
-- Le son en chinois.
+- Le bouton du son et la voix chinoise.
 - Le tracé au doigt.
-- La création d'un cours à partir d'une photo.
-- L'installation et le mode hors connexion.
+- Le bouton « Prendre une photo ».
 
-### Limite connue
+## Plus tard, seulement si l'app doit sortir de Claude
 
-Hors de Claude, la progression reste sur un seul appareil.
-
-## Prochaine étape : Supabase
+### Supabase
 
 Décision : repartir d'une base vide, dans un nouveau projet Supabase. Les anciennes données ne sont pas reprises.
 
@@ -57,7 +51,7 @@ npx supabase db push --dry-run              # vérifier ce qui sera appliqué
 npx supabase db push
 ```
 
-## Étape suivante : le connecteur Claude
+### Le connecteur Claude
 
 But : prendre une leçon en photo dans l'app Claude, écrire « ajoute ce cours », et la retrouver dans StudyAI. Sans copier-coller, sans API payante, avec un abonnement Claude Pro.
 

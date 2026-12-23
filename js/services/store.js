@@ -1,99 +1,90 @@
 import { parseCourse } from '../core/course.js';
 import { emptyProgress, mergeProgress } from '../core/progress.js';
-import { SEED_COURSES } from '../data/seed-courses.js';
+import { stableJson } from '../core/stable-json.js';
 import { useCapability } from './claude.js';
 import { readJson, write } from './local-storage.js';
+import { RemoteWriter } from './remote-writer.js';
 
 /**
  * État de l'app, gardé à deux endroits : sur l'appareil (immédiat) et sur le compte.
- * Une seule écriture à la fois vers le compte, pour ne pas se marcher dessus.
+ * Changer SPACE fait repartir l'app de zéro, sans effacer les données précédentes.
  */
-const KEY = 'studyai-zh-v1';
+const SPACE = 'v2';
+const KEY = `studyai-zh-${SPACE}`;
 const PROGRESS_DOC = 'progress';
 
 let progress = emptyProgress();
-let ownCourses = [];
+let courses = [];
 let deletedIds = [];
 
+/** @type {RemoteWriter | null} null tant que le compte n'a pas répondu */
 let remote = null;
 let syncStatus = 'local';
-let writes = Promise.resolve();
 const listeners = new Set();
 
 export const getProgress = () => progress;
-export const getCourses = () => [...SEED_COURSES, ...ownCourses];
-export const findCourse = (id) => getCourses().find((course) => course.id === id);
-export const isOwnCourse = (id) => ownCourses.some((course) => course.id === id);
+export const getCourses = () => courses;
+export const findCourse = (id) => courses.find((course) => course.id === id);
 /** @returns {'local' | 'synced' | 'error'} */
 export const getSyncStatus = () => syncStatus;
 export const onChange = (listener) => listeners.add(listener);
 
 const notify = () => listeners.forEach((listener) => listener());
-const plain = (value) => JSON.parse(JSON.stringify(value));
 
 export function saveLocally() {
-  write(KEY, JSON.stringify({ st: progress, mine: ownCourses, deleted: deletedIds }));
-}
-
-function saveRemotely(name, value) {
-  if (!remote) return;
-  const data = plain(value);
-  writes = writes
-    .then(() => remote.db.doc(`${remote.path}/${name}`).set(data))
-    .then(() => (syncStatus = 'synced'))
-    .catch(() => (syncStatus = 'error'));
+  write(KEY, JSON.stringify({ progress, courses, deletedIds }));
 }
 
 export function saveProgress() {
   saveLocally();
-  saveRemotely(PROGRESS_DOC, progress);
+  remote?.save(PROGRESS_DOC, progress);
 }
 
 export function addCourse(course) {
-  ownCourses = [...ownCourses, course];
+  courses = [...courses, course];
   saveLocally();
-  saveRemotely(course.id, course);
+  remote?.save(course.id, course);
   notify();
 }
 
 export function removeCourse(id) {
-  ownCourses = ownCourses.filter((course) => course.id !== id);
+  courses = courses.filter((course) => course.id !== id);
   deletedIds = [...deletedIds, id];
   saveLocally();
-  saveRemotely(id, { id, deleted: true });
+  remote?.save(id, { id, deleted: true });
   notify();
 }
 
 function loadLocal() {
   const saved = readJson(KEY);
   if (!saved) return;
-  progress = mergeProgress(emptyProgress(), saved.st ?? {});
-  ownCourses = (saved.mine ?? []).map((raw) => parseCourse(raw, raw?.id)).filter(Boolean);
-  deletedIds = saved.deleted ?? [];
+  progress = mergeProgress(emptyProgress(), saved.progress ?? {});
+  courses = (saved.courses ?? []).map((raw) => parseCourse(raw, raw?.id)).filter(Boolean);
+  deletedIds = saved.deletedIds ?? [];
 }
 
+/** Réunit ce que contient le compte et ce que contient l'appareil. */
 function mergeRemote(docs) {
-  for (const { id, data } of docs) {
-    if (id === PROGRESS_DOC) progress = mergeProgress(progress, data);
-    else if (data.deleted) deletedIds = [...new Set([...deletedIds, id])];
-  }
-  const known = new Set(ownCourses.map((course) => course.id));
-  for (const { id, data } of docs) {
-    if (id === PROGRESS_DOC || known.has(id)) continue;
-    const course = parseCourse(data, id);
-    if (course) ownCourses.push(course);
-  }
-  ownCourses = ownCourses.filter((course) => !deletedIds.includes(course.id));
+  progress = mergeProgress(progress, docs.get(PROGRESS_DOC) ?? {});
+  const deletedElsewhere = [...docs].filter(([, data]) => data.deleted).map(([id]) => id);
+  deletedIds = [...new Set([...deletedIds, ...deletedElsewhere])];
+
+  const known = new Set(courses.map((course) => course.id));
+  const received = [...docs]
+    .filter(([id]) => id !== PROGRESS_DOC && !known.has(id))
+    .map(([id, data]) => parseCourse(data, id))
+    .filter(Boolean);
+  courses = [...courses, ...received].filter((course) => !deletedIds.includes(course.id));
 }
 
-/** Envoie au compte ce que seul l'appareil connaissait. */
+/** Envoie seulement ce que le compte n'a pas : sinon deux appareils s'écriraient sans fin. */
 function uploadMissing(docs) {
-  const onAccount = new Map(docs.map((doc) => [doc.id, doc.data]));
-  for (const course of ownCourses) {
-    if (!onAccount.has(course.id)) saveRemotely(course.id, course);
+  if (stableJson(progress) !== stableJson(docs.get(PROGRESS_DOC))) {
+    remote.save(PROGRESS_DOC, progress);
   }
+  for (const course of courses) if (!docs.has(course.id)) remote.save(course.id, course);
   for (const id of deletedIds) {
-    if (!onAccount.get(id)?.deleted) saveRemotely(id, { id, deleted: true });
+    if (!docs.get(id)?.deleted) remote.save(id, { id, deleted: true });
   }
 }
 
@@ -102,23 +93,38 @@ async function connect() {
   const userId = db && (await user?.id());
   if (!userId) return;
 
-  const path = `data/users/${userId}`;
-  const snapshot = await db.collection(path).get();
-  // Une copie en cache peut être périmée : écrire par-dessus effacerait du travail.
-  if (snapshot.metadata?.fromCache) return;
+  const path = `data/users/${userId}/spaces/${SPACE}`;
+  const writer = new RemoteWriter({
+    write: (name, value) => db.doc(`${path}/${name}`).set(value),
+    onStatus: (ok) => {
+      syncStatus = ok ? 'synced' : 'error';
+    },
+  });
 
-  const docs = snapshot.docs.map((doc) => ({ id: doc.id, data: plain(doc.data()) }));
-  remote = { db, path };
-  mergeRemote(docs);
-  uploadMissing(docs);
-  saveProgress();
-  notify();
+  db.collection(path).onSnapshot(
+    (snapshot) => {
+      // Une copie en cache peut être périmée : écrire par-dessus effacerait du travail.
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      remote = writer;
+      syncStatus = 'synced';
+      const docs = new Map(snapshot.docs.map((doc) => [doc.id, doc.data()]));
+      const before = stableJson([progress, courses]);
+      mergeRemote(docs);
+      uploadMissing(docs);
+      if (stableJson([progress, courses]) === before) return;
+      saveLocally();
+      notify();
+    },
+    () => {
+      remote = null;
+      syncStatus = 'error';
+    },
+  );
 }
 
 export function initStore() {
   loadLocal();
   connect().catch(() => {
     syncStatus = 'error';
-    notify();
   });
 }

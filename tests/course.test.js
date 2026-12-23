@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseCourse } from '../js/core/course.js';
 import { parseLooseJson } from '../js/core/loose-json.js';
-import { SEED_COURSES } from '../js/data/seed-courses.js';
+import { SAMPLE_COURSES } from './fixtures/courses.js';
 
-const [seed] = SEED_COURSES;
+const [seed] = SAMPLE_COURSES;
 
 test('un cours valide ressort identique', () => {
   assert.deepEqual(parseCourse(seed, seed.id), seed);

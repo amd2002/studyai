@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { countSyllables, findTokens, tokenize, wordsOf } from '../js/core/tokenizer.js';
-import { SEED_COURSES } from '../js/data/seed-courses.js';
+import { SAMPLE_COURSES } from './fixtures/courses.js';
 
 test('compte les syllabes du pinyin', () => {
   const cases = { huánjìng: 2, jiànshēnfáng: 3, liǎojiě: 2, nǎr: 2, èr: 1, "Xī'ān": 2, lǚxíng: 2 };
@@ -29,7 +29,7 @@ test('trouve toutes les occurrences, sans couper un mot', () => {
 });
 
 test('toutes les phrases des cours fournis ont un pinyin aligné', () => {
-  for (const { sentences } of SEED_COURSES) {
+  for (const { sentences } of SAMPLE_COURSES) {
     for (const sentence of sentences) {
       assert.ok(
         wordsOf(sentence).every((token) => token.py),

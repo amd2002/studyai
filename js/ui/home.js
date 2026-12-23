@@ -68,7 +68,10 @@ function coursePath(course, courseIndex, progress, nextId) {
     </button>`;
   });
 
-  return html`<section class="theme-${THEMES[courseIndex % THEMES.length]}">
+  return html`<section
+    id="course-${course.id}"
+    class="theme-${THEMES[courseIndex % THEMES.length]}"
+  >
     <div class="course-banner">
       <div>
         <h2>${course.title.fr}</h2>
@@ -86,8 +89,17 @@ function coursePath(course, courseIndex, progress, nextId) {
   </section>`;
 }
 
+const emptyPath = () =>
+  html`<div class="empty">
+    ${mascot('happy')}
+    <h2 class="section-title">Ajoute ta première leçon</h2>
+    <p>Prends en photo une page de ton livre. Claude en fait des leçons courtes, comme un jeu.</p>
+    <button class="button-primary" data-action="add">Ajouter un cours</button>
+  </div>`;
+
 function pathTab(progress) {
   const courses = getCourses();
+  if (!courses.length) return emptyPath();
   const nextId = nextLessonId(progress, courses);
   return html`${courses.map((course, i) => coursePath(course, i, progress, nextId))}`;
 }
@@ -121,7 +133,7 @@ function wordsTab(progress) {
     <button class="button-primary" data-action="review" ${!seen.length && html`disabled`}>
       ${dueCount ? 'Réviser maintenant' : 'Renforcer mes mots'}
     </button>
-    <h2 class="section-title">Tes ${words.length} mots</h2>
+    ${words.length > 0 && html`<h2 class="section-title">Tes ${words.length} mots</h2>`}
     ${words.map((word) => wordRow(word, progress.words[word.zh]?.l ?? 0))}`;
 }
 

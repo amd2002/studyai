@@ -29,7 +29,7 @@ Note réseau : je suis en Chine. Il faut tester que l'Edge Function et Supabase 
    - **Étape 1 · Copier le prompt.** Un gros bouton **« Copier le prompt »** copie le prompt de la section 5 dans le presse-papiers. Le prompt est **généré par l'app** : il contient à la fin la liste de mes caractères déjà connus (caractère + sens), pour que l'IA garde les mêmes sens d'un cours à l'autre.
    - **Étape 2 · Aller dans l'IA.** Texte d'aide : « Colle le prompt dans Claude, ajoute la photo ou le texte de ta leçon, envoie. » (Option : bouton qui ouvre claude.ai.)
    - **Étape 3 · Coller la réponse.** Une grande zone de texte où je colle la réponse de l'IA, puis bouton **« Importer »**.
-2. **Lecture de la réponse, tolérante** : extraire le JSON même s'il est entouré de texte ou dans un bloc ```json```, réparer les erreurs simples (virgules en trop, guillemets typographiques “ ”, retours à la ligne dans les chaînes). Valider avec zod. Si c'est invalide : message clair qui dit quoi corriger (ex. « La phrase 4 n'a pas de pinyin ») et bouton « Copier un message de correction pour l'IA ».
+2. **Lecture de la réponse, tolérante** : extraire le JSON même s'il est entouré de texte ou dans un bloc `json`, réparer les erreurs simples (virgules en trop, guillemets typographiques “ ”, retours à la ligne dans les chaînes). Valider avec zod. Si c'est invalide : message clair qui dit quoi corriger (ex. « La phrase 4 n'a pas de pinyin ») et bouton « Copier un message de correction pour l'IA ».
 3. **Écran de vérification** avant d'enregistrer :
    - « **X nouveaux caractères** » (en vert), « **Y déjà connus** » (en gris, avec leur niveau actuel) ;
    - je peux corriger le pinyin ou le sens d'un caractère, et en retirer.
@@ -69,9 +69,9 @@ Note réseau : je suis en Chine. Il faut tester que l'Edge Function et Supabase 
 
 Niveaux 0 à 7, avec un délai avant la prochaine révision :
 
-| Niveau | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| Délai | même session | 1 j | 2 j | 4 j | 7 j | 15 j | 30 j | 60 j |
+| Niveau | 0            | 1   | 2   | 3   | 4   | 5    | 6    | 7    |
+| ------ | ------------ | --- | --- | --- | --- | ---- | ---- | ---- |
+| Délai  | même session | 1 j | 2 j | 4 j | 7 j | 15 j | 30 j | 60 j |
 
 - **Réussi** (au premier essai de la session) : niveau +1, prochaine date = aujourd'hui + délai du nouveau niveau.
 - **Raté** : niveau = max(1, niveau − 2) et la carte repasse dans la boucle de la session. Elle compte comme une erreur (`lapses` +1).

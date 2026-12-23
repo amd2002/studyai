@@ -167,14 +167,30 @@ function sentencesLesson(course) {
   ]);
 }
 
+/** Le mot-clé d'un point de grammaire, avec le pinyin qu'il a dans la phrase d'exemple. */
+function keywordOption(point, course) {
+  const tokens = tokenize(course.sentences[point.sentence]);
+  const first = Math.min(...findTokens(tokens, point.keyword));
+  let zh = '';
+  const syllables = [];
+  for (let i = first; i < tokens.length && zh.length < point.keyword.length; i++) {
+    zh += tokens[i].zh;
+    syllables.push(tokens[i].py);
+  }
+  return { zh: point.keyword, py: syllables.join(' '), fr: point.fr };
+}
+
 function grammarLesson(course, { courses }) {
-  const toOption = (point) => ({ zh: point.keyword, py: '', fr: point.fr });
-  const keywords = courses.flatMap((c) => c.grammar).map(toOption);
+  const keywords = courses.flatMap((c) => c.grammar.map((point) => keywordOption(point, c)));
   const points = course.grammar.flatMap((point) => {
     const sentence = course.sentences[point.sentence];
     return compact([
       { kind: 'grammar', point, sentence },
-      fillGap(sentence, point.keyword, optionsFor(toOption(point), keywords)),
+      fillGap(
+        sentence,
+        point.keyword,
+        optionsFor(keywordOption(point, course), keywords, course.words),
+      ),
       isShort(sentence) ? orderSentence(sentence, course) : sentenceToFrench(sentence, course),
     ]);
   });

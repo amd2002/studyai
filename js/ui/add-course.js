@@ -1,135 +1,149 @@
 import { COURSE_PROMPT, newCourseId, parseCourse } from '../core/course.js';
 import { parseLooseJson } from '../core/loose-json.js';
-import {
-  canMakeCourses,
-  explainError,
-  getMaxPhotos,
-  makeCourse,
-} from '../services/course-maker.js';
+import { MAX_PHOTOS, explainError, isInsideClaude, makeCourse } from '../services/course-maker.js';
 import { read, write } from '../services/local-storage.js';
 import { addCourse } from '../services/store.js';
 import { html } from './html.js';
 import { hideOverlay, setPrimary, showScreen } from './overlay.js';
+import { mountPhotoPicker, photoPicker } from './photo-picker.js';
 import { toast } from './toast.js';
 
 /**
- * Deux façons d'ajouter un cours :
- * - dans Claude : la page demande directement à Claude ;
- * - partout : on copie la demande dans Claude, puis on colle sa réponse ici.
+ * Ajouter un cours. Dans Claude : une photo suffit.
+ * Hors de Claude : on copie la demande dans Claude, puis on colle sa réponse.
+ *
+ * @param {{ onClose: () => void, onAdded: (course: import('../core/course.js').Course) => void }} options
  */
+export function openAddCourse(options) {
+  if (isInsideClaude()) openPhotoForm(options);
+  else openPasteForm(options);
+}
+
 const DRAFT_KEY = 'studyai-zh-v1-draft';
+const ACTION = 'Créer les leçons';
 
-const directForm = (maxPhotos) =>
-  html` <p>
-      Colle le texte de ta leçon${maxPhotos > 0 && ', ou choisis des photos de ton livre'}. Claude
-      en tire les mots, la grammaire et les phrases.
-    </p>
-    <label for="course-text">Texte du cours</label>
-    <textarea id="course-text" placeholder="Colle ici le texte chinois">
-${read(DRAFT_KEY)}</textarea>
-    ${
-      maxPhotos > 0 &&
-      html`<label for="course-photos">Photos (${maxPhotos} au maximum)</label>
-        <input type="file" id="course-photos" accept="image/jpeg,image/png,image/webp" multiple />`
-    }`;
+function finish(course, onAdded) {
+  addCourse(course);
+  hideOverlay();
+  onAdded(course);
+  toast('Cours ajouté à ton parcours.');
+}
 
-const pasteForm = html` <ol class="steps">
-    <li>
-      Copie la demande.
-      <button class="button-outline" data-action="copy">Copier la demande</button>
-    </li>
-    <li>Colle-la dans l’app Claude avec la photo ou le texte de ta leçon, puis envoie.</li>
-    <li>Copie toute la réponse de Claude et colle-la ici.</li>
-  </ol>
-  <label for="course-answer">Réponse de Claude</label>
-  <textarea id="course-answer" placeholder="Colle ici la réponse"></textarea>`;
-
-export function openAddCourse({ onClose, onAdded, mode = canMakeCourses() ? 'direct' : 'paste' }) {
+function openPhotoForm({ onClose, onAdded }) {
+  /** @type {AbortController | null} */
   let request = null;
-  const isDirect = mode === 'direct';
+  let closeWasAsked = false;
 
   const close = () => {
+    if (request && !closeWasAsked) {
+      closeWasAsked = true;
+      toast('Claude travaille encore. Appuie encore sur × pour arrêter.');
+      return;
+    }
     request?.abort();
+    picker.release();
     hideOverlay();
     onClose();
   };
 
+  const draft = read(DRAFT_KEY) ?? '';
   const root = showScreen({
     content: html`<div class="course-form">
       <p class="prompt">Ajouter un cours</p>
-      ${isDirect ? directForm(getMaxPhotos()) : pasteForm}
+      ${photoPicker(MAX_PHOTOS)}
+      <details ${draft && html`open`}>
+        <summary>Ou coller le texte</summary>
+        <textarea id="course-text" aria-label="Texte du cours">${draft}</textarea>
+      </details>
       <p class="status" role="status"></p>
-      ${
-        canMakeCourses() &&
-        html`<button class="button-link" data-action="switch">
-          ${isDirect ? 'Coller une réponse de Claude à la place' : 'Laisser Claude lire mon cours'}
-        </button>`
-      }
     </div>`,
-    action: 'Créer l’unité',
-    onPrimary: () => (isDirect ? createDirectly() : createFromAnswer()),
+    action: ACTION,
+    onPrimary: () => (request ? request.abort() : create()),
     onClose: close,
   });
-  const status = root.querySelector('.status');
-  const show = (message) => (status.textContent = message);
 
-  function finish(course) {
-    addCourse(course);
-    hideOverlay();
-    onAdded(course);
-    toast('Cours ajouté à ton parcours.');
+  const textarea = root.querySelector('#course-text');
+  const status = root.querySelector('.status');
+  const picker = mountPhotoPicker(root, { maximum: MAX_PHOTOS, onChange: updateAction });
+
+  function updateAction() {
+    const hasContent = Boolean(picker?.getPhotos().length || textarea.value.trim());
+    if (!request) setPrimary({ label: ACTION, enabled: hasContent });
   }
 
-  async function createDirectly() {
-    if (request) return request.abort();
-    const text = root.querySelector('#course-text').value.trim();
-    const files = root.querySelector('#course-photos')?.files ?? [];
-    const photos = [...files].slice(0, getMaxPhotos());
-    if (!text && !photos.length) return show('Colle un texte ou choisis une photo d’abord.');
-
+  async function create() {
     request = new AbortController();
+    closeWasAsked = false;
     setPrimary({ label: 'Arrêter' });
-    show('Claude lit ton cours. Ça peut prendre une ou deux minutes, garde la page ouverte.');
+    root.classList.add('is-working');
+    status.textContent = 'Claude lit ta leçon. Compte une ou deux minutes, garde l’app ouverte.';
     try {
       const course = await makeCourse({
-        text,
-        photos,
+        text: textarea.value.trim(),
+        photos: picker.getPhotos(),
         signal: request.signal,
-        onProgress: (count) => show(`Claude écrit l’unité (${count} éléments)`),
+        onProgress: (count) => {
+          status.textContent = `Claude écrit tes leçons (${count} éléments)`;
+        },
       });
       write(DRAFT_KEY, '');
-      if (root.isConnected) return finish(course);
-      return addCourse(course);
+      picker.release();
+      finish(course, onAdded);
     } catch (error) {
+      // L'écran a pu être fermé pendant l'attente : ne pas toucher au suivant.
+      if (!root.isConnected) return;
       request = null;
-      setPrimary({ label: 'Créer l’unité' });
-      return show(explainError(error));
+      root.classList.remove('is-working');
+      status.textContent = explainError(error);
+      updateAction();
     }
   }
 
-  function createFromAnswer() {
+  textarea.addEventListener('input', () => {
+    write(DRAFT_KEY, textarea.value);
+    updateAction();
+  });
+  updateAction();
+}
+
+function openPasteForm({ onClose, onAdded }) {
+  const root = showScreen({
+    content: html`<div class="course-form">
+      <p class="prompt">Ajouter un cours</p>
+      <ol class="steps">
+        <li>
+          Copie la demande.
+          <button class="button-outline" data-action="copy">Copier la demande</button>
+        </li>
+        <li>Colle-la dans l’app Claude avec la photo ou le texte de ta leçon, puis envoie.</li>
+        <li>Copie toute la réponse de Claude et colle-la ici.</li>
+      </ol>
+      <label for="course-answer">Réponse de Claude</label>
+      <textarea id="course-answer"></textarea>
+      <p class="status" role="status"></p>
+    </div>`,
+    action: ACTION,
+    onPrimary: create,
+    onClose: () => {
+      hideOverlay();
+      onClose();
+    },
+  });
+  const status = root.querySelector('.status');
+
+  function create() {
     const answer = root.querySelector('#course-answer').value;
-    if (!answer.trim()) return show('Colle d’abord la réponse de Claude.');
     const course = parseCourse(parseLooseJson(answer), newCourseId());
-    if (course) return finish(course);
-    return show(
-      'Je ne reconnais pas cette réponse. Copie-la en entier, de la première à la dernière accolade.',
-    );
+    if (course) finish(course, onAdded);
+    else status.textContent = 'Je ne reconnais pas cette réponse. Copie-la en entier.';
   }
 
-  root.querySelector('#course-text')?.addEventListener('input', (event) => {
-    write(DRAFT_KEY, event.target.value);
-  });
-  root.querySelector('[data-action="copy"]')?.addEventListener('click', async () => {
+  root.querySelector('[data-action="copy"]').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(COURSE_PROMPT);
-      show('Demande copiée. Colle-la maintenant dans Claude.');
+      status.textContent = 'Demande copiée. Colle-la maintenant dans Claude.';
     } catch {
-      show('La copie est bloquée ici. Essaie depuis ton navigateur.');
+      status.textContent = 'La copie est bloquée ici. Essaie depuis ton navigateur.';
     }
-  });
-  root.querySelector('[data-action="switch"]')?.addEventListener('click', () => {
-    request?.abort();
-    openAddCourse({ onClose, onAdded, mode: isDirect ? 'paste' : 'direct' });
   });
 }

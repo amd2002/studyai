@@ -1,4 +1,4 @@
-import { findCourse, isOwnCourse, removeCourse } from '../services/store.js';
+import { findCourse, removeCourse } from '../services/store.js';
 import { annotatedSentence, entry, listenButton } from './components.js';
 import { html } from './html.js';
 import { hideOverlay, showScreen } from './overlay.js';
@@ -42,16 +42,13 @@ export function openCourseReader(courseId, { onClose }) {
             ${wordGloss(sentence, course.words)} ${listenButton(sentence.zh)}
           </div>`,
       )}
-      ${
-        isOwnCourse(courseId) &&
-        html`<button class="button-link" data-action="delete">Supprimer ce cours</button>`
-      }`,
+      <button class="button-link" data-action="delete">Supprimer ce cours</button>`,
     onClose: close,
   });
 
   const deleteButton = root.querySelector('[data-action="delete"]');
   let isConfirmed = false;
-  deleteButton?.addEventListener('click', () => {
+  deleteButton.addEventListener('click', () => {
     if (!isConfirmed) {
       isConfirmed = true;
       deleteButton.textContent = 'Appuie encore pour supprimer';
