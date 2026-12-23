@@ -93,7 +93,7 @@ const emptyPath = () =>
   html`<div class="empty">
     ${mascot('happy')}
     <h2 class="section-title">Ajoute ta première leçon</h2>
-    <p>Prends en photo une page de ton livre. Claude en fait des leçons courtes, comme un jeu.</p>
+    <p>Une photo de ton livre suffit. Claude en fait des leçons courtes, comme un jeu.</p>
     <button class="button-primary" data-action="add">Ajouter un cours</button>
   </div>`;
 

@@ -4,13 +4,6 @@
   font-weight: 200 1000;
   font-display: swap;
 }
-@font-face {
-  font-family: Nunito;
-  src: url(../fonts/nunito-ext.woff2) format('woff2');
-  font-weight: 200 1000;
-  font-display: swap;
-  unicode-range: U+0100-02FF, U+1E00-1EFF;
-}
 :root {
   color-scheme: light dark;
   --background: light-dark(#fff, #17191f);

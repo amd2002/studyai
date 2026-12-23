@@ -1,9 +1,25 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { parseCourse } from '../js/core/course.js';
+import { wordsOf } from '../js/core/tokenizer.js';
 
 test('index.html précharge tous les modules', () => {
   const page = readFileSync('index.html', 'utf8');
   const modules = readdirSync('js', { recursive: true }).filter((file) => file.endsWith('.js'));
   for (const file of modules) assert.ok(page.includes(`js/${file.replaceAll('\\', '/')}"`), file);
+});
+
+test('courses.json ne contient que des cours complets, au pinyin aligné', () => {
+  const courses = JSON.parse(readFileSync('courses.json', 'utf8'));
+  assert.equal(new Set(courses.map(({ id }) => id)).size, courses.length, 'id en double');
+  for (const course of courses) {
+    assert.deepEqual(parseCourse(course, course.id), course, course.id);
+    for (const sentence of course.sentences) {
+      assert.ok(
+        wordsOf(sentence).every((word) => word.py),
+        sentence.zh,
+      );
+    }
+  }
 });

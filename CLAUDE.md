@@ -9,13 +9,13 @@ npm install
 npm start                       # http://localhost:8080
 npm run lint && npm test        # à passer avant chaque commit
 npm run format
-npm run build                   # copie le site dans dist/, sans compilation
+npm run build                   # réunit l'app dans un seul fichier, dans dist/
 python3 tests/browser_test.py   # joue l'app dans Chromium (demande Playwright)
 ```
 
 ## Architecture
 
-JavaScript en modules ES, sans framework ni compilation.
+JavaScript en modules ES, sans framework. On travaille sur les modules ; `npm run build` les réunit dans un seul `index.html`, car le réseau en Chine est lent. C'est `dist/` qui est mis en ligne et publié dans Claude.
 
 - `js/core/` : logique pure (exercices, répétition espacée, découpage des phrases). N'importe jamais `services` ni `ui`.
 - `js/services/` : monde extérieur (sauvegarde, son, tracés, Claude).
@@ -31,7 +31,8 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - Interface en français. Le chinois s'affiche toujours avec pinyin et traduction, et en plus grand qu'eux.
 - HTML : toujours passer par `html` de `js/ui/html.js`, qui échappe les textes. Jamais de concaténation.
 - Aucune ressource externe (Google Fonts, CDN) : elles sont souvent bloquées en Chine. Tout est dans le dépôt.
-- L'app doit rester utilisable sans réseau.
+- L'app doit s'ouvrir et marcher sans réseau (`sw.js`). Limiter le nombre et le poids des requêtes.
+- `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.

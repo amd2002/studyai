@@ -2,7 +2,15 @@ import { buildLesson, buildReview } from './core/exercises.js';
 import { canListen, initAudio, speak } from './services/audio.js';
 import { toggleEffects } from './services/effects.js';
 import { preloadStrokes } from './services/strokes.js';
-import { findCourse, getCourses, getProgress, initStore, onChange } from './services/store.js';
+import { fetchPublishedCourses } from './services/published-courses.js';
+import {
+  findCourse,
+  getCourses,
+  getProgress,
+  initStore,
+  onChange,
+  receiveCourses,
+} from './services/store.js';
 import { openAddCourse } from './ui/add-course.js';
 import { openChest } from './ui/chest.js';
 import { openCourseReader } from './ui/course-reader.js';
@@ -41,6 +49,7 @@ function showCourse(courseId) {
 const addCourse = () =>
   openAddCourse({
     onClose: refresh,
+    onSearch: receivePublishedCourses,
     onAdded: ({ id }) => openCourseReader(id, { onClose: () => showCourse(id) }),
   });
 
@@ -74,6 +83,14 @@ function handleSpeakClick(event) {
   speak(text ?? speakSlowly, { slow: speakSlowly !== undefined });
 }
 
+/** Hors de Claude : récupère les nouveaux cours et garde leurs tracés pour écrire sans réseau. */
+async function receivePublishedCourses() {
+  const count = receiveCourses(await fetchPublishedCourses());
+  if (count) toast(count > 1 ? `${count} nouveaux cours reçus.` : 'Nouveau cours reçu.');
+  preloadStrokes(getCourses().flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
+  return count;
+}
+
 function start(saved) {
   document.getElementById('home').addEventListener('click', handleHomeClick);
   document.getElementById('tabs').addEventListener('click', (event) => {
@@ -101,6 +118,7 @@ if (hot?.ready) hot.ready(start);
 else start(hot?.data);
 
 /** Hors de Claude, l'app s'installe et marche sans connexion. */
-if (!globalThis.claude && 'serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!globalThis.claude) {
+  receivePublishedCourses().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

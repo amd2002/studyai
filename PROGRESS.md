@@ -11,7 +11,19 @@ Dernière mise à jour : 23 décembre 2026.
 
 ## Où on en est
 
-Décision du 23 décembre 2026 : l'app utilisée est la page dans Claude (artefact « StudyAI chinois »). Le code est sur la branche `parcours-lecons` ; `main` contient encore l'ancienne app React.
+Le réseau de Guangzhou est lent : la page dans Claude met trop de temps à s'ouvrir. L'app principale devient donc le site GitHub Pages, installé sur le téléphone et utilisable sans réseau. La page dans Claude reste à jour, avec la création de cours par photo.
+
+Tout est sur la branche `parcours-lecons`. **Reste à faire : fusionner dans `main`** pour mettre le site en ligne, avec l'accord du propriétaire.
+
+### Ajouter un cours à l'app installée
+
+Le propriétaire envoie la photo de sa leçon à Claude, dans une conversation qui a accès au dépôt. Claude :
+
+1. lit la photo et écrit le cours en suivant `COURSE_PROMPT` (`js/core/course.js`) ;
+2. l'ajoute à la fin de `courses.json`, avec un `id` unique, sans modifier les cours existants ;
+3. lance `npm test`, qui vérifie chaque cours, puis envoie sur `main`.
+
+L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cours ». Le dépôt est peut-être public : n'y mettre que le contenu de la leçon.
 
 ### Fait
 

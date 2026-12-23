@@ -112,7 +112,7 @@ def play_writing(page, course, shot=lambda: None):
 
 
 def open_app(browser, url, scripts=()):
-    context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=1.5, has_touch=True)
+    context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=1.5, has_touch=True, service_workers="block")
     page = context.new_page()
     page.errors = []
     page.on("pageerror", lambda error: page.errors.append(str(error)))
@@ -228,11 +228,12 @@ def test_inside_claude(browser, url, extra_courses):
 def test_outside_claude(browser, url):
     page = open_app(browser, url)
     page.click('[data-tab="add"]')
+    page.click("summary")
     page.fill("#course-answer", "n'importe quoi")
-    page.click("#primary-action")
+    page.click('[data-action="paste"]')
     assert "Je ne reconnais pas" in page.inner_text(".status")
     page.fill("#course-answer", f"Voici :\n```json\n{json.dumps(PASTED, ensure_ascii=False)}\n```")
-    page.click("#primary-action")
+    page.click('[data-action="paste"]')
     page.wait_for_selector(".word-grid")
     page.click("#overlay-close")
     course = module(page, "services/store.js", "m.getCourses()[0].id")
@@ -244,6 +245,8 @@ def test_outside_claude(browser, url):
 
     # Tracés impossibles à charger : la leçon se termine quand même.
     page.route("**/strokes/*", lambda route: route.abort())
+    page.reload()
+    page.wait_for_selector(".course-banner")
     page.click(f'[data-lesson="{course}-6"]')
     page.wait_for_selector(".celebration")
     assert not page.errors, page.errors
@@ -267,15 +270,74 @@ PASTED = {
 }
 
 
+def test_built_site_offline(browser, server, extra_courses):
+    """Le site construit : réseau lent la première fois, puis plus de réseau du tout."""
+    context = browser.new_context(viewport={"width": 390, "height": 780})
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    server.courses = json.dumps([{**PASTED, "id": "publie1"}], ensure_ascii=False)
+    page.goto(server.url)
+    page.wait_for_selector('[data-read="publie1"]')
+    page.evaluate("navigator.serviceWorker.ready")
+    page.reload()
+    page.wait_for_selector('[data-read="publie1"]')
+    page.wait_for_load_state("networkidle")
+
+    # Un nouveau cours publié arrive avec le bouton, et un cours supprimé ne revient pas.
+    published = [{**PASTED, "id": "publie1"}, {**PASTED, "id": "publie2"}, *extra_courses]
+    server.courses = json.dumps(published, ensure_ascii=False)
+    page.click('[data-tab="add"]')
+    page.click("#primary-action")
+    page.wait_for_selector('[data-read="publie2"]')
+    page.click('[data-read="publie1"]')
+    page.click('[data-action="delete"]')
+    page.click('[data-action="delete"]')
+    page.wait_for_load_state("networkidle")
+
+    context.set_offline(True)
+    server.is_down = True
+    page.reload()
+    page.wait_for_selector('[data-read="publie2"]')
+    assert page.locator('[data-read="publie1"]').count() == 0, "cours supprimé revenu"
+    page.click('[data-lesson="publie2-6"]')
+    page.wait_for_selector(".writing-pad svg path", state="attached")
+    page.wait_for_timeout(300)
+    assert page.locator(".writing-pad.is-loading").count() == 0, "tracé absent sans réseau"
+    page.click("#overlay-close")
+    page.click('[data-tab="add"]')
+    shot(page, "receive")
+    page.click("#primary-action")
+    page.wait_for_selector("text=Pas de nouveau cours")
+    assert not errors, errors
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if getattr(self.server, "is_down", False):
+            return self.send_error(503)
+        if self.path.split("?")[0] == "/courses.json" and hasattr(self.server, "courses"):
+            body = self.server.courses.encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
+        return super().do_GET()
+
     def log_message(self, *_args):
         pass
 
 
-if __name__ == "__main__":
-    server = http.server.ThreadingHTTPServer(("", 0), functools.partial(QuietHandler, directory=ROOT))
+def serve(directory):
+    handler = functools.partial(QuietHandler, directory=directory)
+    server = http.server.ThreadingHTTPServer(("localhost", 0), handler)
+    server.url = f"http://localhost:{server.server_port}/"
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    address = f"http://localhost:{server.server_port}/index.html"
+    return server
+
+
+if __name__ == "__main__":
+    address = serve(ROOT).url + "index.html"
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
         extra = [json.loads(pathlib.Path(path).read_text()) for path in sys.argv[2:]]
@@ -283,4 +345,7 @@ if __name__ == "__main__":
         print("OK hors de Claude")
         test_inside_claude(chromium, address, extra)
         print("OK dans Claude")
+        if (ROOT / "dist").exists():
+            test_built_site_offline(chromium, serve(ROOT / "dist"), extra)
+            print("OK site construit, sans réseau")
         chromium.close()

@@ -12,7 +12,7 @@ npm run lint
 python3 tests/browser_test.py   # joue toute l'app dans un navigateur (demande Playwright)
 ```
 
-Il n'y a pas de compilation : `npm run build` copie seulement le site dans `dist/`.
+`npm run build` réunit toute l'app dans un seul `dist/index.html`, plus rapide sur un réseau lent.
 
 ## Organisation
 
@@ -34,7 +34,7 @@ Il n'y a pas de compilation : `npm run build` copie seulement le site dans `dist
 ## Ajouter un cours
 
 - **Dans Claude** : texte ou photos, Claude crée le cours directement.
-- **Hors de Claude** : l'app donne une demande à copier dans Claude, puis on colle la réponse.
+- **App installée** : le cours est ajouté à `courses.json`, et l'app le reçoit à l'ouverture. On peut aussi coller une réponse de Claude.
 
 ## Sauvegarde
 

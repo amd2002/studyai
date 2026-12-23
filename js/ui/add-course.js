@@ -10,13 +10,14 @@ import { toast } from './toast.js';
 
 /**
  * Ajouter un cours. Dans Claude : une photo suffit.
- * Hors de Claude : on copie la demande dans Claude, puis on colle sa réponse.
+ * Hors de Claude : on envoie la photo à Claude dans la conversation du projet, et le cours
+ * arrive dans l'app. Le copier-coller reste possible sans passer par le projet.
  *
- * @param {{ onClose: () => void, onAdded: (course: import('../core/course.js').Course) => void }} options
+ * @param {{ onClose: () => void, onAdded: (course: import('../core/course.js').Course) => void, onSearch: () => Promise<number> }} options
  */
 export function openAddCourse(options) {
   if (isInsideClaude()) openPhotoForm(options);
-  else openPasteForm(options);
+  else openReceiveForm(options);
 }
 
 const DRAFT_KEY = 'studyai-zh-v1-draft';
@@ -106,38 +107,50 @@ function openPhotoForm({ onClose, onAdded }) {
   updateAction();
 }
 
-function openPasteForm({ onClose, onAdded }) {
+function openReceiveForm({ onClose, onAdded, onSearch }) {
+  const close = () => {
+    hideOverlay();
+    onClose();
+  };
   const root = showScreen({
     content: html`<div class="course-form">
       <p class="prompt">Ajouter un cours</p>
       <ol class="steps">
-        <li>
-          Copie la demande.
-          <button class="button-outline" data-action="copy">Copier la demande</button>
-        </li>
-        <li>Colle-la dans l’app Claude avec la photo ou le texte de ta leçon, puis envoie.</li>
-        <li>Copie toute la réponse de Claude et colle-la ici.</li>
+        <li>Ouvre ta conversation StudyAI dans l’app Claude.</li>
+        <li>Envoie la photo de ta leçon avec « ajoute ce cours ».</li>
+        <li>Reviens ici et cherche les nouveaux cours.</li>
       </ol>
-      <label for="course-answer">Réponse de Claude</label>
-      <textarea id="course-answer"></textarea>
       <p class="status" role="status"></p>
+      <details>
+        <summary>Coller une réponse de Claude</summary>
+        <button class="button-outline" data-action="copy">Copier la demande pour Claude</button>
+        <textarea id="course-answer" aria-label="Réponse de Claude"></textarea>
+        <button class="button-outline" data-action="paste">Ajouter cette réponse</button>
+      </details>
     </div>`,
-    action: ACTION,
-    onPrimary: create,
-    onClose: () => {
-      hideOverlay();
-      onClose();
-    },
+    action: 'Chercher les nouveaux cours',
+    onPrimary: search,
+    onClose: close,
   });
   const status = root.querySelector('.status');
 
-  function create() {
+  async function search() {
+    status.textContent = 'Recherche…';
+    try {
+      const count = await onSearch();
+      if (count && root.isConnected) close();
+      else status.textContent = 'Pas de nouveau cours. Compte deux minutes après l’envoi.';
+    } catch {
+      status.textContent = 'Pas de réseau. Tes cours actuels marchent quand même.';
+    }
+  }
+
+  root.querySelector('[data-action="paste"]').addEventListener('click', () => {
     const answer = root.querySelector('#course-answer').value;
     const course = parseCourse(parseLooseJson(answer), newCourseId());
     if (course) finish(course, onAdded);
     else status.textContent = 'Je ne reconnais pas cette réponse. Copie-la en entier.';
-  }
-
+  });
   root.querySelector('[data-action="copy"]').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(COURSE_PROMPT);
