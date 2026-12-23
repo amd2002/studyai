@@ -4,7 +4,7 @@ Dernière mise à jour : 23 décembre 2026.
 
 ## Pour reprendre avec Claude Code
 
-1. Travailler sur la branche `parcours-lecons`.
+1. Partir de `main`, et travailler sur une branche pour tout changement de code.
 2. Lire « Où on en est ». Supabase et le connecteur ne sont utiles que hors de Claude.
 3. Le propriétaire débute avec ces outils : avancer une étape à la fois, avec des mots simples, et lui dire exactement où cliquer.
 4. Montrer la migration avant de l'appliquer. Vérifier que l'ordinateur est relié au bon compte Supabase : l'ancien contient d'autres projets, à ne pas toucher.
@@ -13,7 +13,7 @@ Dernière mise à jour : 23 décembre 2026.
 
 Le réseau de Guangzhou est lent : la page dans Claude met trop de temps à s'ouvrir. L'app principale devient donc le site GitHub Pages, installé sur le téléphone et utilisable sans réseau. La page dans Claude reste à jour, avec la création de cours par photo.
 
-Tout est sur la branche `parcours-lecons`. **Reste à faire : fusionner dans `main`** pour mettre le site en ligne, avec l'accord du propriétaire.
+En ligne depuis le 23 décembre 2026 : https://amd2002.github.io/studyai/ (branche `main`).
 
 ### Ajouter un cours à l'app installée
 
