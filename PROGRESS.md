@@ -30,6 +30,7 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 - Parcours vide au départ. On ajoute un cours en photo (appareil ou galerie) ou en texte, et Claude crée les leçons avec l'abonnement.
 - Par cours : 7 leçons et 2 coffres. Erreurs reprises dans la leçon, puis répétition espacée.
 - Sauvegarde sur le compte Claude, reçue en direct par les autres appareils, réessayée après une coupure.
+- Lecture d'un cours : pinyin et traduction masquables, phrase révélée au toucher, « Tout écouter », vitesse lente.
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
 - 27 tests de la logique, et un test complet dans un navigateur.
 

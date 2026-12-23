@@ -16,6 +16,7 @@ let claudeVoice = null;
 /** @type {boolean | null} null : pas de bouton de Claude, le son est libre */
 let claudeSoundOn = null;
 let muted = false;
+let lastRequest = 0;
 let callbacks = { onMessage: () => {}, onLost: () => {} };
 
 function findPhoneVoice() {
@@ -62,6 +63,7 @@ export function mute() {
 }
 
 export function stop() {
+  lastRequest++;
   globalThis.speechSynthesis?.cancel();
   claudeVoice?.stop().catch(() => {});
 }
@@ -72,13 +74,18 @@ function speakWithPhone(text, rate) {
   utterance.voice = phoneVoice;
   utterance.lang = phoneVoice.lang;
   utterance.rate = rate;
-  speechSynthesis.speak(utterance);
+  return new Promise((resolve) => {
+    utterance.onend = () => resolve(true);
+    utterance.onerror = () => resolve(false);
+    speechSynthesis.speak(utterance);
+  });
 }
 
 /** Une phrase interrompue par la suivante n'est pas une panne : elle est ignorée. */
 async function speakWithClaude(text, rate) {
   try {
     await claudeVoice.speak(text, { rate, language: 'zh-CN' });
+    return true;
   } catch (error) {
     if (GONE.has(error?.code)) {
       claudeVoice = null;
@@ -87,12 +94,16 @@ async function speakWithClaude(text, rate) {
     } else if (MESSAGES[error?.code]) {
       callbacks.onMessage(MESSAGES[error.code]);
     }
+    return false;
   }
 }
 
-export function speak(text, { slow = false } = {}) {
-  if (!canListen()) return;
+/** @returns {Promise<boolean>} vrai si la phrase a été dite jusqu'au bout */
+export async function speak(text, { slow = false } = {}) {
+  if (!canListen()) return false;
+  const request = ++lastRequest;
   const rate = slow ? RATE.slow : RATE.normal;
-  if (phoneVoice) speakWithPhone(text, rate);
-  else speakWithClaude(text, rate);
+  const isSpoken = await (phoneVoice ? speakWithPhone(text, rate) : speakWithClaude(text, rate));
+  // Certains navigateurs annoncent « fini » pour une phrase coupée par la suivante.
+  return isSpoken && request === lastRequest;
 }

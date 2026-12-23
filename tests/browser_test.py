@@ -182,6 +182,26 @@ def test_inside_claude(browser, url, extra_courses):
     assert page.evaluate("spoken") >= 1
     shot(page, "listen")
 
+    # Lecture : cacher le pinyin et la traduction, toucher pour révéler, tout écouter.
+    page.click("#overlay-close")
+    page.click(f'[data-read="{course}"]')
+    page.click('[data-option-name="pinyin"]')
+    page.click('[data-option-name="translation"]')
+    first = page.locator(".reading-sentence").first
+    assert not first.locator("small").first.is_visible() and not first.locator(".reading-translation").is_visible()
+    first.locator(".sentence").click()
+    assert first.locator("small").first.is_visible() and first.locator(".reading-translation").is_visible()
+    shot(page, "reading")
+    before = page.evaluate("spoken")
+    page.click('[data-action="read-all"]')
+    page.wait_for_function(f"spoken === {before + len(PASTED['sentences'])}")
+    page.wait_for_selector("text=Tout écouter")
+    page.click("#overlay-close")
+    page.click(f'[data-read="{course}"]')
+    assert page.locator('[data-option-name="pinyin"]').get_attribute("aria-pressed") == "false"
+    page.click("#overlay-close")
+    page.click(f'[data-lesson="{course}-4"]')
+
     # Double appui sur Vérifier : la correction reste affichée.
     page.click("[data-option]")
     page.evaluate("document.querySelector('#primary-action').click(); document.querySelector('#primary-action').click()")

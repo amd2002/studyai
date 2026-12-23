@@ -335,3 +335,52 @@
   width: 100%;
   margin: 10px 0;
 }
+
+/* Lecture d'un texte */
+.reading-bar {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0 12px;
+  background: var(--background);
+}
+.reading-bar .listen {
+  margin: 0;
+}
+.toggle {
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  background: var(--card);
+  color: var(--soft);
+  font-weight: 800;
+}
+.toggle[aria-pressed='true'] {
+  border-color: var(--red);
+  background: var(--picked);
+  color: var(--wrong);
+}
+.reading-hint {
+  margin: 0 0 12px;
+}
+.reading-translation {
+  margin-top: 10px;
+}
+.reading-sentence.is-read {
+  border-color: var(--red);
+  background: var(--picked);
+}
+.hides-pinyin .reading-sentence:not(.is-revealed) small {
+  visibility: hidden;
+}
+.hides-pinyin .gloss,
+.hides-translation .gloss {
+  border-top-style: dashed;
+}
+.hides-translation .reading-sentence:not(.is-revealed) .reading-translation,
+.hides-pinyin .reading-sentence:not(.is-revealed) .gloss {
+  display: none;
+}
