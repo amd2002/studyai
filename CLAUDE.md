@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+App pour apprendre le chinois avec ses propres cours, en leçons courtes. Usage principal : téléphone, au doigt, en Chine. L'état du travail et la suite sont dans `PROGRESS.md` : le lire en premier et le mettre à jour à la fin de chaque étape.
+
+## Commandes
+
+```bash
+npm install
+npm start                       # http://localhost:8080
+npm run lint && npm test        # à passer avant chaque commit
+npm run format
+npm run build                   # copie le site dans dist/, sans compilation
+python3 tests/browser_test.py   # joue l'app dans Chromium (demande Playwright)
+```
+
+## Architecture
+
+JavaScript en modules ES, sans framework ni compilation.
+
+- `js/core/` : logique pure (exercices, répétition espacée, découpage des phrases). N'importe jamais `services` ni `ui`.
+- `js/services/` : monde extérieur (sauvegarde, son, tracés, Claude).
+- `js/ui/` : affichage. Un fichier par écran, un par type d'exercice dans `ui/exercises/`.
+- `js/main.js` : relie le tout.
+- `strokes/` : tracés des caractères, rangés par `code Unicode % 64`. Ne pas modifier à la main.
+
+L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe) et sur GitHub Pages (il n'existe pas). `js/services/claude.js` renvoie `null` quand une fonction manque. Toute nouveauté doit marcher dans les deux cas.
+
+## Règles
+
+- Code clair avant tout : noms explicites, petites fonctions, pas de copier-coller. Toute logique ajoutée dans `core` a son test.
+- Interface en français. Le chinois s'affiche toujours avec pinyin et traduction, et en plus grand qu'eux.
+- HTML : toujours passer par `html` de `js/ui/html.js`, qui échappe les textes. Jamais de concaténation.
+- Aucune ressource externe (Google Fonts, CDN) : elles sont souvent bloquées en Chine. Tout est dans le dépôt.
+- L'app doit rester utilisable sans réseau.
+- Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la clé `studyai-zh-v1` ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
+- Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
+- Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
+
+## Secrets
+
+- Dans le code du site : seulement l'URL Supabase et la clé `publishable` (ou `anon`).
+- Jamais dans le dépôt : clé `secret` ou `service_role`, mot de passe de la base, jeton d'accès, clé d'API d'une IA.
+- Chaque table Supabase a la Row Level Security activée, limitée à `auth.uid()`.
+
+## Git
+
+- Travailler sur une branche. Un push sur `main` met le site en ligne (`.github/workflows/deploy.yml`).
+- `HANDBOOK.md` et `supabase/` décrivent l'ancienne version (React). Ils servent d'archive, pas de référence.
