@@ -1,0 +1,255 @@
+{
+  "subject": "boya",
+  "lessons": [
+    {
+      "number": 1,
+      "unit": 1,
+      "page": 1,
+      "title": {
+        "zh": "飞机晚点了",
+        "py": "Fēijī wǎndiǎn le",
+        "fr": "L’avion est en retard"
+      }
+    },
+    {
+      "number": 2,
+      "unit": 1,
+      "page": 9,
+      "title": {
+        "zh": "我想搬到外面去",
+        "py": "Wǒ xiǎng bān dào wàimiàn qù",
+        "fr": "Je veux déménager à l’extérieur"
+      }
+    },
+    {
+      "number": 3,
+      "unit": 1,
+      "page": 16,
+      "title": {
+        "zh": "她穿着一件黄衬衫",
+        "py": "Tā chuānzhe yí jiàn huáng chènshān",
+        "fr": "Elle porte une chemise jaune"
+      }
+    },
+    {
+      "number": 4,
+      "unit": 1,
+      "page": 23,
+      "title": {
+        "zh": "美国没有这么多自行车",
+        "py": "Měiguó méiyǒu zhème duō zìxíngchē",
+        "fr": "Aux États-Unis, il n’y a pas autant de vélos"
+      }
+    },
+    {
+      "number": 5,
+      "unit": 1,
+      "page": 29,
+      "title": {
+        "zh": "这家餐厅的菜不错",
+        "py": "Zhè jiā cāntīng de cài búcuò",
+        "fr": "Les plats de ce restaurant sont bons"
+      }
+    },
+    {
+      "number": 6,
+      "unit": 2,
+      "page": 35,
+      "title": {
+        "zh": "广告栏上贴着一个通知",
+        "py": "Guǎnggàolán shang tiēzhe yí ge tōngzhī",
+        "fr": "Un avis est affiché sur le panneau"
+      }
+    },
+    {
+      "number": 7,
+      "unit": 2,
+      "page": 42,
+      "title": {
+        "zh": "冰箱塞得满满的",
+        "py": "Bīngxiāng sāi de mǎnmǎn de",
+        "fr": "Le frigo est plein à craquer"
+      }
+    },
+    {
+      "number": 8,
+      "unit": 2,
+      "page": 49,
+      "title": {
+        "zh": "比赛精彩得很",
+        "py": "Bǐsài jīngcǎi de hěn",
+        "fr": "Le match est vraiment passionnant"
+      }
+    },
+    {
+      "number": 9,
+      "unit": 2,
+      "page": 58,
+      "title": {
+        "zh": "我进不去宿舍了",
+        "py": "Wǒ jìn bu qù sùshè le",
+        "fr": "Je ne peux plus entrer au dortoir"
+      }
+    },
+    {
+      "number": 10,
+      "unit": 2,
+      "page": 65,
+      "title": {
+        "zh": "山上的风景美极了",
+        "py": "Shān shang de fēngjǐng měi jí le",
+        "fr": "Le paysage en montagne est magnifique"
+      }
+    },
+    {
+      "number": 11,
+      "unit": 3,
+      "page": 72,
+      "title": {
+        "zh": "西红柿炒鸡蛋",
+        "py": "Xīhóngshì chǎo jīdàn",
+        "fr": "Œufs sautés aux tomates"
+      }
+    },
+    {
+      "number": 12,
+      "unit": 3,
+      "page": 80,
+      "title": {
+        "zh": "搬家",
+        "py": "Bānjiā",
+        "fr": "Déménager"
+      }
+    },
+    {
+      "number": 13,
+      "unit": 3,
+      "page": 87,
+      "title": {
+        "zh": "一封信",
+        "py": "Yì fēng xìn",
+        "fr": "Une lettre"
+      }
+    },
+    {
+      "number": 14,
+      "unit": 3,
+      "page": 94,
+      "title": {
+        "zh": "成功需要多长时间",
+        "py": "Chénggōng xūyào duō cháng shíjiān",
+        "fr": "Combien de temps faut-il pour réussir"
+      }
+    },
+    {
+      "number": 15,
+      "unit": 3,
+      "page": 102,
+      "title": {
+        "zh": "请稍等",
+        "py": "Qǐng shāo děng",
+        "fr": "Un instant, s’il vous plaît"
+      }
+    },
+    {
+      "number": 16,
+      "unit": 4,
+      "page": 108,
+      "title": {
+        "zh": "从哪一头儿吃香蕉",
+        "py": "Cóng nǎ yì tóur chī xiāngjiāo",
+        "fr": "Par quel bout manger une banane"
+      }
+    },
+    {
+      "number": 17,
+      "unit": 4,
+      "page": 114,
+      "title": {
+        "zh": "李军的日记",
+        "py": "Lǐ Jūn de rìjì",
+        "fr": "Le journal de Li Jun"
+      }
+    },
+    {
+      "number": 18,
+      "unit": 4,
+      "page": 121,
+      "title": {
+        "zh": "我看过京剧",
+        "py": "Wǒ kànguo jīngjù",
+        "fr": "J’ai déjà vu l’opéra de Pékin"
+      }
+    },
+    {
+      "number": 19,
+      "unit": 4,
+      "page": 127,
+      "title": {
+        "zh": "如果有一天……",
+        "py": "Rúguǒ yǒu yì tiān …",
+        "fr": "Si un jour…"
+      }
+    },
+    {
+      "number": 20,
+      "unit": 4,
+      "page": 136,
+      "title": {
+        "zh": "好咖啡总是放在热杯子里的",
+        "py": "Hǎo kāfēi zǒngshì fàng zài rè bēizi li de",
+        "fr": "Un bon café se sert toujours dans une tasse chaude"
+      }
+    },
+    {
+      "number": 21,
+      "unit": 5,
+      "page": 141,
+      "title": {
+        "zh": "黄金周：痛痛快快玩儿一周",
+        "py": "Huángjīnzhōu: tòngtòngkuàikuài wánr yì zhōu",
+        "fr": "La semaine d’or : une semaine pour bien s’amuser"
+      }
+    },
+    {
+      "number": 22,
+      "unit": 5,
+      "page": 148,
+      "title": {
+        "zh": "一个电话",
+        "py": "Yí ge diànhuà",
+        "fr": "Un coup de téléphone"
+      }
+    },
+    {
+      "number": 23,
+      "unit": 5,
+      "page": 155,
+      "title": {
+        "zh": "笑话",
+        "py": "Xiàohua",
+        "fr": "Une blague"
+      }
+    },
+    {
+      "number": 24,
+      "unit": 5,
+      "page": 163,
+      "title": {
+        "zh": "人生",
+        "py": "Rénshēng",
+        "fr": "La vie"
+      }
+    },
+    {
+      "number": 25,
+      "unit": 5,
+      "page": 169,
+      "title": {
+        "zh": "点心小姐",
+        "py": "Diǎnxin xiǎojiě",
+        "fr": "La demoiselle aux dim sum"
+      }
+    }
+  ]
+}

@@ -35,6 +35,7 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Chaque cours de `courses.json` a un `subject` : `boya` (读写), `speaking` (口语), `reading` (阅读) ou `listening` (听力) (`js/core/subjects.js`, un livre par matière). Ne jamais changer ces `id`.
+- `books/` contient le sommaire des livres : reprendre le titre exact de la leçon quand un cours en vient. Ces fichiers ne sont pas envoyés dans l'app.
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
 
