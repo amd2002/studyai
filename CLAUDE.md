@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-App pour apprendre le chinois avec ses propres cours, en leçons courtes. Usage principal : téléphone, au doigt, en Chine. L'état du travail et la suite sont dans `PROGRESS.md` : le lire en premier et le mettre à jour à la fin de chaque étape.
+App pour apprendre le chinois avec ses propres cours, en leçons courtes. Usage principal : téléphone, au doigt, en Chine. L'état du travail, la façon d'ajouter une leçon et la suite sont dans `PROGRESS.md` : le lire en premier et le mettre à jour à la fin de chaque étape. `AGENTS.md` renvoie ici : ne pas y recopier de règles.
 
 ## Commandes
 
@@ -36,8 +36,9 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - Jamais de question sur ce qui n'a pas encore été montré. L'ordre est imposé par `missingLesson` (`js/core/path.js`).
 - `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`. Corriger le contenu d'un cours est possible, l'app le met à jour.
 - `hanzi`, facultatif, apprend l'écriture par morceaux : histoire, puzzle, fin à écrire (`js/core/hanzi.js`). `strokes` donne les numéros des traits de chaque morceau, à partir de 0 : un test vérifie qu'ils couvrent le caractère. `isTrick` est faux seulement si l'histoire est la vraie origine. Rien pour les caractères sans morceaux utiles.
+- `examples`, facultatif, sur un point de grammaire : les exemples du livre, repliés sous la règle.
 - `note`, sur chaque phrase, explique l'ordre des mots : elle s'affiche après une erreur. `also` donne les autres ordres justes, s'il y en a.
-- `exercises`, facultatif, contient les exercices du livre (`js/core/book-exercises.js`) : `build` (construire la phrase) ou `choose` (choisir ; la première option est la bonne). `after` : la dernière phrase à avoir vue avant. `help` : les mots que la leçon n'a pas montrés.
+- `exercises`, facultatif, contient les exercices du livre (`js/core/book-exercises.js`) : `build` (construire la phrase) ou `choose` (choisir ; la première option est la bonne, et l'app les mélange). `after` : la dernière phrase à avoir vue avant. `help` : les mots que la leçon n'a pas montrés.
 - Contrôler un cours privé avec `node scripts/check-course.js cours.json`. Si un cours gagne un nouveau champ, changer le numéro de `VERSIONS_KEY` (`js/services/supabase-remote.js`), sinon les téléphones gardent l'ancienne copie.
 - `glossary` explique tous les mots des phrases absents de `words` : un test le vérifie.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
@@ -46,7 +47,6 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - Une leçon entière d'un livre ne va jamais dans `courses.json`, qui est public : elle va dans la table privée `documents` de Supabase (voir `PROGRESS.md`).
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
-
 - Sur téléphone, le bouton du son est dessiné par Claude dans `#sound-slot`, et le son est coupé à chaque ouverture (`js/services/audio.js`).
 - Tout nouveau fichier de `js/` s'ajoute aux `modulepreload` de `index.html` (un test le vérifie).
 
