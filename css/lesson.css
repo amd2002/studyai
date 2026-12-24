@@ -216,9 +216,57 @@
 .gloss {
   margin: 10px 0 0;
   padding: 8px 0 0;
-  border-top: 2px solid var(--line);
-  font-size: 15px;
+  border-top: 2px dashed var(--line);
+  font-size: 16px;
   list-style: none;
+}
+.gloss li {
+  display: grid;
+  grid-template-columns: 4.2em 5.4em 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+  text-align: left;
+}
+.gloss b {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* Fiches à apprendre */
+.tag {
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--picked);
+  color: var(--wrong);
+  font-size: 15px;
+  font-weight: 900;
+}
+.learn-card {
+  padding: 20px 16px;
+  border-bottom-width: 6px;
+  text-align: center;
+}
+.learn-card > .pinyin {
+  font-size: 19px;
+}
+.learn-card > .pinyin + p {
+  margin: 4px 0 8px;
+  font-size: 20px;
+  font-weight: 900;
+}
+.learn-card .gloss {
+  margin-top: 16px;
+}
+.learn-example {
+  margin-top: 18px;
+  padding-left: 12px;
+  border-left: 5px solid var(--red);
+}
+.learn-example .zh {
+  font-size: 22px;
 }
 .course-form label {
   display: block;
@@ -375,10 +423,6 @@
 }
 .hides-pinyin .reading-sentence:not(.is-revealed) small {
   visibility: hidden;
-}
-.hides-pinyin .gloss,
-.hides-translation .gloss {
-  border-top-style: dashed;
 }
 .hides-translation .reading-sentence:not(.is-revealed) .reading-translation,
 .hides-pinyin .reading-sentence:not(.is-revealed) .gloss {

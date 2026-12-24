@@ -168,6 +168,9 @@ button {
 .zh {
   line-height: 1.3;
 }
+.zh-huge {
+  font-size: 60px;
+}
 .zh-large {
   font-size: 40px;
 }

@@ -6,6 +6,7 @@ import { getProgress, saveLocally, saveProgress } from '../services/store.js';
 import { confetti, entry } from './components.js';
 import { choice } from './exercises/choice.js';
 import { grammar } from './exercises/grammar.js';
+import { learn } from './exercises/learn.js';
 import { order } from './exercises/order.js';
 import { pairs } from './exercises/pairs.js';
 import { write } from './exercises/write.js';
@@ -19,7 +20,7 @@ import { toast } from './toast.js';
  * Déroulé d'une leçon. Chaque type d'exercice a son module { action, render, mount }.
  * Pour en ajouter un : créer le module, puis l'inscrire ici.
  */
-const VIEWS = { choice, order, pairs, grammar, write };
+const VIEWS = { learn, choice, order, pairs, grammar, write };
 const PRAISE = ['Bien joué', 'Exact', 'C’est ça'];
 const CONFIRM_CLOSE_MS = 4000;
 
@@ -68,6 +69,9 @@ function requestClose() {
   closeRequestedAt = Date.now();
   return toast('Appuie encore sur × pour quitter la leçon.');
 }
+
+const heading = ({ label, prompt = 'Point de grammaire' }) =>
+  label ? html`<p class="tag">${label}</p>` : html`<p class="prompt">${prompt}</p>`;
 
 const contextNote = ({ isRetry, fromOldCourse }) => {
   if (isRetry) return html`<p class="pinyin">On reprend celle-ci</p>`;
@@ -126,9 +130,7 @@ function showExercise() {
   };
 
   const root = showScreen({
-    content: html`${contextNote(exercise)}
-      <p class="prompt">${exercise.prompt ?? 'Point de grammaire'}</p>
-      ${view.render(exercise)}`,
+    content: html`${contextNote(exercise)} ${heading(exercise)} ${view.render(exercise)}`,
     progress: running.ratio,
     action: view.action,
     onPrimary: () => (check && running.result === null ? resolve(check()) : advance()),
@@ -154,22 +156,25 @@ function showExercise() {
   });
 }
 
+function resultLabel({ mistakes, hasQuestions }) {
+  if (!hasQuestions) return 'place aux exercices';
+  if (!mistakes) return 'sans aucune erreur';
+  return `${mistakes} ${mistakes > 1 ? 'erreurs corrigées' : 'erreur corrigée'}`;
+}
+
 function showSummary() {
-  const { xp, mistakes, lessonId } = session;
+  const { xp, lessonId } = session;
   const progress = getProgress();
   addXp(progress, xp);
   if (lessonId) completeStep(progress, lessonId);
   saveProgress();
 
-  const result = mistakes
-    ? `${mistakes} ${mistakes > 1 ? 'erreurs corrigées' : 'erreur corrigée'}`
-    : 'sans aucune erreur';
   showScreen({
     content: html`${confetti()}
       <div class="celebration">
         ${mascot('happy')}
         <h2>Leçon terminée</h2>
-        <p>+${xp} XP · ${result}</p>
+        <p>+${xp} XP · ${resultLabel(session)}</p>
         <p>${streakLabel(progress)}</p>
       </div>`,
     progress: 1,

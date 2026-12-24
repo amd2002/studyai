@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildLesson, buildReview } from '../js/core/exercises.js';
-import { LESSON, PATH, isChestReady, nextLessonId } from '../js/core/path.js';
+import { LESSON, PATH, isChestReady, missingLesson, nextLessonId } from '../js/core/path.js';
 import { emptyProgress } from '../js/core/progress.js';
 import { Session } from '../js/core/session.js';
 import { SAMPLE_COURSES as courses } from './fixtures/courses.js';
@@ -17,9 +17,14 @@ const progressWithWords = () => {
 function assertSolvable(exercise) {
   if (exercise.kind === 'choice') {
     assert.ok(exercise.options.some((option) => option.zh === exercise.answer));
-    assert.equal(exercise.options.length, 4);
+    const count = exercise.options.length;
+    assert.ok(count >= 3 && count <= 4);
     for (const key of ['zh', 'fr']) {
-      assert.equal(new Set(exercise.options.map((option) => option[key])).size, 4, exercise.answer);
+      assert.equal(
+        new Set(exercise.options.map((option) => option[key])).size,
+        count,
+        exercise.answer,
+      );
     }
   }
   if (exercise.kind === 'order') {
@@ -83,8 +88,8 @@ test('un exercice raté revient à la fin, avec le modèle pour l’écriture', 
 test('le coffre attend toutes ses leçons', () => {
   const progress = emptyProgress();
   const chest = PATH.find((step) => step.key === 'c0');
-  assert.equal(nextLessonId(progress, courses), 's1-0');
-  progress.done = { 's1-0': 1, 's1-1': 1 };
+  assert.equal(nextLessonId(progress, courses), 's1-7');
+  progress.done = { 's1-7': 1, 's1-0': 1, 's1-1': 1 };
   assert.equal(isChestReady(progress, 's1', chest), false);
   assert.equal(nextLessonId(progress, courses), 's1-6');
   progress.done['s1-6'] = 1;
@@ -107,4 +112,48 @@ test('le pinyin d’un choix ne trahit pas la bonne réponse', () => {
     (e) => e.kind === 'choice',
   );
   for (const { options } of choices) assert.ok(options.every((option) => option.py));
+});
+
+test('un mot est montré avant d’être demandé, et les choix sont des mots déjà montrés', () => {
+  for (const course of courses) {
+    const context = { courses, progress: emptyProgress(), canListen: true };
+    const taught = new Set();
+    for (const number of [LESSON.WORDS_1, LESSON.WORDS_2]) {
+      for (const exercise of buildLesson(course, number, context)) {
+        if (exercise.kind === 'learn') taught.add(exercise.item.zh);
+        const asked = exercise.options ?? exercise.left ?? [];
+        for (const { zh } of asked) assert.ok(taught.has(zh), `${zh} demandé trop tôt`);
+      }
+    }
+    assert.equal(taught.size, course.words.length);
+  }
+});
+
+test('« Découvrir » montre tout le texte sans poser de question', () => {
+  const lesson = buildLesson(courses[0], LESSON.DISCOVER, { courses });
+  assert.deepEqual(
+    lesson.map(({ kind, item }) => [kind, item.zh]),
+    courses[0].sentences.map(({ zh }) => ['learn', zh]),
+  );
+});
+
+test('les leçons s’ouvrent dans l’ordre, et une leçon faite reste ouverte', () => {
+  const progress = emptyProgress();
+  assert.equal(missingLesson(progress, 's1', LESSON.DISCOVER), null);
+  assert.equal(missingLesson(progress, 's1', LESSON.SUMMARY), LESSON.DISCOVER);
+  progress.done['s1-7'] = 1;
+  assert.equal(missingLesson(progress, 's1', LESSON.WORDS_1), null);
+  assert.equal(missingLesson(progress, 's1', LESSON.WORDS_2), LESSON.WORDS_1);
+  progress.done['s1-4'] = 1;
+  assert.equal(missingLesson(progress, 's1', LESSON.LISTENING), null);
+});
+
+test('après une erreur, la fiche revient avant la question', () => {
+  const refresher = { kind: 'learn' };
+  const session = new Session({ exercises: [{ kind: 'choice', refresher }] });
+  session.answer(false);
+  session.advance();
+  assert.equal(session.current, refresher);
+  session.advance();
+  assert.equal(session.current.isRetry, true);
 });

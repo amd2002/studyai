@@ -28,7 +28,8 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 ### Fait
 
 - Parcours vide au départ. On ajoute un cours en photo (appareil ou galerie) ou en texte, et Claude crée les leçons avec l'abonnement.
-- Par cours : 7 leçons et 2 coffres. Erreurs reprises dans la leçon, puis répétition espacée.
+- Par cours : 8 leçons et 2 coffres. On apprend avant d'être interrogé : « Découvrir » montre le texte avec le mot à mot, puis chaque leçon de mots montre 3 mots avant de les demander. Les leçons s'ouvrent dans l'ordre.
+- Une erreur : la fiche revient, puis la question. Ensuite, répétition espacée.
 - Sauvegarde sur le compte Claude, reçue en direct par les autres appareils, réessayée après une coupure.
 - Lecture d'un cours : pinyin et traduction masquables, phrase révélée au toucher, « Tout écouter », vitesse lente.
 - Un parcours par matière, un livre par matière (`js/core/subjects.js`). Les mots à revoir restent communs.
@@ -82,6 +83,8 @@ But : prendre une leçon en photo dans l'app Claude, écrire « ajoute ce cours 
 Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app. Voir https://code.claude.com/docs/en/legal-and-compliance.
 
 ## Ensuite
+
+Visuels montrés au propriétaire, à faire après ses essais : notes de classe (photo du tableau transformée en fiche, par matière) et sommaire du livre (`books/`). Toujours lui montrer un visuel avant de coder un nouvel écran.
 
 1. Tester sur téléphone, puis fusionner `parcours-lecons` dans `main` pour mettre le site en ligne.
 2. Vérifier que Supabase répond bien depuis la Chine, avec et sans VPN.

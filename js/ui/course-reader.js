@@ -1,19 +1,12 @@
+import { glossOf } from '../core/gloss.js';
 import { canListen, speak, stop } from '../services/audio.js';
 import { findCourse, removeCourse } from '../services/store.js';
-import { annotatedSentence, entry, listenButton } from './components.js';
+import { annotatedSentence, entry, glossList, listenButton } from './components.js';
 import { html } from './html.js';
 import { hideOverlay, showScreen } from './overlay.js';
 import { mountReadingOptions, readingOptions } from './reading-options.js';
 
-const wordGloss = (sentence, words) => {
-  const used = words.filter((word) => sentence.zh.includes(word.zh));
-  if (!used.length) return null;
-  return html`<ul class="gloss">
-    ${used.map((word) => html`<li><span lang="zh">${word.zh}</span> (${word.py}) : ${word.fr}</li>`)}
-  </ul>`;
-};
-
-const textSection = ({ sentences, words }) =>
+const textSection = (course) =>
   html`<h2 class="section-title">Le texte</h2>
     <div class="reading-bar">
       ${canListen() && html`<button class="listen" data-action="read-all">Tout écouter</button>`}
@@ -21,13 +14,13 @@ const textSection = ({ sentences, words }) =>
     </div>
     <p class="note reading-hint">Touche une phrase pour voir ce qui est caché.</p>
     <div class="reading">
-      ${sentences.map(
+      ${course.sentences.map(
         (sentence) =>
           html`<div class="panel reading-sentence">
             ${annotatedSentence(sentence)}
             <div class="reading-translation">
               <p>${sentence.fr}</p>
-              ${wordGloss(sentence, words)}
+              ${glossList(glossOf(sentence, course))}
             </div>
             ${listenButton(sentence.zh)}
           </div>`,

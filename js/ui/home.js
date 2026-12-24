@@ -21,7 +21,7 @@ const TABS = [
 ];
 const STEP_HEIGHT = 162;
 /** Position horizontale (%) de chaque étape : c'est ce qui fait serpenter le parcours. */
-const STEP_POSITIONS = [50, 68, 74, 54, 32, 26, 42, 64, 50];
+const STEP_POSITIONS = [50, 68, 74, 60, 38, 26, 32, 50, 66, 50];
 const STRENGTH_BARS = [1, 2, 3, 4, 5];
 const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const SYNC_LABELS = {

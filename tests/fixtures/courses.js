@@ -157,6 +157,7 @@ export const SAMPLE_COURSES = [
         fr: 'dortoir',
       },
     ],
+    glossary: [],
     grammar: [
       {
         pattern: '一边……一边……',
@@ -345,6 +346,7 @@ export const SAMPLE_COURSES = [
         fr: 'intéressant, amusant',
       },
     ],
+    glossary: [],
     grammar: [
       {
         pattern: '不但……而且……',
@@ -533,6 +535,7 @@ export const SAMPLE_COURSES = [
         fr: 'faire des efforts',
       },
     ],
+    glossary: [],
     grammar: [
       {
         pattern: '为了 + but',
@@ -716,6 +719,7 @@ export const SAMPLE_COURSES = [
         fr: 'se rappeler, repenser à',
       },
     ],
+    glossary: [],
     grammar: [
       {
         pattern: '对……感兴趣',

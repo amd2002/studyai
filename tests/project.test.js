@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseCourse } from '../js/core/course.js';
+import { glossOf } from '../js/core/gloss.js';
 import { wordsOf } from '../js/core/tokenizer.js';
 
 test('index.html précharge tous les modules', () => {
@@ -20,6 +21,12 @@ test('courses.json ne contient que des cours complets, au pinyin aligné', () =>
         wordsOf(sentence).every((word) => word.py),
         sentence.zh,
       );
+      const explained = glossOf(sentence, course)
+        .map(({ zh }) => zh)
+        .join('|');
+      for (const { zh } of wordsOf(sentence)) {
+        assert.ok(explained.includes(zh), `${zh} manque au mot à mot de « ${sentence.zh} »`);
+      }
     }
   }
 });

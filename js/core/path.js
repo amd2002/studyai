@@ -10,9 +10,11 @@ export const LESSON = Object.freeze({
   LISTENING: 4,
   SUMMARY: 5,
   WRITING: 6,
+  DISCOVER: 7,
 });
 
 export const LESSON_INFO = {
+  [LESSON.DISCOVER]: { name: 'Découvrir', sign: '学' },
   [LESSON.WORDS_1]: { name: 'Mots 1', sign: '字' },
   [LESSON.WORDS_2]: { name: 'Mots 2', sign: '词' },
   [LESSON.SENTENCES]: { name: 'Phrases', sign: '句' },
@@ -25,6 +27,7 @@ export const LESSON_INFO = {
 const lesson = (number) => ({ type: 'lesson', number });
 
 export const PATH = [
+  lesson(LESSON.DISCOVER),
   lesson(LESSON.WORDS_1),
   lesson(LESSON.WORDS_2),
   lesson(LESSON.WRITING),
@@ -39,6 +42,14 @@ export const PATH = [
     requires: [LESSON.SENTENCES, LESSON.GRAMMAR, LESSON.LISTENING, LESSON.SUMMARY],
   },
 ];
+
+/** On apprend avant d'être interrogé : ce qu'il faut avoir fait pour ouvrir une leçon. */
+const ALL_WORDS = [LESSON.DISCOVER, LESSON.WORDS_1, LESSON.WORDS_2];
+const REQUIRED = {
+  [LESSON.DISCOVER]: [],
+  [LESSON.WORDS_1]: [LESSON.DISCOVER],
+  [LESSON.WORDS_2]: [LESSON.DISCOVER, LESSON.WORDS_1],
+};
 
 export const stepId = (courseId, step) => `${courseId}-${step}`;
 
@@ -55,4 +66,11 @@ export function nextLessonId(progress, courses) {
     }
   }
   return null;
+}
+
+/** Leçon à faire avant celle-ci ; null si elle est ouverte. Une leçon déjà faite le reste. */
+export function missingLesson(progress, courseId, number) {
+  const isDone = (lessonNumber) => Boolean(progress.done[stepId(courseId, lessonNumber)]);
+  if (isDone(number)) return null;
+  return (REQUIRED[number] ?? ALL_WORDS).find((required) => !isDone(required)) ?? null;
 }

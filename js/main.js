@@ -1,4 +1,5 @@
 import { buildLesson, buildReview } from './core/exercises.js';
+import { LESSON_INFO, missingLesson } from './core/path.js';
 import { canListen, initAudio, speak } from './services/audio.js';
 import { toggleEffects } from './services/effects.js';
 import { selectSubject } from './services/selected-subject.js';
@@ -32,6 +33,13 @@ function openLesson(lessonId) {
   const separator = lessonId.lastIndexOf('-');
   const course = findCourse(lessonId.slice(0, separator));
   const number = Number(lessonId.slice(separator + 1));
+  const missing = missingLesson(getProgress(), course.id, number);
+  if (missing !== null) {
+    toast(
+      `Commence par « ${LESSON_INFO[missing].name} » : tu apprends d’abord, les questions après.`,
+    );
+    return;
+  }
   const exercises = buildLesson(course, number, context());
   preloadStrokes(exercises.filter(({ kind }) => kind === 'write').map(({ char }) => char));
   startLesson({

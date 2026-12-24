@@ -1,7 +1,7 @@
 const BASE_XP = 10;
 const PERFECT_BONUS = 5;
 
-/** Avancement dans une leçon. Un exercice raté revient à la fin, jusqu'à être réussi. */
+/** Avancement dans une leçon. Un exercice raté revient à la fin, précédé de sa fiche. */
 export class Session {
   constructor({ exercises, lessonId = null, index = 0, mistakes = 0 }) {
     this.exercises = [...exercises];
@@ -24,8 +24,12 @@ export class Session {
     return this.exercises.length ? this.index / this.exercises.length : 1;
   }
 
+  get hasQuestions() {
+    return this.exercises.some(({ kind }) => kind !== 'learn');
+  }
+
   get xp() {
-    return BASE_XP + (this.mistakes ? 0 : PERFECT_BONUS);
+    return BASE_XP + (this.mistakes || !this.hasQuestions ? 0 : PERFECT_BONUS);
   }
 
   answer(correct) {
@@ -35,7 +39,8 @@ export class Session {
   advance() {
     if (this.result === false) {
       this.mistakes++;
-      this.exercises.push(Session.retryOf(this.current));
+      const { refresher } = this.current;
+      this.exercises.push(...(refresher ? [refresher] : []), Session.retryOf(this.current));
     }
     this.result = null;
     this.index++;

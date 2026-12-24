@@ -50,7 +50,7 @@ SOLVE = """async (mistakes) => {
     if (e.kind === 'choice') {
       const good = e.options.findIndex(o => o.zh === e.answer);
       const miss = !e.isRetry && wrong < mistakes; if (miss) wrong++;
-      $(`[data-option="${miss ? (good + 1) % 4 : good}"]`).click(); next();
+      $(`[data-option="${miss ? (good + 1) % e.options.length : good}"]`).click(); next();
       if (s.result !== !miss) throw new Error('mauvaise correction');
     } else if (e.kind === 'order') {
       let rest = e.answer; const used = new Set();
@@ -97,8 +97,15 @@ def module(page, path, expression):
     return page.evaluate(f"async()=>{{const m=await import('/js/{path}');return {expression}}}")
 
 
+def unlock(page, course):
+    """Fait comme si les leçons où l'on apprend étaient déjà faites."""
+    page.evaluate("""(course) => { const key = 'studyai-zh-v2', saved = JSON.parse(localStorage[key]);
+      for (const lesson of [7, 0, 1]) saved.progress.done[`${course}-${lesson}`] = 1;
+      localStorage[key] = JSON.stringify(saved); }""", course)
+
+
 def play_course(page, course, mistakes=0):
-    for lesson in range(6):
+    for lesson in (7, 0, 1, 2, 3, 4, 5):
         page.click(f'[data-lesson="{course}-{lesson}"]')
         assert page.evaluate(SOLVE, min(mistakes, lesson % 3)) == "ok"
 
@@ -166,10 +173,16 @@ def test_inside_claude(browser, url, extra_courses):
     page.click("#primary-action")
     page.wait_for_selector(".word-grid")
     assert page.evaluate("requests.at(-1).images[0][0]") == "image/jpeg"
-    assert page.locator("#overlay-body b").count() == 0, "HTML d'un cours exécuté"
+    assert page.locator("#overlay-body b:not(.gloss b)").count() == 0, "HTML d'un cours exécuté"
     page.click("#overlay-close")
     course = module(page, "services/store.js", "m.getCourses().at(-1).id")
     shot(page, "path")
+
+    # On apprend avant d'être interrogé.
+    page.click(f'[data-lesson="{course}-4"]')
+    assert "Découvrir" in page.inner_text("#toast") and page.locator("#overlay").is_hidden()
+    page.evaluate("""async (course) => { const {getProgress} = await import('/js/services/store.js');
+      for (const lesson of [7, 0, 1]) getProgress().done[`${course}-${lesson}`] = 1; }""", course)
 
     # Le son de Claude est coupé au départ : pinyin affiché, puis écoute une fois activé.
     page.click(f'[data-lesson="{course}-4"]')
@@ -261,7 +274,15 @@ def test_outside_claude(browser, url):
     course = module(page, "services/store.js", "m.getCourses()[0].id")
     assert module(page, "services/store.js", "m.getCourses()[0].subject") == "speaking"
     shot(page, "subject")
+    page.click(f'[data-lesson="{course}-7"]')
+    page.wait_for_selector(".learn-card .gloss")
+    shot(page, "learn-sentence")
+    page.click("#overlay-close")
     play_course(page, course, 1)
+    page.click(f'[data-lesson="{course}-0"]')
+    page.wait_for_selector(".learn-example")
+    shot(page, "learn-word")
+    page.click("#overlay-close")
     xp = page.inner_text("#xp")
     page.reload()
     page.wait_for_selector(".course-banner")
@@ -323,6 +344,7 @@ def test_built_site_offline(browser, server, extra_courses):
     page.click('[data-action="delete"]')
     page.wait_for_load_state("networkidle")
 
+    unlock(page, "publie2")
     context.set_offline(True)
     server.is_down = True
     page.reload()
@@ -366,7 +388,9 @@ def serve(directory):
 
 
 if __name__ == "__main__":
-    address = serve(ROOT).url + "index.html"
+    source = serve(ROOT)
+    source.courses = "[]"  # Les vrais cours ne doivent pas changer le test.
+    address = source.url + "index.html"
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
         extra = [json.loads(pathlib.Path(path).read_text()) for path in sys.argv[2:]]

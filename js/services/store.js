@@ -47,8 +47,19 @@ export function addCourse(course) {
   notify();
 }
 
-/** Ajoute les cours publiés que l'app n'a pas encore. @returns {import('../core/course.js').Course[]} les nouveaux cours */
+/** Un cours publié a pu être corrigé ou complété depuis sa réception. */
+function updateCourse(course) {
+  const current = findCourse(course.id);
+  if (!current || stableJson(current) === stableJson(course)) return;
+  courses = courses.map((known) => (known === current ? course : known));
+  saveLocally();
+  remote?.save(course.id, course);
+  notify();
+}
+
+/** Met à jour les cours publiés déjà reçus et ajoute les autres. @returns {import('../core/course.js').Course[]} les nouveaux cours */
 export function receiveCourses(published) {
+  published.forEach(updateCourse);
   const isNew = ({ id }) => !findCourse(id) && !deletedIds.includes(id);
   const received = published.filter(isNew);
   received.forEach(addCourse);

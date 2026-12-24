@@ -166,6 +166,228 @@
         "fr": "Thaïlande"
       }
     ],
+    "glossary": [
+      {
+        "zh": "玛丽",
+        "py": "Mǎlì",
+        "fr": "Mary (prénom)"
+      },
+      {
+        "zh": "是",
+        "py": "shì",
+        "fr": "être"
+      },
+      {
+        "zh": "你",
+        "py": "nǐ",
+        "fr": "tu, toi"
+      },
+      {
+        "zh": "呀",
+        "py": "ya",
+        "fr": "exclamation (surprise)"
+      },
+      {
+        "zh": "一",
+        "py": "yī",
+        "fr": "dès que (avec 就)"
+      },
+      {
+        "zh": "我",
+        "py": "wǒ",
+        "fr": "je, moi"
+      },
+      {
+        "zh": "就",
+        "py": "jiù",
+        "fr": "aussitôt"
+      },
+      {
+        "zh": "了",
+        "py": "le",
+        "fr": "action faite, changement"
+      },
+      {
+        "zh": "来",
+        "py": "lái",
+        "fr": "venir"
+      },
+      {
+        "zh": "人",
+        "py": "rén",
+        "fr": "personne"
+      },
+      {
+        "zh": "对",
+        "py": "duì",
+        "fr": "oui, c’est juste"
+      },
+      {
+        "zh": "姐姐",
+        "py": "jiějie",
+        "fr": "grande sœur"
+      },
+      {
+        "zh": "她",
+        "py": "tā",
+        "fr": "elle"
+      },
+      {
+        "zh": "坐",
+        "py": "zuò",
+        "fr": "prendre (un transport)"
+      },
+      {
+        "zh": "下午",
+        "py": "xiàwǔ",
+        "fr": "après-midi"
+      },
+      {
+        "zh": "的",
+        "py": "de",
+        "fr": "particule : de, qui"
+      },
+      {
+        "zh": "回",
+        "py": "huí",
+        "fr": "rentrer"
+      },
+      {
+        "zh": "北京",
+        "py": "Běijīng",
+        "fr": "Pékin"
+      },
+      {
+        "zh": "他们",
+        "py": "tāmen",
+        "fr": "ils, eux"
+      },
+      {
+        "zh": "在",
+        "py": "zài",
+        "fr": "à, être à"
+      },
+      {
+        "zh": "玩儿",
+        "py": "wánr",
+        "fr": "s’amuser, visiter"
+      },
+      {
+        "zh": "三",
+        "py": "sān",
+        "fr": "trois"
+      },
+      {
+        "zh": "天",
+        "py": "tiān",
+        "fr": "jour"
+      },
+      {
+        "zh": "今天",
+        "py": "jīntiān",
+        "fr": "aujourd’hui"
+      },
+      {
+        "zh": "几",
+        "py": "jǐ",
+        "fr": "combien, quel (nombre)"
+      },
+      {
+        "zh": "点",
+        "py": "diǎn",
+        "fr": "heure (sur l’horloge)"
+      },
+      {
+        "zh": "到",
+        "py": "dào",
+        "fr": "arriver"
+      },
+      {
+        "zh": "两",
+        "py": "liǎng",
+        "fr": "deux"
+      },
+      {
+        "zh": "半",
+        "py": "bàn",
+        "fr": "et demie, moitié"
+      },
+      {
+        "zh": "都",
+        "py": "dōu",
+        "fr": "déjà (avec 了)"
+      },
+      {
+        "zh": "五十",
+        "py": "wǔshí",
+        "fr": "cinquante"
+      },
+      {
+        "zh": "怎么",
+        "py": "zěnme",
+        "fr": "comment, pourquoi"
+      },
+      {
+        "zh": "还",
+        "py": "hái",
+        "fr": "encore"
+      },
+      {
+        "zh": "没",
+        "py": "méi",
+        "fr": "ne… pas (passé)"
+      },
+      {
+        "zh": "去",
+        "py": "qù",
+        "fr": "aller"
+      },
+      {
+        "zh": "问问",
+        "py": "wènwen",
+        "fr": "demander, se renseigner"
+      },
+      {
+        "zh": "请问",
+        "py": "qǐngwèn",
+        "fr": "excusez-moi (pour demander)"
+      },
+      {
+        "zh": "从",
+        "py": "cóng",
+        "fr": "de, depuis"
+      },
+      {
+        "zh": "吗",
+        "py": "ma",
+        "fr": "particule de question"
+      },
+      {
+        "zh": "一下儿",
+        "py": "yíxiàr",
+        "fr": "un peu, un instant"
+      },
+      {
+        "zh": "这",
+        "py": "zhè",
+        "fr": "ce, cette"
+      },
+      {
+        "zh": "次",
+        "py": "cì",
+        "fr": "fois"
+      },
+      {
+        "zh": "要",
+        "py": "yào",
+        "fr": "aller, devoir"
+      },
+      {
+        "zh": "三十",
+        "py": "sānshí",
+        "fr": "trente"
+      }
+    ],
     "grammar": [
       {
         "pattern": "一……就……",

@@ -23,6 +23,16 @@ export function annotatedSentence(sentence, gap = null) {
   return html`<div class="sentence" lang="zh">${parts}</div>`;
 }
 
+/** Mot à mot : un mot par ligne. */
+export const glossList = (entries) =>
+  entries.length > 0 &&
+  html`<ul class="gloss">
+    ${entries.map(
+      ({ zh, py, fr }) =>
+        html`<li><b lang="zh">${zh}</b><span class="pinyin">${py}</span><span>${fr}</span></li>`,
+    )}
+  </ul>`;
+
 export const listenButton = (text) =>
   canListen() && html`<button class="listen" data-speak="${text}">${speakerIcon}Écouter</button>`;
 

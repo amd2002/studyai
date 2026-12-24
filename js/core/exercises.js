@@ -1,3 +1,4 @@
+import { glossOf } from './gloss.js';
 import { LESSON } from './path.js';
 import { isDue } from './progress.js';
 import { draw, shuffle, uniqueBy } from './random.js';
@@ -8,10 +9,15 @@ import { findTokens, isHan, tokenize, wordsOf } from './tokenizer.js';
  *
  * @typedef {import('./course.js').Course} Course
  * @typedef {import('./course.js').Entry} Entry
- * @typedef {{ courses: Course[], progress: import('./progress.js').Progress, canListen: boolean }} Context
+ * @typedef {{ courses: Course[], progress: import('./progress.js').Progress, canListen: boolean, knownWords?: Entry[] }} Context
+ *   knownWords : si présent, les choix proposés se limitent à ces mots, déjà montrés.
  */
 
 const OPTIONS = 4;
+const MINIMUM_KNOWN = 3;
+const WORDS_TAUGHT_TOGETHER = 3;
+const RECALLS = 4;
+const GAPS = 2;
 const PAIRS = 5;
 const MAX_WORDS_TO_ORDER = 12;
 const EXTRA_CHIPS = 3;
@@ -34,28 +40,52 @@ function optionsFor(answer, ...pools) {
 
 const allWords = (courses) => courses.flatMap((course) => course.words);
 
+/** Les autres choix possibles pour un mot. */
+function wordOptions(word, course, { courses, knownWords = [] }) {
+  if (knownWords.length >= MINIMUM_KNOWN) return optionsFor(word, knownWords);
+  return optionsFor(word, course.words, allWords(courses));
+}
+
+/* Les fiches « learn » montrent, sans rien demander. */
+
+const teachSentence = (sentence, course, label) => ({
+  kind: 'learn',
+  label,
+  item: sentence,
+  gloss: glossOf(sentence, course),
+});
+
+const teachWord = (word, course, label = 'On revoit ce mot') => ({
+  kind: 'learn',
+  label,
+  item: word,
+  example: course.sentences.find((sentence) => sentence.zh.includes(word.zh)),
+});
+
 const choice = (fields) => ({ kind: 'choice', ...fields });
 
-const wordToFrench = (word, course, { courses }) =>
+const wordToFrench = (word, course, context) =>
   choice({
     prompt: 'Que veut dire ce mot ?',
     stimulus: { word },
-    options: optionsFor(word, course.words, allWords(courses)),
+    options: wordOptions(word, course, context),
     optionsIn: 'fr',
     answer: word.zh,
     reveal: word,
     practises: word.zh,
+    refresher: teachWord(word, course),
   });
 
-const frenchToWord = (word, course, { courses }) =>
+const frenchToWord = (word, course, context) =>
   choice({
     prompt: `Comment dit-on « ${word.fr} » ?`,
     stimulus: {},
-    options: optionsFor(word, course.words, allWords(courses)),
+    options: wordOptions(word, course, context),
     optionsIn: 'zh',
     answer: word.zh,
     reveal: word,
     practises: word.zh,
+    refresher: teachWord(word, course),
   });
 
 const hearWord = (word, course, context) => ({
@@ -96,7 +126,7 @@ function orderSentence(sentence, course, { listen = false } = {}) {
 }
 
 /** null si le mot à cacher ne correspond pas à un découpage propre de la phrase. */
-function fillGap(sentence, answer, options, practises) {
+function fillGap(sentence, answer, options, extra = {}) {
   if (!findTokens(tokenize(sentence), answer).size) return null;
   return choice({
     prompt: 'Complète la phrase',
@@ -105,14 +135,15 @@ function fillGap(sentence, answer, options, practises) {
     optionsIn: 'zh',
     answer,
     reveal: sentence,
-    ...(practises && { practises }),
+    ...extra,
   });
 }
 
-function fillWord(word, course, { courses }) {
-  const options = optionsFor(word, course.words, allWords(courses));
+function fillWord(word, course, context) {
+  const options = wordOptions(word, course, context);
+  const extra = { practises: word.zh, refresher: teachWord(word, course) };
   for (const sentence of shuffle(course.sentences)) {
-    const exercise = sentence.zh.includes(word.zh) && fillGap(sentence, word.zh, options, word.zh);
+    const exercise = sentence.zh.includes(word.zh) && fillGap(sentence, word.zh, options, extra);
     if (exercise) return exercise;
   }
   return null;
@@ -148,13 +179,50 @@ const compact = (list) => list.filter(Boolean);
 
 /* ---------- Leçons ---------- */
 
-function wordsLesson(words, course, context) {
-  const exercises = words.map((word, i) => wordExercise(word, course, context, i));
-  if (words.length > 2) exercises.splice(4, 0, matchPairs(words));
-  const gaps = shuffle(words)
-    .slice(0, 4)
-    .map((word) => fillWord(word, course, context));
-  return [...exercises, ...compact(gaps)];
+const discoverLesson = (course) =>
+  course.sentences.map((sentence, i) =>
+    teachSentence(sentence, course, `Le texte · phrase ${i + 1} sur ${course.sentences.length}`),
+  );
+
+/** Groupes de taille proche, pour ne pas finir sur un mot tout seul. */
+function splitEvenly(items, size) {
+  const count = Math.max(1, Math.round(items.length / size));
+  return Array.from({ length: count }, (_, i) =>
+    items.slice(
+      Math.round((i * items.length) / count),
+      Math.round(((i + 1) * items.length) / count),
+    ),
+  );
+}
+
+/** Quelques mots montrés, puis demandés aussitôt ; à la fin, on mélange tout. */
+function wordsLesson(course, start, end, context) {
+  const words = course.words.slice(start, end);
+  const knownWords = course.words.slice(0, start);
+  const teach = (word) =>
+    teachWord(word, course, `Nouveau mot · ${words.indexOf(word) + 1} sur ${words.length}`);
+
+  const lesson = splitEvenly(words, WORDS_TAUGHT_TOGETHER).flatMap((group) => {
+    knownWords.push(...group);
+    const known = { ...context, knownWords: [...knownWords] };
+    return [
+      ...group.map(teach),
+      ...shuffle(group).map((word) => wordToFrench(word, course, known)),
+    ];
+  });
+
+  const known = { ...context, knownWords };
+  const recall = [frenchToWord, context.canListen ? hearWord : frenchToWord];
+  return compact([
+    ...lesson,
+    words.length > 2 && matchPairs(words),
+    ...shuffle(words)
+      .slice(0, RECALLS)
+      .map((word, i) => recall[i % recall.length](word, course, known)),
+    ...shuffle(words)
+      .slice(0, GAPS)
+      .map((word) => fillWord(word, course, known)),
+  ]);
 }
 
 function sentencesLesson(course) {
@@ -184,12 +252,14 @@ function grammarLesson(course, { courses }) {
   const keywords = courses.flatMap((c) => c.grammar.map((point) => keywordOption(point, c)));
   const points = course.grammar.flatMap((point) => {
     const sentence = course.sentences[point.sentence];
+    const card = { kind: 'grammar', point, sentence };
     return compact([
-      { kind: 'grammar', point, sentence },
+      card,
       fillGap(
         sentence,
         point.keyword,
         optionsFor(keywordOption(point, course), keywords, course.words),
+        { refresher: card },
       ),
       isShort(sentence) ? orderSentence(sentence, course) : sentenceToFrench(sentence, course),
     ]);
@@ -262,37 +332,37 @@ function seenWords({ courses, progress }, isExcluded = () => false) {
   return shuffle(seen).sort((a, b) => rank(a) - rank(b));
 }
 
-function mixOldWords(exercises, course, context) {
+/** Finit la leçon par quelques mots des anciens cours. */
+function withOldWords(exercises, course, context) {
   const own = new Set(course.words.map((word) => word.zh));
   const old = seenWords(context, (word) => own.has(word.zh)).slice(0, OLD_WORDS_PER_LESSON);
-  const result = [...exercises];
-  old.forEach((item, i) => {
-    const exercise = wordExercise(item.word, item.course, context, i);
-    result.splice(Math.min(result.length, 5 + i * 4), 0, { ...exercise, fromOldCourse: true });
-  });
-  return result;
+  return [
+    ...exercises,
+    ...old.map((item, i) => ({
+      ...wordExercise(item.word, item.course, context, i),
+      fromOldCourse: true,
+    })),
+  ];
 }
 
 /** @param {Context} context */
 export function buildLesson(course, number, context) {
   const half = Math.ceil(course.words.length / 2);
   switch (number) {
+    case LESSON.DISCOVER:
+      return discoverLesson(course);
     case LESSON.WORDS_1:
-      return mixOldWords(
-        wordsLesson(course.words.slice(0, half), course, context),
-        course,
-        context,
-      );
+      return withOldWords(wordsLesson(course, 0, half, context), course, context);
     case LESSON.WORDS_2:
-      return mixOldWords(wordsLesson(course.words.slice(half), course, context), course, context);
+      return withOldWords(wordsLesson(course, half, undefined, context), course, context);
     case LESSON.SENTENCES:
-      return mixOldWords(sentencesLesson(course), course, context);
+      return withOldWords(sentencesLesson(course), course, context);
     case LESSON.GRAMMAR:
-      return mixOldWords(grammarLesson(course, context), course, context);
+      return withOldWords(grammarLesson(course, context), course, context);
     case LESSON.LISTENING:
-      return mixOldWords(listeningLesson(course, context), course, context);
+      return withOldWords(listeningLesson(course, context), course, context);
     case LESSON.SUMMARY:
-      return mixOldWords(summaryLesson(course, context), course, context);
+      return withOldWords(summaryLesson(course, context), course, context);
     case LESSON.WRITING:
       return writingLesson(course, context);
     default:
