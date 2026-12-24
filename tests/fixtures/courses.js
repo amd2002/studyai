@@ -2,6 +2,7 @@
 export const SAMPLE_COURSES = [
   {
     id: 's1',
+    subject: 'boya',
     title: {
       zh: '谈你最喜欢的一家饭店',
       py: 'tán nǐ zuì xǐhuan de yì jiā fàndiàn',
@@ -189,6 +190,7 @@ export const SAMPLE_COURSES = [
   },
   {
     id: 's2',
+    subject: 'boya',
     title: {
       zh: '谈谈你现在的校园和校园生活',
       py: 'tántan nǐ xiànzài de xiàoyuán hé xiàoyuán shēnghuó',
@@ -376,6 +378,7 @@ export const SAMPLE_COURSES = [
   },
   {
     id: 's3',
+    subject: 'boya',
     title: {
       zh: '谈谈你学习汉语的目的',
       py: 'tántan nǐ xuéxí Hànyǔ de mùdì',
@@ -563,6 +566,7 @@ export const SAMPLE_COURSES = [
   },
   {
     id: 's4',
+    subject: 'boya',
     title: {
       zh: '谈谈你最难忘的一次旅行',
       py: 'tántan nǐ zuì nánwàng de yí cì lǚxíng',

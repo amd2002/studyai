@@ -247,6 +247,8 @@ def test_inside_claude(browser, url, extra_courses):
 
 def test_outside_claude(browser, url):
     page = open_app(browser, url)
+    page.click('[data-subject="speaking"]')
+    shot(page, "subject-empty")
     page.click('[data-tab="add"]')
     page.click("summary")
     page.fill("#course-answer", "n'importe quoi")
@@ -257,6 +259,8 @@ def test_outside_claude(browser, url):
     page.wait_for_selector(".word-grid")
     page.click("#overlay-close")
     course = module(page, "services/store.js", "m.getCourses()[0].id")
+    assert module(page, "services/store.js", "m.getCourses()[0].subject") == "speaking"
+    shot(page, "subject")
     play_course(page, course, 1)
     xp = page.inner_text("#xp")
     page.reload()
@@ -305,11 +309,15 @@ def test_built_site_offline(browser, server, extra_courses):
     page.wait_for_load_state("networkidle")
 
     # Un nouveau cours publié arrive avec le bouton, et un cours supprimé ne revient pas.
-    published = [{**PASTED, "id": "publie1"}, {**PASTED, "id": "publie2"}, *extra_courses]
+    published = [{**PASTED, "id": "publie1"}, {**PASTED, "id": "publie2", "subject": "listening"}, *extra_courses]
     server.courses = json.dumps(published, ensure_ascii=False)
     page.click('[data-tab="add"]')
     page.click("#primary-action")
     page.wait_for_selector('[data-read="publie2"]')
+    assert page.locator('[data-subject="listening"][aria-current]').count() == 1, "la matière du cours reçu doit s'ouvrir"
+    assert page.locator('[data-read="publie1"]').count() == 0, "cours d'une autre matière affiché"
+    page.click('[data-subject="boya"]')
+    assert page.locator('[data-read="publie2"]').count() == 0, "cours d'une autre matière affiché"
     page.click('[data-read="publie1"]')
     page.click('[data-action="delete"]')
     page.click('[data-action="delete"]')
@@ -318,6 +326,7 @@ def test_built_site_offline(browser, server, extra_courses):
     context.set_offline(True)
     server.is_down = True
     page.reload()
+    page.click('[data-subject="listening"]')
     page.wait_for_selector('[data-read="publie2"]')
     assert page.locator('[data-read="publie1"]').count() == 0, "cours supprimé revenu"
     page.click('[data-lesson="publie2-6"]')

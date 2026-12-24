@@ -2,7 +2,9 @@ import { dayKey } from '../core/dates.js';
 import { LESSON_INFO, PATH, isChestReady, nextLessonId, stepId } from '../core/path.js';
 import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
 import { uniqueBy } from '../core/random.js';
+import { SUBJECTS } from '../core/subjects.js';
 import { effectsEnabled } from '../services/effects.js';
+import { getSelectedSubject } from '../services/selected-subject.js';
 import { getCourses, getProgress, getSyncStatus } from '../services/store.js';
 import { entry, speechBubble } from './components.js';
 import { html } from './html.js';
@@ -17,7 +19,6 @@ const TABS = [
   { id: 'add', name: 'Ajouter' },
   { id: 'profile', name: 'Profil' },
 ];
-const THEMES = ['red', 'teal', 'blue', 'ochre'];
 const STEP_HEIGHT = 162;
 /** Position horizontale (%) de chaque étape : c'est ce qui fait serpenter le parcours. */
 const STEP_POSITIONS = [50, 68, 74, 54, 32, 26, 42, 64, 50];
@@ -54,7 +55,7 @@ function chestStep(id, step, courseId, progress) {
   };
 }
 
-function coursePath(course, courseIndex, progress, nextId) {
+function coursePath(course, courseIndex, theme, progress, nextId) {
   const isMirrored = courseIndex % 2 === 1;
   const steps = PATH.map((step, i) => {
     const isLesson = step.type === 'lesson';
@@ -68,10 +69,7 @@ function coursePath(course, courseIndex, progress, nextId) {
     </button>`;
   });
 
-  return html`<section
-    id="course-${course.id}"
-    class="theme-${THEMES[courseIndex % THEMES.length]}"
-  >
+  return html`<section id="course-${course.id}" class="theme-${theme}">
     <div class="course-banner">
       <div>
         <h2>${course.title.fr}</h2>
@@ -89,19 +87,43 @@ function coursePath(course, courseIndex, progress, nextId) {
   </section>`;
 }
 
+const subjectButton = ({ id, theme, name }, isSelected) =>
+  html`<button
+    class="theme-${theme}"
+    data-subject="${id}"
+    ${isSelected && html`aria-current="true"`}
+  >
+    <b lang="zh">${name.zh}</b><small>${name.py}</small><span>${name.fr}</span>
+  </button>`;
+
+const subjectBook = ({ theme, book }) =>
+  html`<div class="subject-book theme-${theme}">
+    <p class="subject-title" lang="zh">${book.zh}</p>
+    <p class="pinyin">${book.py}</p>
+    <p>${book.fr}</p>
+  </div>`;
+
 const emptyPath = () =>
   html`<div class="empty">
     ${mascot('happy')}
-    <h2 class="section-title">Ajoute ta première leçon</h2>
-    <p>Une photo de ton livre suffit. Claude en fait des leçons courtes, comme un jeu.</p>
+    <h2 class="section-title">Pas encore de leçon ici</h2>
+    <p>Envoie une photo de ce livre à Claude. Il en fait des leçons courtes, comme un jeu.</p>
     <button class="button-primary" data-action="add">Ajouter un cours</button>
   </div>`;
 
 function pathTab(progress) {
-  const courses = getCourses();
-  if (!courses.length) return emptyPath();
+  const selected = getSelectedSubject();
+  const courses = getCourses().filter((course) => course.subject === selected.id);
   const nextId = nextLessonId(progress, courses);
-  return html`${courses.map((course, i) => coursePath(course, i, progress, nextId))}`;
+  return html`<nav class="subjects" aria-label="Matières">
+      ${SUBJECTS.map((subject) => subjectButton(subject, subject === selected))}
+    </nav>
+    ${subjectBook(selected)}
+    ${
+      courses.length
+        ? courses.map((course, i) => coursePath(course, i, selected.theme, progress, nextId))
+        : emptyPath()
+    }`;
 }
 
 /* ---------- Mots ---------- */

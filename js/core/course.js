@@ -1,9 +1,10 @@
 import { uniqueBy } from './random.js';
+import { findSubject } from './subjects.js';
 
 /**
  * @typedef {{ zh: string, py: string, fr: string }} Entry  mot, phrase ou titre
  * @typedef {{ pattern: string, py: string, fr: string, keyword: string, sentence: number }} GrammarPoint
- * @typedef {{ id: string, title: Entry, sentences: Entry[], words: Entry[], grammar: GrammarPoint[] }} Course
+ * @typedef {{ id: string, subject: string, title: Entry, sentences: Entry[], words: Entry[], grammar: GrammarPoint[] }} Course
  */
 
 const LIMITS = { sentences: 24, words: 20, grammar: 5 };
@@ -75,7 +76,14 @@ export function parseCourse(raw, id) {
 
   if (!id || !title.zh) return null;
   if (sentences.length < MINIMUM.sentences || words.length < MINIMUM.words) return null;
-  return { id, title, sentences, words, grammar: toGrammar(raw.grammar, sentences) };
+  return {
+    id,
+    subject: findSubject(raw.subject).id,
+    title,
+    sentences,
+    words,
+    grammar: toGrammar(raw.grammar, sentences),
+  };
 }
 
 export const newCourseId = () => `c${Date.now().toString(36)}`;

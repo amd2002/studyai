@@ -82,6 +82,58 @@ main {
   --theme: #a85c00;
   --theme-dark: #784100;
 }
+
+/* Matières */
+.subjects {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 26px;
+}
+.subjects button {
+  display: grid;
+  justify-items: center;
+  padding: 7px 0 6px;
+  border: 2px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.subjects b {
+  font-size: 23px;
+  font-weight: 700;
+}
+.subjects small {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+.subjects [aria-current] {
+  border-color: var(--theme) var(--theme) var(--theme-dark);
+  background: var(--theme);
+  color: #fff;
+}
+.subjects [aria-current] small {
+  color: inherit;
+}
+.subject-book {
+  margin: 0 2px 16px;
+  padding-left: 12px;
+  border-left: 5px solid var(--theme);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.subject-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+.subject-book .pinyin {
+  font-size: 14px;
+}
+
 .course-banner {
   position: sticky;
   top: 64px;
@@ -311,7 +363,7 @@ main {
 
 /* Aucun cours */
 .empty {
-  padding-top: 5vh;
+  padding-top: 0;
   text-align: center;
 }
 .empty .mascot {

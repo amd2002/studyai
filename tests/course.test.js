@@ -58,3 +58,11 @@ test('lit une réponse copiée avec du texte autour', () => {
   });
   assert.equal(parseLooseJson('pas de json'), null);
 });
+
+test('garde la matière du cours, ou prend la première si elle est inconnue', () => {
+  const [sample] = SAMPLE_COURSES;
+  const subjectOf = (subject) => parseCourse({ ...sample, subject }, 'c1').subject;
+  assert.equal(subjectOf('listening'), 'listening');
+  assert.equal(subjectOf('inconnue'), 'boya');
+  assert.equal(subjectOf(undefined), 'boya');
+});

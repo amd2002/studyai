@@ -2,6 +2,7 @@ import { COURSE_PROMPT, newCourseId, parseCourse } from '../core/course.js';
 import { parseLooseJson } from '../core/loose-json.js';
 import { MAX_PHOTOS, explainError, isInsideClaude, makeCourse } from '../services/course-maker.js';
 import { read, write } from '../services/local-storage.js';
+import { getSelectedSubject } from '../services/selected-subject.js';
 import { addCourse } from '../services/store.js';
 import { html } from './html.js';
 import { hideOverlay, setPrimary, showScreen } from './overlay.js';
@@ -23,7 +24,16 @@ export function openAddCourse(options) {
 const DRAFT_KEY = 'studyai-zh-v1-draft';
 const ACTION = 'Créer les leçons';
 
-function finish(course, onAdded) {
+const chosenSubject = () => {
+  const { name } = getSelectedSubject();
+  return html`<p class="note">
+    Matière : <span lang="zh">${name.zh}</span> (${name.py}, ${name.fr})
+  </p>`;
+};
+
+/** Le cours va dans la matière ouverte dans le parcours. */
+function finish(newCourse, onAdded) {
+  const course = { ...newCourse, subject: getSelectedSubject().id };
   addCourse(course);
   hideOverlay();
   onAdded(course);
@@ -51,7 +61,7 @@ function openPhotoForm({ onClose, onAdded }) {
   const root = showScreen({
     content: html`<div class="course-form">
       <p class="prompt">Ajouter un cours</p>
-      ${photoPicker(MAX_PHOTOS)}
+      ${chosenSubject()} ${photoPicker(MAX_PHOTOS)}
       <details ${draft && html`open`}>
         <summary>Ou coller le texte</summary>
         <textarea id="course-text" aria-label="Texte du cours">${draft}</textarea>
@@ -116,13 +126,14 @@ function openReceiveForm({ onClose, onAdded, onSearch }) {
     content: html`<div class="course-form">
       <p class="prompt">Ajouter un cours</p>
       <ol class="steps">
-        <li>Ouvre ta conversation StudyAI dans l’app Claude.</li>
+        <li>Ouvre une conversation dans l’app Claude.</li>
         <li>Envoie la photo de ta leçon avec « ajoute ce cours ».</li>
         <li>Reviens ici et cherche les nouveaux cours.</li>
       </ol>
       <p class="status" role="status"></p>
       <details>
         <summary>Coller une réponse de Claude</summary>
+        ${chosenSubject()}
         <button class="button-outline" data-action="copy">Copier la demande pour Claude</button>
         <textarea id="course-answer" aria-label="Réponse de Claude"></textarea>
         <button class="button-outline" data-action="paste">Ajouter cette réponse</button>

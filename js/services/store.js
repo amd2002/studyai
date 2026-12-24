@@ -47,12 +47,12 @@ export function addCourse(course) {
   notify();
 }
 
-/** Ajoute les cours publiés que l'app n'a pas encore. @returns {number} le nombre de nouveaux cours */
+/** Ajoute les cours publiés que l'app n'a pas encore. @returns {import('../core/course.js').Course[]} les nouveaux cours */
 export function receiveCourses(published) {
   const isNew = ({ id }) => !findCourse(id) && !deletedIds.includes(id);
   const received = published.filter(isNew);
   received.forEach(addCourse);
-  return received.length;
+  return received;
 }
 
 export function removeCourse(id) {

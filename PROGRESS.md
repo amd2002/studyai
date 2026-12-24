@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 23 décembre 2026.
+Dernière mise à jour : 24 décembre 2026.
 
 ## Pour reprendre avec Claude Code
 
@@ -20,7 +20,7 @@ En ligne depuis le 23 décembre 2026 : https://amd2002.github.io/studyai/ (branc
 Le propriétaire envoie la photo de sa leçon à Claude, dans une conversation qui a accès au dépôt. Claude :
 
 1. lit la photo et écrit le cours en suivant `COURSE_PROMPT` (`js/core/course.js`) ;
-2. l'ajoute à la fin de `courses.json`, avec un `id` unique, sans modifier les cours existants ;
+2. l'ajoute à la fin de `courses.json`, avec un `id` unique et la matière du livre (`subject`), sans modifier les cours existants ;
 3. lance `npm test`, qui vérifie chaque cours, puis envoie sur `main`.
 
 L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cours ». Le dépôt est peut-être public : n'y mettre que le contenu de la leçon.
@@ -31,8 +31,9 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 - Par cours : 7 leçons et 2 coffres. Erreurs reprises dans la leçon, puis répétition espacée.
 - Sauvegarde sur le compte Claude, reçue en direct par les autres appareils, réessayée après une coupure.
 - Lecture d'un cours : pinyin et traduction masquables, phrase révélée au toucher, « Tout écouter », vitesse lente.
+- Un parcours par matière, un livre par matière (`js/core/subjects.js`). Les mots à revoir restent communs.
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
-- 27 tests de la logique, et un test complet dans un navigateur.
+- Des tests de la logique, et un test complet dans un navigateur.
 
 ### Pas encore vérifié sur un vrai téléphone
 

@@ -1,6 +1,7 @@
 import { buildLesson, buildReview } from './core/exercises.js';
 import { canListen, initAudio, speak } from './services/audio.js';
 import { toggleEffects } from './services/effects.js';
+import { selectSubject } from './services/selected-subject.js';
 import { preloadStrokes } from './services/strokes.js';
 import { fetchPublishedCourses } from './services/published-courses.js';
 import {
@@ -42,6 +43,7 @@ function openLesson(lessonId) {
 
 function showCourse(courseId) {
   activeTab = 'path';
+  selectSubject(findCourse(courseId)?.subject);
   refresh();
   document.getElementById(`course-${courseId}`)?.scrollIntoView();
 }
@@ -59,13 +61,20 @@ function selectTab(tab) {
   scrollTo(0, 0);
 }
 
+function openSubject(id) {
+  selectSubject(id);
+  refresh();
+  scrollTo(0, 0);
+}
+
 function handleHomeClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
-  const { lesson, chest, course, read, action } = button.dataset;
+  const { lesson, chest, course, read, subject, action } = button.dataset;
   if (lesson) openLesson(lesson);
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
+  else if (subject) openSubject(subject);
   else if (action === 'add') addCourse();
   else if (action === 'review') {
     startLesson({ exercises: buildReview(context()), lessonId: null, onClose: refresh });
@@ -85,10 +94,14 @@ function handleSpeakClick(event) {
 
 /** Hors de Claude : récupère les nouveaux cours et garde leurs tracés pour écrire sans réseau. */
 async function receivePublishedCourses() {
-  const count = receiveCourses(await fetchPublishedCourses());
-  if (count) toast(count > 1 ? `${count} nouveaux cours reçus.` : 'Nouveau cours reçu.');
+  const received = receiveCourses(await fetchPublishedCourses());
+  if (received.length) {
+    selectSubject(received[0].subject);
+    refresh();
+    toast(received.length > 1 ? `${received.length} nouveaux cours reçus.` : 'Nouveau cours reçu.');
+  }
   preloadStrokes(getCourses().flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
-  return count;
+  return received.length;
 }
 
 function start(saved) {
