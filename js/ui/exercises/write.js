@@ -90,6 +90,7 @@ export const write = {
       drawingWidth: 22,
       strokeAnimationSpeed: 1.6,
       delayBetweenStrokes: 120,
+      strokeHighlightSpeed: 0.6, // Assez lent pour voir où commence le trait.
       showHintAfterMisses: exercise.withModel ? 1 : 2,
       charDataLoader: (char, onLoad, onError) => {
         loadStrokes(char).then((data) => {
