@@ -9,6 +9,8 @@ import {
   mastery,
   portionCount,
 } from '../js/core/daily.js';
+import { glossOf } from '../js/core/gloss.js';
+import { wordsOf } from '../js/core/tokenizer.js';
 import { LESSON, missingLesson } from '../js/core/path.js';
 import { emptyProgress, review } from '../js/core/progress.js';
 import { SAMPLE_COURSES } from './fixtures/courses.js';
@@ -45,12 +47,21 @@ test('les portions réunies redonnent tout le cours', () => {
   }
 });
 
+/** Les vrais cours ont un mot à mot complet ; ceux des tests n'en ont pas. */
+const withGlossary = (sample) => ({
+  ...sample,
+  glossary: sample.sentences
+    .flatMap(wordsOf)
+    .map(({ zh, py }) => ({ zh, py, fr: `sens de ${zh}` })),
+});
+
 test('chaque étape n’interroge que sur ce qui a été montré', () => {
-  for (const sample of SAMPLE_COURSES) {
+  for (const sample of SAMPLE_COURSES.map(withGlossary)) {
     const context = contextFor(emptyProgress(), [sample]);
     for (let day = 1; day <= portionCount(sample); day++) {
       const known = courseUpTo(sample, day);
       const shown = [
+        ...known.sentences.flatMap((sentence) => glossOf(sentence, known)),
         ...known.words,
         ...known.sentences,
         ...known.grammar.map((g) => ({ zh: g.keyword })),

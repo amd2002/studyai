@@ -9,8 +9,9 @@ import { findTokens, isHan, tokenize, wordsOf } from './tokenizer.js';
  *
  * @typedef {import('./course.js').Course} Course
  * @typedef {import('./course.js').Entry} Entry
- * @typedef {{ courses: Course[], progress: import('./progress.js').Progress, canListen: boolean, knownWords?: Entry[] }} Context
- *   knownWords : si présent, les choix proposés se limitent à ces mots, déjà montrés.
+ * @typedef {{ courses: Course[], progress: import('./progress.js').Progress, canListen: boolean, knownWords?: Entry[], shownWords?: Entry[] }} Context
+ *   knownWords : si présent, les choix proposés se limitent à ces mots, déjà appris.
+ *   shownWords : mots vus dans le mot à mot, pour compléter les choix au tout début.
  */
 
 const OPTIONS = 4;
@@ -40,9 +41,11 @@ function optionsFor(answer, ...pools) {
 
 const allWords = (courses) => courses.flatMap((course) => course.words);
 
-/** Les autres choix possibles pour un mot. */
-function wordOptions(word, course, { courses, knownWords = [] }) {
+/** Les autres choix possibles pour un mot : d'abord ce qui est appris, puis ce qui a été vu. */
+function wordOptions(word, course, { courses, knownWords = [], shownWords = [] }) {
   if (knownWords.length >= MINIMUM_KNOWN) return optionsFor(word, knownWords);
+  const shown = optionsFor(word, knownWords, shownWords);
+  if (shown.length >= MINIMUM_KNOWN) return shown;
   return optionsFor(word, course.words, allWords(courses));
 }
 
@@ -92,6 +95,7 @@ const hearWord = (word, course, context) => ({
   ...wordToFrench(word, course, context),
   prompt: 'Quel mot entends-tu ?',
   stimulus: { listen: word },
+  optionsIn: 'characters',
 });
 
 export const sentenceToFrench = (sentence, course) =>
@@ -180,7 +184,7 @@ function matchPairs(words) {
 
 export const writeCharacter = (char, word, withModel) => ({
   kind: 'write',
-  prompt: withModel ? 'Repasse sur le caractère' : 'Écris-le de mémoire',
+  prompt: withModel ? 'Apprends à écrire ce caractère' : 'Écris-le de mémoire',
   char,
   withModel,
   reveal: word,

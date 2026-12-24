@@ -1,7 +1,9 @@
+import { syllablesOf } from '../../core/tokenizer.js';
 import { loadStrokes } from '../../services/strokes.js';
-import { speechBubble } from '../components.js';
+import { listenButton } from '../components.js';
 import { html } from '../html.js';
 
+/** Au-delà, le caractère n'est pas encore su. Un indice compte comme une erreur. */
 const MAX_MISTAKES_FROM_MEMORY = 2;
 const PADDING = 16;
 
@@ -15,32 +17,62 @@ function cssColor(element, variable) {
   return color;
 }
 
-function wordToWrite({ char, withModel, reveal }) {
-  return withModel ? reveal.zh : reveal.zh.replaceAll(char, '＿');
+/** Le mot, une case par caractère, chacune avec son pinyin. Celle à écrire est en valeur. */
+function wordTiles({ char, withModel, reveal }) {
+  const syllables = syllablesOf(reveal);
+  const tiles = [...reveal.zh].map((zh, i) => {
+    const isTarget = zh === char;
+    return html`<div class="tile ${isTarget ? 'is-target' : ''}">
+      <b lang="zh">${isTarget && !withModel ? '?' : zh}</b>
+      ${syllables && html`<small>${syllables[i]}</small>`}
+    </div>`;
+  });
+  return html`<div>
+    <div class="tiles">${tiles}</div>
+    ${!syllables && html`<p class="pinyin">${reveal.py}</p>`}
+  </div>`;
 }
 
 export const write = {
   action: 'Continuer',
 
   render: (exercise) =>
-    html` ${speechBubble(
-        html`<p class="zh zh-medium" lang="zh">${wordToWrite(exercise)}</p>
-          <p class="pinyin">${exercise.reveal.py}</p>
-          <p>${exercise.reveal.fr}</p>`,
-      )}
+    html`<div class="write-word">
+        ${wordTiles(exercise)}
+        <div>
+          <p class="write-meaning">${exercise.reveal.fr}</p>
+          ${listenButton(exercise.reveal.zh)}
+        </div>
+      </div>
       <div class="writing-pad is-loading" role="img" aria-label="Zone de tracé"></div>
-      <button class="button-link writing-help" data-action="help">
-        ${exercise.withModel ? 'Montre-moi l’ordre des traits' : 'Je ne sais plus'}
-      </button>`,
+      <p class="write-status" role="status"></p>
+      <div class="write-actions">
+        <button class="button-outline" data-action="hint">Un indice</button>
+        <button class="button-outline" data-action="help">
+          ${exercise.withModel ? 'Revoir l’ordre' : 'Je ne sais plus'}
+        </button>
+      </div>`,
 
   mount(root, exercise, controls) {
     const pad = root.querySelector('.writing-pad');
-    const help = root.querySelector('[data-action="help"]');
+    const status = root.querySelector('.write-status');
+    const actions = root.querySelector('.write-actions');
     const skip = () => controls.skip(`Le tracé de ${exercise.char} n’a pas pu être chargé.`);
     if (!globalThis.HanziWriter) return skip();
 
+    let strokeCount = 0;
+    let strokeIndex = 0;
+    let hints = 0;
+
+    const showStroke = (note = '') => {
+      status.textContent = `Trait ${strokeIndex + 1} sur ${strokeCount}${note}`;
+    };
+
     const finish = (correct) => {
-      help.hidden = true;
+      actions.hidden = true;
+      status.textContent = correct
+        ? `${strokeCount} traits, dans le bon ordre`
+        : 'Regarde l’ordre des traits. On le réécrira ensemble.';
       controls.resolve(correct);
     };
 
@@ -56,41 +88,61 @@ export const write = {
       drawingColor: cssColor(pad, '--red'),
       highlightColor: cssColor(pad, '--gold'),
       drawingWidth: 22,
+      strokeAnimationSpeed: 1.6,
+      delayBetweenStrokes: 120,
       showHintAfterMisses: exercise.withModel ? 1 : 2,
       charDataLoader: (char, onLoad, onError) => {
-        loadStrokes(char).then((strokes) => {
+        loadStrokes(char).then((data) => {
           pad.classList.remove('is-loading');
-          onLoad(strokes);
+          strokeCount = data.strokes.length;
+          onLoad(data);
         }, onError);
       },
       onLoadCharDataError: () => pad.isConnected && skip(),
     });
 
-    const startQuiz = () =>
-      writer.quiz({
-        onComplete: ({ totalMistakes }) =>
-          finish(exercise.withModel || totalMistakes <= MAX_MISTAKES_FROM_MEMORY),
-      });
-
-    const demonstrate = () => {
-      help.disabled = true;
-      writer.animateCharacter({
-        onComplete: () => {
-          if (!pad.isConnected) return;
-          help.disabled = false;
-          writer.hideCharacter();
-          writer.showOutline();
-          startQuiz();
+    const startQuiz = async () => {
+      strokeIndex = 0;
+      await writer.quiz({
+        onCorrectStroke: ({ strokeNum, strokesRemaining }) => {
+          strokeIndex = strokeNum + 1;
+          if (strokesRemaining) showStroke();
         },
+        onMistake: () => showStroke(' : pas celui-là, essaie encore'),
+        onComplete: ({ totalMistakes }) =>
+          finish(exercise.withModel || totalMistakes + hints <= MAX_MISTAKES_FROM_MEMORY),
       });
+      if (pad.isConnected && strokeCount) showStroke();
     };
 
-    help.addEventListener('click', () => {
+    /** Montre l'ordre des traits, puis laisse écrire. Toucher la case passe la démonstration. */
+    const demonstrate = () => {
+      let isOver = false;
+      const startWriting = () => {
+        if (isOver || !pad.isConnected) return;
+        isOver = true;
+        pad.removeEventListener('pointerdown', startWriting);
+        actions.classList.remove('is-waiting');
+        writer.hideCharacter({ duration: 0 });
+        writer.showOutline({ duration: 0 });
+        startQuiz();
+      };
+      actions.classList.add('is-waiting');
+      status.textContent = 'Regarde l’ordre des traits';
+      pad.addEventListener('pointerdown', startWriting);
+      writer.animateCharacter({ onComplete: startWriting });
+    };
+
+    root.querySelector('[data-action="hint"]').addEventListener('click', () => {
+      hints++;
+      writer.highlightStroke(strokeIndex);
+    });
+    root.querySelector('[data-action="help"]').addEventListener('click', () => {
       writer.cancelQuiz();
       if (exercise.withModel) return demonstrate();
       writer.animateCharacter();
       return finish(false);
     });
-    return startQuiz();
+    return exercise.withModel ? demonstrate() : startQuiz();
   },
 };

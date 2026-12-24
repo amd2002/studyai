@@ -1,25 +1,30 @@
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
-import { mountStimulus, renderStimulus } from './stimulus.js';
+import { mountStimulus, muteLink, renderStimulus } from './stimulus.js';
 
-const optionLabel = (option, language) =>
-  language === 'fr'
-    ? option.fr
-    : html`<span class="zh zh-small" lang="zh">${option.zh}</span><small>${option.py}</small>`;
+/** Ce que montre chaque choix. « characters » : le pinyin et le sens arrivent après la réponse. */
+const LABELS = {
+  fr: ({ fr }) => fr,
+  zh: ({ zh, py }) => html`<span class="zh zh-small" lang="zh">${zh}</span><small>${py}</small>`,
+  characters: ({ zh, py, fr }) =>
+    html`<span class="zh zh-medium" lang="zh">${zh}</span>
+      <small class="option-details">${py}<br />${fr}</small>`,
+};
 
 export const choice = {
   action: 'Vérifier',
 
   render: ({ stimulus, options, optionsIn }) =>
     html` ${renderStimulus(stimulus)}
-      <div class="options">
+      <div class="options is-${optionsIn}">
         ${options.map(
           (option, i) =>
             html`<button class="card-button" data-option="${i}">
-              ${optionLabel(option, optionsIn)}
+              ${LABELS[optionsIn](option)}
             </button>`,
         )}
-      </div>`,
+      </div>
+      ${muteLink(stimulus)}`,
 
   mount(root, exercise, controls) {
     const buttons = [...root.querySelectorAll('[data-option]')];
@@ -27,6 +32,7 @@ export const choice = {
 
     const check = (chosen) => {
       buttons.forEach((button) => (button.disabled = true));
+      root.querySelector('.options').classList.add('is-checked');
       buttons[chosen].classList.add('is-wrong');
       buttons[answerIndex].classList.remove('is-wrong');
       buttons[answerIndex].classList.add('is-correct');

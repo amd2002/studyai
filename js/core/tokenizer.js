@@ -19,6 +19,19 @@ export function countSyllables(pinyinWord) {
   return vowelGroups + (hasErhua ? 1 : 0);
 }
 
+const SYLLABLE =
+  /(?:zh|ch|sh|[bcdfghjklmnpqrstwxyz])?(?:[aeiou]\p{M}*)+(?:ng(?![aeiou])|n(?![aeiou])|r(?![aeiou]))?/giu;
+
+/**
+ * Le pinyin de chaque caractère d'un mot : 航班 donne « háng » et « bān ».
+ * null si le compte n'y est pas (一下儿, yíxiàr) : mieux vaut alors montrer le mot entier.
+ */
+export function syllablesOf({ zh, py }) {
+  const syllables = py.normalize('NFD').match(SYLLABLE) ?? [];
+  if (syllables.length !== zh.length) return null;
+  return syllables.map((syllable) => syllable.normalize('NFC'));
+}
+
 function alignWithPinyin(chars, pinyinWords) {
   const counts = pinyinWords.map(countSyllables);
   const total = counts.reduce((sum, n) => sum + n, 0);

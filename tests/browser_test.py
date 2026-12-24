@@ -77,6 +77,9 @@ def draw(page, shot=None):
     """Trace le caractère demandé avec la souris, trait par trait."""
     char = page.evaluate("async()=>(await import('/js/ui/lesson.js')).currentSession().current.char")
     page.wait_for_selector(".writing-pad svg path", state="attached")
+    if page.locator(".write-actions.is-waiting").count():
+        page.click(".writing-pad")  # Passe la démonstration.
+    page.wait_for_selector("text=/^Trait 1 sur/")
     page.wait_for_timeout(400)
     medians = json.loads((ROOT / f"strokes/{ord(char) % 64}.json").read_text())[char]["medians"]
     box = page.locator(".writing-pad svg").bounding_box()
@@ -218,7 +221,8 @@ def test_inside_claude(browser, url, extra_courses):
     page.click("#overlay-close")
     page.evaluate("turnSoundOn()")
     page.click(f'[data-lesson="{course}-4"]')
-    page.wait_for_selector("[data-speak-slowly]")
+    page.wait_for_selector(".listen-round")
+    assert not page.locator(".option-details").first.is_visible(), "le pinyin donne la réponse"
     assert page.evaluate("spoken") >= 1
     shot(page, "listen")
 

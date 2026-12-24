@@ -109,10 +109,10 @@ function handleHomeClick(event) {
 
 /** Tous les boutons « Écouter », sur tous les écrans. */
 function handleSpeakClick(event) {
-  const button = event.target.closest('[data-speak], [data-speak-slowly]');
+  const button = event.target.closest('[data-speak]');
   if (!button) return;
-  const { speak: text, speakSlowly } = button.dataset;
-  speak(text ?? speakSlowly, { slow: speakSlowly !== undefined });
+  button.classList.add('is-playing');
+  speak(button.dataset.speak).finally(() => button.classList.remove('is-playing'));
 }
 
 /** Hors de Claude : récupère les nouveaux cours et garde leurs tracés pour écrire sans réseau. */

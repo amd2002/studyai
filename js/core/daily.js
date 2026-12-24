@@ -13,6 +13,7 @@ import {
   writingLesson,
 } from './exercises.js';
 import { dayKey } from './dates.js';
+import { glossOf } from './gloss.js';
 import { LESSON, stepId } from './path.js';
 import { ACQUIRED_LEVEL, completeStep, isDue } from './progress.js';
 import { draw, shuffle, uniqueBy } from './random.js';
@@ -33,9 +34,11 @@ export const PARTS = [
   { id: 'write', name: 'Écrire', sign: '写' },
 ];
 
-const SENTENCES_PER_DAY = 5;
-const RECALLED = { words: 10, phrases: 3, characters: 4 };
-const CHARACTERS_PER_DAY = 8;
+/** Peu à la fois : des séances courtes, qu'on peut refaire dans la journée. */
+const SENTENCES_PER_DAY = 3;
+const WORDS_PER_DAY = 4;
+const RECALLED = { words: 6, phrases: 2, characters: 3 };
+const CHARACTERS_PER_DAY = 3;
 const SENTENCES_TO_BUILD = 3;
 const SENTENCES_TO_HEAR = 2;
 
@@ -54,16 +57,34 @@ export function learntPortions(progress, course) {
   return isDoneInPath ? portionCount(course) : (progress.learnt[course.id] ?? 0);
 }
 
+/**
+ * Mots appris après `portions` portions : ceux du texte déjà lu, quelques-uns par jour.
+ * Les mots en trop attendent la portion suivante ; la dernière prend tout ce qui reste.
+ */
+function wordsUpTo(course, portions) {
+  const sizes = portionSizes(course);
+  if (portions >= sizes.length) return course.words;
+  let read = 0;
+  let learnt = [];
+  for (const size of sizes.slice(0, portions)) {
+    read += size;
+    const sentences = course.sentences.slice(0, read);
+    const isNew = (word) =>
+      !learnt.includes(word) && sentences.some(({ zh }) => zh.includes(word.zh));
+    learnt = [...learnt, ...course.words.filter(isNew).slice(0, WORDS_PER_DAY)];
+  }
+  return course.words.filter((word) => learnt.includes(word));
+}
+
 /** Le cours réduit à ses premières portions : on n'interroge que sur ce qui a été montré. */
 export function courseUpTo(course, portions) {
   const count = portionSizes(course)
     .slice(0, portions)
     .reduce((sum, size) => sum + size, 0);
-  const sentences = course.sentences.slice(0, count);
   return {
     ...course,
-    sentences,
-    words: course.words.filter(({ zh }) => sentences.some((sentence) => sentence.zh.includes(zh))),
+    sentences: course.sentences.slice(0, count),
+    words: wordsUpTo(course, portions),
     grammar: course.grammar.filter((point) => point.sentence < count),
   };
 }
@@ -129,12 +150,13 @@ const recallPart = (context, today) => {
 };
 
 function learnPart(course, number, context) {
-  const { sentences, words, alreadyKnown } = portion(course, number);
+  const { known: shown, sentences, words, alreadyKnown } = portion(course, number);
+  const shownWords = shown.sentences.flatMap((sentence) => glossOf(sentence, shown));
   return [
     ...sentences.map((sentence, i) =>
       teachSentence(sentence, course, `Le texte · phrase ${i + 1} sur ${sentences.length}`),
     ),
-    ...wordsLesson(words, alreadyKnown, course, context),
+    ...wordsLesson(words, alreadyKnown, course, { ...context, shownWords }),
   ];
 }
 

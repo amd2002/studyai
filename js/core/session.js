@@ -50,7 +50,7 @@ export class Session {
   static retryOf(exercise) {
     const retry = { ...exercise, isRetry: true };
     return exercise.kind === 'write'
-      ? { ...retry, withModel: true, prompt: 'Repasse sur le caractère' }
+      ? { ...retry, withModel: true, prompt: 'On le réécrit ensemble' }
       : retry;
   }
 

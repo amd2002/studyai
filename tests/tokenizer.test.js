@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countSyllables, findTokens, tokenize, wordsOf } from '../js/core/tokenizer.js';
+import {
+  countSyllables,
+  findTokens,
+  tokenize,
+  wordsOf,
+  syllablesOf,
+} from '../js/core/tokenizer.js';
 import { SAMPLE_COURSES } from './fixtures/courses.js';
 
 test('compte les syllabes du pinyin', () => {
@@ -37,4 +43,19 @@ test('toutes les phrases des cours fournis ont un pinyin aligné', () => {
       );
     }
   }
+});
+
+test('donne le pinyin de chaque caractère', () => {
+  const cases = {
+    航班: ['hángbān', 'háng bān'],
+    应该: ['yīnggāi', 'yīng gāi'],
+    可能: ['kěnéng', 'kě néng'],
+    回国: ['huí guó', 'huí guó'],
+    西安: ['Xī’ān', 'Xī ān'],
+    女儿: ['nǚ’ér', 'nǚ ér'],
+  };
+  for (const [zh, [py, expected]] of Object.entries(cases)) {
+    assert.equal(syllablesOf({ zh, py })?.join(' '), expected, zh);
+  }
+  assert.equal(syllablesOf({ zh: '一下儿', py: 'yíxiàr' }), null);
 });

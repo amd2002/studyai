@@ -170,9 +170,10 @@
   margin: 0 auto;
   border: 3px solid var(--red);
   border-radius: 18px;
+  /* Le quadrillage 米字格 des cahiers d'écriture */
   background:
-    linear-gradient(var(--line), var(--line)) center/100% 2px no-repeat,
-    linear-gradient(90deg, var(--line), var(--line)) center/2px 100% no-repeat,
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0l100 100M100 0L0 100M50 0v100M0 50h100" stroke="%23b9a9a4" stroke-width=".5" stroke-dasharray="2.4 2" opacity=".75"/></svg>')
+      center/100% 100% no-repeat,
     var(--card);
   touch-action: none;
   user-select: none;
@@ -181,9 +182,118 @@
 .writing-pad svg {
   display: block;
 }
-.writing-help {
+/* Écrire un caractère */
+.write-word {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.write-meaning {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.tiles {
+  display: flex;
+  gap: 8px;
+}
+.tile {
+  text-align: center;
+}
+.tile b {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tile small {
+  font-size: 16px;
+}
+.tile.is-target b {
+  border: 3px solid var(--red);
+  background: var(--picked);
+  color: var(--wrong);
+}
+.tile.is-target small {
+  color: var(--wrong);
+  font-weight: 800;
+}
+.write-status {
+  min-height: 1.5em;
+  margin: 10px 0;
+  font-weight: 800;
+  text-align: center;
+}
+.write-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.write-actions[hidden] {
+  display: none;
+}
+.write-actions.is-waiting {
+  visibility: hidden;
+}
+
+/* Écouter */
+.listen-stage {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 34px;
+}
+.listen-round {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border-radius: 34px;
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 7px 0 var(--red-dark);
+}
+.listen-round:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--red-dark);
+}
+.listen-round svg {
+  width: 56px;
+  height: 56px;
+}
+.listen-round.is-playing {
+  animation: playing 0.8s ease-in-out infinite;
+}
+@keyframes playing {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.mute-link {
   display: block;
-  margin: 6px auto 0;
+  margin: 26px auto 0;
+  font-size: 16px;
+}
+.options.is-characters {
+  grid-template-columns: 1fr 1fr;
+}
+.is-characters .card-button {
+  display: grid;
+  align-content: center;
+  min-height: 96px;
+  text-align: center;
+}
+.option-details {
+  line-height: 1.3;
+}
+.is-characters:not(.is-checked) .option-details {
+  display: none;
 }
 
 .celebration {

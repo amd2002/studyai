@@ -1,6 +1,6 @@
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
-import { mountStimulus, renderStimulus } from './stimulus.js';
+import { mountStimulus, muteLink, renderStimulus } from './stimulus.js';
 
 const chipLabel = (chip) => html`${chip.zh}<small>${chip.py}</small>`;
 
@@ -19,7 +19,8 @@ export const order = {
               ${chipLabel(chip)}
             </button>`,
         )}
-      </div>`,
+      </div>
+      ${muteLink(stimulus)}`,
 
   mount(root, exercise, controls) {
     const line = root.querySelector('.answer-line');
