@@ -85,6 +85,10 @@ Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app.
 
 ## Ensuite
 
+Demande du propriétaire (24 décembre) : une leçon se reconstruit en plusieurs envois (textes, vocabulaire, grammaire), complète comme dans le livre. Claude dit ce qui manque et n'envoie la leçon dans l'app que lorsqu'elle est complète. La leçon 1 actuelle est un test, à remplacer.
+
+Le dépôt et le site sont publics : ne pas y mettre le livre en entier. Les leçons complètes vont dans le Supabase privé du propriétaire, dès qu'il en donne l'adresse et la clé `publishable`.
+
 Visuels montrés au propriétaire, à faire après ses essais : notes de classe (photo du tableau transformée en fiche, par matière) et sommaire du livre (`books/`). Toujours lui montrer un visuel avant de coder un nouvel écran.
 
 1. Tester sur téléphone, puis fusionner `parcours-lecons` dans `main` pour mettre le site en ligne.

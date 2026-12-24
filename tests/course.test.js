@@ -66,3 +66,17 @@ test('garde la matière du cours, ou prend la première si elle est inconnue', (
   assert.equal(subjectOf('inconnue'), 'boya');
   assert.equal(subjectOf(undefined), 'boya');
 });
+
+test('une leçon entière du livre passe sans être coupée', () => {
+  const NUMBERS = '一二三四五六七八';
+  const words = [...NUMBERS].flatMap((a) =>
+    [...'甲乙丙丁戊'].map((b) => ({ zh: a + b, py: 'yī jiǎ', fr: `sens ${a}${b}` })),
+  );
+  const sentences = words.map(({ zh }) => ({
+    zh: `${zh}好。`,
+    py: 'Yī jiǎ hǎo.',
+    fr: `phrase ${zh}`,
+  }));
+  const course = parseCourse({ ...seed, sentences, words, grammar: [] }, 'c1');
+  assert.deepEqual([course.words.length, course.sentences.length], [40, 40]);
+});
