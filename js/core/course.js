@@ -1,3 +1,5 @@
+import { toBookExercises } from './book-exercises.js';
+import { text, toEntries, toEntry, toSentence } from './entries.js';
 import { uniqueBy } from './random.js';
 import { findSubject } from './subjects.js';
 
@@ -6,7 +8,7 @@ import { findSubject } from './subjects.js';
  * @typedef {{ pattern: string, py: string, fr: string, keyword: string, sentence: number, examples?: Entry[] }} GrammarPoint
  * @typedef {Entry & { note?: string, also?: string[] }} Sentence
  *   note : pourquoi les mots sont dans cet ordre. also : autres ordres justes, sans ponctuation.
- * @typedef {{ id: string, subject: string, title: Entry, sentences: Sentence[], words: Entry[], glossary: Entry[], grammar: GrammarPoint[], hanzi: import('./hanzi.js').Hanzi[] }} Course
+ * @typedef {{ id: string, subject: string, title: Entry, sentences: Sentence[], words: Entry[], glossary: Entry[], grammar: GrammarPoint[], hanzi: import('./hanzi.js').Hanzi[], exercises?: import('./book-exercises.js').BookExercise[] }} Course
  */
 
 /** Assez pour une leçon entière du livre : textes, vocabulaire et grammaire. */
@@ -27,25 +29,6 @@ Règles :
 - words : tous les mots de la liste de vocabulaire (生词), dans l'ordre. Sans liste, les 10 à 16 mots importants. Chaque mot est présent tel quel dans au moins une phrase : sinon, ajoute à la fin une phrase simple qui l'utilise. Même découpage que dans le pinyin. Tous les sens français sont différents.
 - glossary : tous les autres mots des phrases, même les plus simples (我, 是, 的), découpés comme dans le pinyin. Il sert au mot à mot.
 - grammar : tous les points de grammaire de la leçon. "keyword" est le mot chinois exact présent dans la phrase numéro "sentence" (compté à partir de 0).`;
-
-const text = (value) => (typeof value === 'string' ? value.trim() : '');
-
-/** Accepte aussi [zh, py, fr], le format des premières sauvegardes. */
-function toEntry(value) {
-  const [zh, py, fr] = Array.isArray(value) ? value : [value?.zh, value?.py, value?.fr];
-  return { zh: text(zh), py: text(py), fr: text(fr) };
-}
-
-function toSentence(value) {
-  const note = text(value?.note);
-  const also = (Array.isArray(value?.also) ? value.also : []).map(text).filter(Boolean);
-  return { ...toEntry(value), ...(note && { note }), ...(also.length && { also }) };
-}
-
-const toEntries = (values, convert = toEntry) =>
-  (Array.isArray(values) ? values : [])
-    .map(convert)
-    .filter((entry) => entry.zh && entry.py && entry.fr);
 
 /** La phrase du texte qui illustre la règle : celle proposée, sinon la première qui contient le mot clé. */
 function exampleIndex(sentences, keyword, proposed) {
@@ -122,6 +105,7 @@ export function parseCourse(raw, id) {
 
   if (!id || !title.zh) return null;
   if (sentences.length < MINIMUM.sentences || words.length < MINIMUM.words) return null;
+  const exercises = toBookExercises(raw.exercises, sentences.length);
   return {
     id,
     subject: findSubject(raw.subject).id,
@@ -131,6 +115,7 @@ export function parseCourse(raw, id) {
     glossary,
     grammar: toGrammar(raw.grammar, sentences),
     hanzi: toHanzi(raw.hanzi, words),
+    ...(exercises.length && { exercises }),
   };
 }
 

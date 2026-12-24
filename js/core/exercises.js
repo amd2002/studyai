@@ -25,6 +25,7 @@ const MAX_WORDS_TO_ORDER = 12;
 const EXTRA_CHIPS = 3;
 const OLD_WORDS_PER_LESSON = 2;
 const REVIEW_LENGTH = 12;
+const BOOK_EXERCISES = 10;
 export const CHARACTERS_PER_LESSON = 5;
 const LEVEL_WITHOUT_MODEL = 2;
 
@@ -229,6 +230,22 @@ function wordExercise(word, course, context, index) {
 
 export const compact = (list) => list.filter(Boolean);
 
+/** Un exercice du livre : construire une phrase, ou choisir ce qui complète un dialogue. */
+export function bookExercise({ type, task, solution, help, lines, options }, course) {
+  if (type === 'build') {
+    const exercise = orderSentence(solution, course);
+    return { ...exercise, prompt: task, stimulus: { ...exercise.stimulus, help } };
+  }
+  return choice({
+    prompt: task,
+    stimulus: { lines, help },
+    options: shuffle(options),
+    optionsIn: 'book',
+    answer: options[0].zh,
+    reveal: solution,
+  });
+}
+
 /* ---------- Leçons ---------- */
 
 const discoverLesson = (course) =>
@@ -325,6 +342,14 @@ const listeningLesson = (course, context) => [
   ),
   ...draw(course.sentences, 3).map((sentence) => hearSentence(sentence, course)),
 ];
+
+/** Quelques exercices du livre à la fois, dans son ordre. */
+function bookLesson(course) {
+  const chosen = shuffle(course.exercises).slice(0, BOOK_EXERCISES);
+  return course.exercises
+    .filter((exercise) => chosen.includes(exercise))
+    .map((exercise) => bookExercise(exercise, course));
+}
 
 const summaryLesson = (course, context) =>
   shuffle(
@@ -434,6 +459,8 @@ export function buildLesson(course, number, context) {
       return withOldWords(summaryLesson(course, context), course, context);
     case LESSON.WRITING:
       return writingLesson(course.words, context);
+    case LESSON.BOOK:
+      return bookLesson(course);
     default:
       throw new Error(`Leçon inconnue : ${number}`);
   }

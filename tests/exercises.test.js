@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildLesson, buildReview } from '../js/core/exercises.js';
-import { LESSON, PATH, isChestReady, missingLesson, nextLessonId } from '../js/core/path.js';
+import {
+  LESSON,
+  PATH,
+  isChestReady,
+  missingLesson,
+  nextLessonId,
+  pathOf,
+} from '../js/core/path.js';
 import { emptyProgress } from '../js/core/progress.js';
 import { Session } from '../js/core/session.js';
 import { SAMPLE_COURSES as courses } from './fixtures/courses.js';
@@ -37,11 +44,16 @@ function assertSolvable(exercise) {
     assert.equal(new Set(exercise.left.map((w) => w.fr)).size, exercise.left.length);
 }
 
+const lessonsOf = (course) =>
+  pathOf(course)
+    .filter(({ type }) => type === 'lesson')
+    .map(({ number }) => number);
+
 test('toutes les leçons de tous les cours ont une solution', () => {
   for (const progress of [emptyProgress(), progressWithWords()]) {
     for (const canListen of [true, false]) {
       for (const course of courses) {
-        for (const number of Object.values(LESSON)) {
+        for (const number of lessonsOf(course)) {
           for (let i = 0; i < REPEATS; i++) {
             const exercises = buildLesson(course, number, { courses, progress, canListen });
             assert.ok(exercises.length >= 9, `${course.id}-${number} : ${exercises.length}`);
@@ -98,7 +110,7 @@ test('le coffre attend toutes ses leçons', () => {
 
 test('un cours tout seul a aussi des leçons solubles', () => {
   for (const course of courses) {
-    for (const number of Object.values(LESSON)) {
+    for (const number of lessonsOf(course)) {
       const context = { courses: [course], progress: emptyProgress(), canListen: true };
       for (let i = 0; i < REPEATS; i++)
         buildLesson(course, number, context).forEach(assertSolvable);
@@ -166,4 +178,12 @@ test('chaque exercice d’écoute a une version sans le son, qui ne donne pas la
     assert.ok(withoutSound.prompt && !withoutSound.stimulus.listen);
     if (optionsIn !== 'fr') assert.ok(!JSON.stringify(withoutSound).includes(answer));
   }
+});
+
+test('la leçon « Exercices du livre » n’existe que si le cours en a', () => {
+  const numbers = (path) => path.map(({ number }) => number);
+  assert.deepEqual(pathOf({}), PATH);
+  const path = pathOf({ exercises: [{}] });
+  assert.equal(numbers(path).at(-2), LESSON.BOOK);
+  assert.equal(path.at(-1).key, 'c1');
 });

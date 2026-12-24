@@ -1,4 +1,4 @@
-import { annotatedSentence, listenButton, speechBubble } from '../components.js';
+import { annotatedSentence, entry, glossList, listenButton, speechBubble } from '../components.js';
 import { html } from '../html.js';
 import { speakerIcon } from '../icons.js';
 
@@ -15,8 +15,22 @@ const hiddenPinyin = (sentence) =>
   html`<div class="without-pinyin">${annotatedSentence(sentence)}</div>
     <button class="button-link" data-action="show-pinyin">Voir le pinyin</button>`;
 
-export function renderStimulus({ word, sentence, gap, fr, listen, pinyin, hidesPinyin }) {
+/** Les mots nouveaux d'un exercice du livre : montrés, jamais devinés. */
+export const helpWords = (help = []) =>
+  help.length > 0 &&
+  html`<div class="help-words">
+    <b>Mots utiles</b>
+    ${glossList(help)}
+  </div>`;
+
+const bookLines = (lines) =>
+  html`<div class="book-lines">
+    ${lines.map((line) => html`<div>${entry(line, 'small')}</div>`)}
+  </div>`;
+
+export function renderStimulus({ word, sentence, gap, fr, listen, pinyin, hidesPinyin, lines }) {
   if (listen) return listenStage(listen);
+  if (lines) return bookLines(lines);
   if (!word && !sentence && !fr && !pinyin) return null;
   return speechBubble(
     html` ${pinyin && html`<p class="zh zh-medium">${pinyin}</p>`}

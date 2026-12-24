@@ -160,7 +160,8 @@ def play_hanzi(page):
 
 
 def play_course(page, course, mistakes=0):
-    for lesson in (7, 0, 1, 2, 3, 4, 5):
+    has_book = page.locator(f'[data-lesson="{course}-8"]').count()
+    for lesson in (7, 0, 1, 2, 3, 4, 5, *([8] if has_book else [])):
         page.click(f'[data-lesson="{course}-{lesson}"]')
         assert page.evaluate(SOLVE, min(mistakes, lesson % 3)) == "ok"
 

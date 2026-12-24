@@ -37,6 +37,8 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`. Corriger le contenu d'un cours est possible, l'app le met à jour.
 - `hanzi`, facultatif, apprend l'écriture par morceaux : histoire, puzzle, fin à écrire (`js/core/hanzi.js`). `strokes` donne les numéros des traits de chaque morceau, à partir de 0 : un test vérifie qu'ils couvrent le caractère. `isTrick` est faux seulement si l'histoire est la vraie origine. Rien pour les caractères sans morceaux utiles.
 - `note`, sur chaque phrase, explique l'ordre des mots : elle s'affiche après une erreur. `also` donne les autres ordres justes, s'il y en a.
+- `exercises`, facultatif, contient les exercices du livre (`js/core/book-exercises.js`) : `build` (construire la phrase) ou `choose` (choisir ; la première option est la bonne). `after` : la dernière phrase à avoir vue avant. `help` : les mots que la leçon n'a pas montrés.
+- Contrôler un cours privé avec `node scripts/check-course.js cours.json`. Si un cours gagne un nouveau champ, changer le numéro de `VERSIONS_KEY` (`js/services/supabase-remote.js`), sinon les téléphones gardent l'ancienne copie.
 - `glossary` explique tous les mots des phrases absents de `words` : un test le vérifie.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Chaque cours de `courses.json` a un `subject` : `boya` (读写), `speaking` (口语), `reading` (阅读) ou `listening` (听力) (`js/core/subjects.js`, un livre par matière). Ne jamais changer ces `id`.

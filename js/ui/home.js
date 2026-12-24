@@ -1,5 +1,5 @@
 import { dayKey } from '../core/dates.js';
-import { LESSON_INFO, PATH, isChestReady, nextLessonId, stepId } from '../core/path.js';
+import { LESSON_INFO, isChestReady, nextLessonId, pathOf, stepId } from '../core/path.js';
 import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
 import { uniqueBy } from '../core/random.js';
 import { MAIN_SUBJECT, SUBJECTS } from '../core/subjects.js';
@@ -23,7 +23,7 @@ const TABS = [
 ];
 const STEP_HEIGHT = 162;
 /** Position horizontale (%) de chaque étape : c'est ce qui fait serpenter le parcours. */
-const STEP_POSITIONS = [50, 68, 74, 60, 38, 26, 32, 50, 66, 50];
+const STEP_POSITIONS = [50, 68, 74, 60, 38, 26, 32, 50, 66, 50, 34];
 const STRENGTH_BARS = [1, 2, 3, 4, 5];
 const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const SYNC_LABELS = {
@@ -59,7 +59,8 @@ function chestStep(id, step, courseId, progress) {
 
 function coursePath(course, courseIndex, theme, progress, nextId) {
   const isMirrored = courseIndex % 2 === 1;
-  const steps = PATH.map((step, i) => {
+  const path = pathOf(course);
+  const steps = path.map((step, i) => {
     const isLesson = step.type === 'lesson';
     const id = stepId(course.id, isLesson ? step.number : step.key);
     const { className, data, content } = isLesson
@@ -80,7 +81,7 @@ function coursePath(course, courseIndex, theme, progress, nextId) {
       </div>
       <button data-read="${course.id}" aria-label="Relire le cours">${bookIcon}</button>
     </div>
-    <div class="path" style="height:${PATH.length * STEP_HEIGHT}px">
+    <div class="path" style="height:${path.length * STEP_HEIGHT}px">
       ${steps}
       <div class="path-mascot ${isMirrored ? 'is-right' : ''}">
         ${mascot(isMirrored ? 'happy' : 'idle')}

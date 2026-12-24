@@ -1,4 +1,5 @@
 import {
+  bookExercise,
   charactersOf,
   grammarPoint,
   hearSentence,
@@ -87,6 +88,9 @@ export function courseUpTo(course, portions) {
     sentences: course.sentences.slice(0, count),
     words: wordsUpTo(course, portions),
     grammar: course.grammar.filter((point) => point.sentence < count),
+    ...(course.exercises && {
+      exercises: course.exercises.filter(({ after }) => after < count),
+    }),
   };
 }
 
@@ -101,6 +105,7 @@ function portion(course, number) {
     sentences: without(known.sentences, before.sentences),
     words: without(known.words, before.words),
     grammar: without(known.grammar, before.grammar),
+    exercises: without(known.exercises ?? [], before.exercises ?? []),
   };
 }
 
@@ -176,6 +181,7 @@ function understandPart(course, number, context) {
   return [
     ...today.grammar.flatMap((point) => grammarPoint(point, today.known, grammarContext)),
     ...practise(today.sentences, today.known),
+    ...today.exercises.map((exercise) => bookExercise(exercise, today.known)),
   ];
 }
 
@@ -234,14 +240,16 @@ export function dailyPlan(context, today = dayKey()) {
   const course = (isLearning && unfinished) || latest;
   const learnt = learntPortions(progress, course);
   const day = isLearning && isNew ? learnt + 1 : learnt;
-  const { sentences, words } = portion(course, day);
+  const { sentences, words, exercises } = portion(course, day);
 
   const details = {
     recall: due ? `${plural(due, 'élément', 'éléments')} à revoir` : 'Rien à revoir aujourd’hui',
     learn: isNew
       ? `${plural(sentences.length, 'phrase', 'phrases')}, ${plural(words.length, 'mot nouveau', 'mots nouveaux')}`
       : 'Relire les phrases les plus difficiles',
-    understand: 'Grammaire, lecture sans pinyin',
+    understand: exercises.length
+      ? `Lecture, ${plural(exercises.length, 'exercice', 'exercices')} du livre`
+      : 'Grammaire, lecture sans pinyin',
     write: `${CHARACTERS_PER_DAY} caractères, puis de mémoire`,
   };
   return {

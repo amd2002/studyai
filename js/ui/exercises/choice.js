@@ -1,11 +1,13 @@
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
-import { mountStimulus, renderStimulus } from './stimulus.js';
+import { helpWords, mountStimulus, renderStimulus } from './stimulus.js';
 
 /** Ce que montre chaque choix. « characters » : le pinyin et le sens arrivent après la réponse. */
 const LABELS = {
   fr: ({ fr }) => fr,
   zh: ({ zh, py }) => html`<span class="zh zh-small" lang="zh">${zh}</span><small>${py}</small>`,
+  book: ({ zh, py, fr }) =>
+    html`<span class="zh zh-small" lang="zh">${zh}</span><small>${py}${fr && ` · ${fr}`}</small>`,
   characters: ({ zh, py, fr }) =>
     html`<span class="zh zh-medium" lang="zh">${zh}</span>
       <small class="option-details">${py}<br />${fr}</small>`,
@@ -23,7 +25,8 @@ export const choice = {
               ${LABELS[optionsIn](option)}
             </button>`,
         )}
-      </div>`,
+      </div>
+      ${helpWords(stimulus.help)}`,
 
   mount(root, exercise, controls) {
     const buttons = [...root.querySelectorAll('[data-option]')];

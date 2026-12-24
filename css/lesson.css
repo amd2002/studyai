@@ -706,3 +706,26 @@
 .more-examples .zh {
   font-size: 22px;
 }
+
+/* Exercices du livre */
+.book-lines {
+  margin-bottom: 18px;
+  padding: 4px 16px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+}
+.book-lines > div {
+  padding: 12px 0;
+}
+.book-lines > div + div {
+  border-top: 2px dashed var(--line);
+}
+.help-words {
+  margin-bottom: 18px;
+}
+.options + .help-words {
+  margin-top: 22px;
+}
+.help-words .gloss {
+  margin-top: 6px;
+}

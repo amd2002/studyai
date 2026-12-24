@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseCourse } from '../js/core/course.js';
 import { glossOf } from '../js/core/gloss.js';
-import { wordsOf } from '../js/core/tokenizer.js';
+import { isHan, wordsOf } from '../js/core/tokenizer.js';
 
 /** Ce qu'un cours doit respecter avant d'aller dans l'app, qu'il soit public ou privé. */
 
@@ -31,6 +31,19 @@ function checkSentence(sentence, course) {
   }
 }
 
+/** Une seule bonne réponse, et chaque caractère expliqué par la leçon ou par les mots utiles. */
+function checkBookExercise({ type, solution, help, lines = [], options = [] }, course) {
+  const context = { ...course, glossary: [...course.glossary, ...help] };
+  if (type === 'build') checkSentence(solution, context);
+  assert.equal(new Set(options.map(({ zh }) => zh)).size, options.length, solution.zh);
+  const explained = [...context.words, ...context.glossary].map(({ zh }) => zh).join('');
+  const isTranslated = ({ fr }) => Boolean(fr);
+  const toExplain = [solution, ...lines, ...options.filter((option) => !isTranslated(option))];
+  const shown = toExplain.map(({ zh }) => zh).join('');
+  const unknown = [...shown].filter((char) => isHan(char) && !explained.includes(char));
+  assert.deepEqual(unknown, [], `à ajouter aux mots utiles de « ${solution.zh} »`);
+}
+
 function checkPinyin(entry) {
   assert.ok(
     wordsOf(entry).every((word) => word.py),
@@ -45,4 +58,5 @@ export function checkCourse(course) {
     checkPinyin,
   );
   course.hanzi.forEach(checkHanzi);
+  course.exercises?.forEach((exercise) => checkBookExercise(exercise, course));
 }

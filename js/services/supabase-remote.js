@@ -7,7 +7,8 @@ import { RemoteWriter } from './remote-writer.js';
  * Documents gardés dans Supabase. On lit d'abord la liste des versions, toute petite,
  * puis seulement ce qui a changé : le réseau est lent.
  */
-const VERSIONS_KEY = 'studyai-zh-versions';
+/** Changer le numéro quand un cours gagne un champ : l'app relit alors tous les cours. */
+const VERSIONS_KEY = 'studyai-zh-versions-2';
 
 const saveVersions = (versions) => write(VERSIONS_KEY, JSON.stringify(versions));
 

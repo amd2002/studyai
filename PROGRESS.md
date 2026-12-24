@@ -57,9 +57,9 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 - Pour ajouter une leçon privée : insérer une ligne `documents` avec l'`user_id` du propriétaire, `name` = `id` du cours, `data` = le cours validé par `parseCourse` et les tests. Elle arrive à l'ouverture de l'app.
   Contrôler d'abord le cours, gardé hors du dépôt : `node scripts/check-course.js cours.json`.
 - Compte créé et connecté le 24 décembre 2026 : la progression arrive bien dans `documents`.
-- Leçon 1 de Boya complète, en privé : `boya-01` (dialogue, journal, 6 phrases de grammaire, 25 mots, 3 points de grammaire) et `boya-01-lecture` (texte de la page 7). Le cours d'essai `cours-2026-12-24-avion-en-retard` est à retirer si le propriétaire est d'accord.
-- Exemples de grammaire du livre (`examples`) : affichage prêt, en attente de l'accord du propriétaire. Après la mise en ligne, modifier `updated_at` de `boya-01` : l'ancienne version de l'app a enregistré la leçon sans ces exemples.
-- Exercices du livre (pages 5, 6 et 8) : pas encore dans l'app, il manque « compléter » et « vrai ou faux ».
+- Leçon 1 de Boya complète, en privé : `boya-01` (dialogue, journal, 6 phrases de grammaire, 25 mots, 3 points de grammaire avec leurs exemples, 30 exercices) et `boya-01-lecture` (texte de la page 7, 9 questions). Le cours d'essai `cours-2026-12-24-avion-en-retard` est retiré de son compte (`deleted`), mais reste dans `courses.json` : la tâche de rappel le lit.
+- Exercices du livre : dans l'étape « Comprendre » de la séance du jour, et dans la leçon « Exercices du livre » du parcours. Les activités à deux de la page 7 n'y sont pas, sauf leurs deux exemples.
+- Le propriétaire ne veut pas qu'on commente ses réponses écrites dans le livre : les photos servent seulement à construire la leçon.
 - À vérifier : la vitesse de Supabase depuis Guangzhou, avec et sans VPN.
 
 ### Le connecteur Claude

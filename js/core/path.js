@@ -11,6 +11,7 @@ export const LESSON = Object.freeze({
   SUMMARY: 5,
   WRITING: 6,
   DISCOVER: 7,
+  BOOK: 8,
 });
 
 export const LESSON_INFO = {
@@ -22,6 +23,7 @@ export const LESSON_INFO = {
   [LESSON.LISTENING]: { name: 'Écoute', sign: '听' },
   [LESSON.SUMMARY]: { name: 'Bilan', sign: '考' },
   [LESSON.WRITING]: { name: 'Écriture', sign: '写' },
+  [LESSON.BOOK]: { name: 'Exercices du livre', sign: '练' },
 };
 
 const lesson = (number) => ({ type: 'lesson', number });
@@ -43,6 +45,10 @@ export const PATH = [
   },
 ];
 
+/** Le parcours d'un cours : les exercices du livre viennent avant le dernier coffre, s'il y en a. */
+export const pathOf = ({ exercises }) =>
+  exercises ? PATH.toSpliced(-1, 0, lesson(LESSON.BOOK)) : PATH;
+
 /** On apprend avant d'être interrogé : ce qu'il faut avoir fait pour ouvrir une leçon. */
 const ALL_WORDS = [LESSON.DISCOVER, LESSON.WORDS_1, LESSON.WORDS_2];
 const REQUIRED = {
@@ -59,7 +65,7 @@ export const isChestReady = (progress, courseId, chest) =>
 /** Première leçon non faite, dans l'ordre du parcours ; null si tout est fini. */
 export function nextLessonId(progress, courses) {
   for (const course of courses) {
-    for (const step of PATH) {
+    for (const step of pathOf(course)) {
       if (step.type !== 'lesson') continue;
       const id = stepId(course.id, step.number);
       if (!progress.done[id]) return id;

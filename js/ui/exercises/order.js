@@ -2,7 +2,7 @@ import { misplacedWords } from '../../core/compare.js';
 import { wordsOf } from '../../core/tokenizer.js';
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
-import { mountStimulus, renderStimulus } from './stimulus.js';
+import { helpWords, mountStimulus, renderStimulus } from './stimulus.js';
 
 const chipLabel = (chip) => html`${chip.zh}<small>${chip.py}</small>`;
 
@@ -10,7 +10,7 @@ export const order = {
   action: 'Vérifier',
 
   render: ({ stimulus, chips }) =>
-    html` ${renderStimulus(stimulus)}
+    html` ${renderStimulus(stimulus)} ${helpWords(stimulus.help)}
       <div class="answer-line" aria-label="Ta réponse"></div>
       <div class="chips">
         ${chips.map(

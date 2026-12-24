@@ -9,6 +9,7 @@ import {
   mastery,
   portionCount,
 } from '../js/core/daily.js';
+import { parseCourse } from '../js/core/course.js';
 import { glossOf } from '../js/core/gloss.js';
 import { wordsOf } from '../js/core/tokenizer.js';
 import { LESSON, missingLesson } from '../js/core/path.js';
@@ -123,4 +124,47 @@ test('la leçon suivante attend que tous les caractères aient été écrits', (
   for (const char of course.words.map(({ zh }) => zh).join(''))
     progress.hz[char] = { l: 1, d: TOMORROW, t: 0 };
   assert.equal(dailyPlan(context, TODAY).course.id, SAMPLE_COURSES[1].id);
+});
+
+test('un exercice du livre attend que sa phrase ait été montrée', () => {
+  const [word] = course.words;
+  const base = { task: 'Exercice du livre', help: [] };
+  const exercises = [
+    { ...base, type: 'build', after: 0, solution: course.sentences[0] },
+    {
+      ...base,
+      type: 'choose',
+      after: course.sentences.length - 1,
+      solution: course.sentences.at(-1),
+      lines: [course.sentences.at(-1)],
+      options: [word, course.words[1]],
+    },
+  ];
+  const withBook = parseCourse({ ...course, exercises }, course.id);
+  assert.equal(withBook.exercises.length, 2);
+  assert.equal(courseUpTo(withBook, 1).exercises.length, 1);
+  assert.equal(courseUpTo(withBook, portionCount(withBook)).exercises.length, 2);
+
+  const context = contextFor(emptyProgress(), [withBook]);
+  finishPart(context);
+  const { part, exercises: asked } = finishPart(context);
+  assert.equal(part, 'understand');
+  assert.equal(asked.at(-1).prompt, 'Exercice du livre');
+  assert.equal(asked.filter(({ optionsIn }) => optionsIn === 'book').length, 0);
+});
+
+test('un exercice du livre incomplet est écarté', () => {
+  const [solution] = course.sentences;
+  const valid = { type: 'build', task: 'Exercice', after: 0, solution, help: [] };
+  const wrong = [
+    { ...valid, after: 999 },
+    { ...valid, type: 'inconnu' },
+    { ...valid, solution: null },
+    { ...valid, type: 'choose' },
+    null,
+  ];
+  assert.deepEqual(parseCourse({ ...course, exercises: [valid, ...wrong] }, 'c1').exercises, [
+    valid,
+  ]);
+  assert.equal('exercises' in parseCourse({ ...course, exercises: wrong }, 'c1'), false);
 });
