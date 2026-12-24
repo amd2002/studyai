@@ -3,3 +3,5 @@ dist/
 .env
 .env.local
 __pycache__/
+# Leçons entières des livres : jamais sur GitHub, le dépôt est public
+private/

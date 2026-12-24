@@ -14,3 +14,11 @@ test('courses.json ne contient que des cours complets et bien expliqués', () =>
   assert.equal(new Set(courses.map(({ id }) => id)).size, courses.length, 'id en double');
   courses.forEach(checkCourse);
 });
+
+test('le modèle de leçon de LECONS.md est complet et juste', () => {
+  const model = JSON.parse(readFileSync('tests/fixtures/complete-course.json', 'utf8'));
+  checkCourse(model);
+  for (const field of ['glossary', 'grammar', 'hanzi', 'exercises']) {
+    assert.ok(model[field].length, `${field} doit avoir un exemple`);
+  }
+});

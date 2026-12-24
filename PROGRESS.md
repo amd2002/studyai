@@ -4,11 +4,12 @@ Dernière mise à jour : 24 décembre 2026.
 
 ## Pour reprendre
 
-1. Lire `CLAUDE.md`, puis ce fichier. Partir de `main` et travailler sur une branche.
+1. Lire `CLAUDE.md`, puis ce fichier, puis `LECONS.md` s'il s'agit d'une leçon. Partir de `main` et travailler sur une branche.
 2. Le propriétaire débute avec ces outils : une étape à la fois, des mots simples, et lui dire exactement où toucher.
 3. Lui montrer un visuel avant de coder un nouvel écran.
 4. Ses photos servent seulement à construire la leçon : ne pas commenter ses réponses écrites dans le livre.
-5. Supabase : seul le projet `czslrctvatojlsxmydfq` concerne cette app. Ne pas toucher aux autres.
+5. Il travaille dans une conversation Claude ou dans Claude Code : faire `git pull` avant de commencer, car l'autre a pu avancer.
+6. Supabase : seul le projet `czslrctvatojlsxmydfq` concerne cette app. Ne pas toucher aux autres.
 
 ## Où on en est
 
@@ -26,19 +27,10 @@ Le cours d'essai `cours-2026-12-24-avion-en-retard` est retiré de son compte (`
 
 ## Ajouter une leçon
 
-Le propriétaire envoie toutes les pages d'une leçon dans la conversation Claude du projet, puis écrit « C'est tout pour cette leçon ». Le skill `ajoute-cours-chinois` suit encore l'ancienne méthode (leçon courte, dans `courses.json`) : ne pas l'utiliser pour une leçon entière.
+Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'est tout pour cette leçon ».
 
-1. **Lire toutes les pages** et dire ce qui manque. Sommaire du livre : `books/`.
-2. **Écrire le cours hors du dépôt**, qui est public. `id` : `boya-02`, `boya-02-lecture`, etc. Champs : `js/core/course.js`, `js/core/hanzi.js` et `js/core/book-exercises.js`. `COURSE_PROMPT` donne les règles du texte, du pinyin et des mots.
-   - Toutes les phrases des textes, avec `note` ; tous les mots du livre ; `glossary` complet.
-   - Les points de grammaire, avec `examples` : les exemples du livre.
-   - `hanzi` pour les caractères qui ont des morceaux utiles.
-   - `exercises` : ceux du livre, avec `after` et `help`.
-3. **Contrôler** : `node scripts/check-course.js cours.json`, puis jouer le cours dans l'app avec `python3 tests/browser_test.py dossier-captures cours.json` (faire `npm run build` avant).
-4. **Insérer** une ligne dans `documents` : `user_id` du propriétaire, `name` = `id` du cours, `data` = le cours. Vérifier que `md5(data::text)` est le `md5` affiché par le contrôle.
-5. L'app reçoit la leçon à l'ouverture. Pour retirer un cours : `deleted = true`, sans effacer la ligne.
-
-Un cours court et public peut encore aller à la fin de `courses.json`.
+- Le skill `ajoute-cours-chinois` suit l'ancienne méthode (leçon courte, dans `courses.json`) : ne pas l'utiliser pour une leçon entière.
+- `courses.json` ne sert plus qu'aux cours courts et publics.
 
 ## Fait
 
@@ -46,6 +38,7 @@ Un cours court et public peut encore aller à la fin de `courses.json`.
 - Parcours par cours : 8 leçons et 2 coffres, plus « Exercices du livre » si le cours en a. On apprend avant d'être interrogé, et les leçons s'ouvrent dans l'ordre.
 - Exercices du livre : phrases à construire, dialogues à compléter, vrai ou faux, questions sur le texte. Dans l'étape « Comprendre » de la séance, et 10 à la fois dans le parcours. Les activités à deux restent en dehors.
 - Exemples de grammaire du livre, repliés sous chaque règle.
+- Mots à placer : 9 blocs au plus, regroupés comme dans la leçon (`blocksOf`), en bas de l'écran, avec « Un indice ». Une phrase plus longue n'est jamais à remettre en ordre.
 - Après une erreur : mots mal placés montrés et ordre des mots expliqué. La fiche revient, puis la question. Ensuite, répétition espacée.
 - Écriture par morceaux, à l'essai : histoire, puzzle, fin à écrire, puis de mémoire. À enlever si elle ne plaît pas : retirer `hanzi` des cours suffit.
 - Lecture d'un cours : pinyin et traduction masquables, phrase révélée au toucher, « Tout écouter ».
@@ -95,8 +88,9 @@ Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app.
 1. Recueillir l'avis du propriétaire sur la leçon 1, et régler la longueur des séances.
 2. Construire la leçon 2 de Boya quand il envoie les pages.
 3. Ajouter le sommaire des trois autres livres dans `books/`, quand il l'envoie.
-4. En attente de son accord, visuels déjà montrés : mots du quotidien, notes de classe (photo du tableau transformée en fiche), sommaire du livre.
-5. En attente : traducteur pour les autres apps. Il a dit d'attendre.
+4. Lui proposer, après la leçon 1, d'écrire la phrase au clavier au lieu de placer les mots.
+5. En attente de son accord, visuels déjà montrés : mots du quotidien, notes de classe (photo du tableau transformée en fiche), sommaire du livre.
+6. En attente : traducteur pour les autres apps. Il a dit d'attendre.
 
 ## Décisions
 

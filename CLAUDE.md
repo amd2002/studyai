@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-App pour apprendre le chinois avec ses propres cours, en leçons courtes. Usage principal : téléphone, au doigt, en Chine. L'état du travail, la façon d'ajouter une leçon et la suite sont dans `PROGRESS.md` : le lire en premier et le mettre à jour à la fin de chaque étape. `AGENTS.md` renvoie ici : ne pas y recopier de règles.
+App pour apprendre le chinois avec ses propres cours, en leçons courtes. Usage principal : téléphone, au doigt, en Chine. L'état du travail et la suite sont dans `PROGRESS.md` : le lire en premier et le mettre à jour à la fin de chaque étape. Pour ajouter ou corriger une leçon : `LECONS.md`. `AGENTS.md` renvoie ici : ne pas y recopier de règles.
 
 ## Commandes
 
@@ -9,6 +9,7 @@ npm install
 npm start                       # http://localhost:8080
 npm run lint && npm test        # à passer avant chaque commit
 npm run format
+node scripts/check-course.js private/cours.json   # contrôle une leçon privée
 npm run build                   # réunit l'app dans un seul fichier, dans dist/
 python3 tests/browser_test.py   # joue l'app dans Chromium (demande Playwright)
 ```
@@ -24,6 +25,18 @@ JavaScript en modules ES, sans framework. On travaille sur les modules ; `npm ru
 - `strokes/` : tracés des caractères, rangés par `code Unicode % 64`. Ne pas modifier à la main.
 
 L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe) et sur GitHub Pages (il n'existe pas). `js/services/claude.js` renvoie `null` quand une fonction manque. Toute nouveauté doit marcher dans les deux cas.
+
+Où est quoi :
+
+| Pour changer…                         | Regarder                                                   |
+| ------------------------------------- | ---------------------------------------------------------- |
+| la séance du jour                     | `js/core/daily.js`, `js/ui/daily.js`                       |
+| la fabrication des exercices          | `js/core/exercises.js`                                     |
+| l'affichage d'un exercice             | `js/ui/exercises/`, inscrit dans `js/ui/lesson.js`         |
+| la répétition espacée, la progression | `js/core/progress.js`                                      |
+| le format d'un cours                  | `js/core/course.js`, `js/core/book-exercises.js`           |
+| le parcours et l'ordre des leçons     | `js/core/path.js`                                          |
+| la sauvegarde et le compte            | `js/services/store.js`, `supabase-remote.js`, `account.js` |
 
 ## Règles
 
@@ -45,7 +58,7 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Chaque cours de `courses.json` a un `subject` : `boya` (读写), `speaking` (口语), `reading` (阅读) ou `listening` (听力) (`js/core/subjects.js`, un livre par matière). Ne jamais changer ces `id`.
 - `books/` contient le sommaire des livres : reprendre le titre exact de la leçon quand un cours en vient. Ces fichiers ne sont pas envoyés dans l'app.
-- Une leçon entière d'un livre ne va jamais dans `courses.json`, qui est public : elle va dans la table privée `documents` de Supabase (voir `PROGRESS.md`).
+- Une leçon entière d'un livre ne va jamais dans `courses.json`, qui est public : elle s'écrit dans `private/` (ignoré par Git) et va dans la table privée `documents` de Supabase. Marche à suivre et format : `LECONS.md`.
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
 - Sur téléphone, le bouton du son est dessiné par Claude dans `#sound-slot`, et le son est coupé à chaque ouverture (`js/services/audio.js`).
@@ -59,5 +72,5 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 
 ## Git
 
-- Travailler sur une branche. Un push sur `main` met le site en ligne (`.github/workflows/deploy.yml`).
+- Travailler sur une branche. Un push sur `main` met le site en ligne (`.github/workflows/deploy.yml`) : seulement avec l'accord du propriétaire, et après `python3 tests/browser_test.py`.
 - `HANDBOOK.md` et `supabase/archive/` décrivent l'ancienne version (React). Ils servent d'archive, pas de référence.

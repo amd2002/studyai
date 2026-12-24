@@ -1,3 +1,5 @@
+> **Archive.** Ce document décrit l'ancienne version (React), abandonnée. Ne pas s'en servir : lire `CLAUDE.md` et `PROGRESS.md`.
+
 # HANDBOOK — App « 汉字圈 » (Hànzì quān)
 
 > Cahier des charges à donner à Claude Code. Fichier de données à joindre : `seed-data.json`.

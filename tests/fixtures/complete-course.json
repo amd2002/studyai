@@ -1,0 +1,234 @@
+{
+  "id": "exemple-01",
+  "subject": "boya",
+  "title": {
+    "zh": "我想喝咖啡",
+    "py": "Wǒ xiǎng hē kāfēi",
+    "fr": "Je veux boire un café"
+  },
+  "sentences": [
+    {
+      "zh": "我想喝咖啡。",
+      "py": "Wǒ xiǎng hē kāfēi.",
+      "fr": "Je veux boire un café.",
+      "note": "想 (xiǎng, vouloir) se place devant le verbe 喝 (hē, boire)."
+    },
+    {
+      "zh": "这家店很好。",
+      "py": "Zhè jiā diàn hěn hǎo.",
+      "fr": "Ce café est très bien.",
+      "note": "很 (hěn, très) se place devant l’adjectif 好 (hǎo, bien), sans 是 (shì, être)."
+    },
+    {
+      "zh": "一杯咖啡二十块。",
+      "py": "Yì bēi kāfēi èrshí kuài.",
+      "fr": "Un café coûte vingt yuans.",
+      "note": "Le nombre vient d’abord, puis le mot pour compter 杯 (bēi, tasse), puis la chose."
+    },
+    {
+      "zh": "咖啡一到，我就喝了。",
+      "py": "Kāfēi yí dào, wǒ jiù hē le.",
+      "fr": "Dès que le café est arrivé, je l’ai bu.",
+      "note": "一 (yī) se place devant le premier verbe et 就 (jiù) devant le second."
+    }
+  ],
+  "words": [
+    {
+      "zh": "咖啡",
+      "py": "kāfēi",
+      "fr": "café (boisson)"
+    },
+    {
+      "zh": "店",
+      "py": "diàn",
+      "fr": "magasin"
+    },
+    {
+      "zh": "杯",
+      "py": "bēi",
+      "fr": "tasse, verre"
+    },
+    {
+      "zh": "喝",
+      "py": "hē",
+      "fr": "boire"
+    }
+  ],
+  "glossary": [
+    {
+      "zh": "我",
+      "py": "wǒ",
+      "fr": "je, moi"
+    },
+    {
+      "zh": "想",
+      "py": "xiǎng",
+      "fr": "vouloir"
+    },
+    {
+      "zh": "这",
+      "py": "zhè",
+      "fr": "ce, cette"
+    },
+    {
+      "zh": "家",
+      "py": "jiā",
+      "fr": "mot pour compter les magasins"
+    },
+    {
+      "zh": "很",
+      "py": "hěn",
+      "fr": "très"
+    },
+    {
+      "zh": "好",
+      "py": "hǎo",
+      "fr": "bien, bon"
+    },
+    {
+      "zh": "一",
+      "py": "yī",
+      "fr": "un ; dès que (avec 就)"
+    },
+    {
+      "zh": "二十",
+      "py": "èrshí",
+      "fr": "vingt"
+    },
+    {
+      "zh": "块",
+      "py": "kuài",
+      "fr": "yuan"
+    },
+    {
+      "zh": "到",
+      "py": "dào",
+      "fr": "arriver"
+    },
+    {
+      "zh": "就",
+      "py": "jiù",
+      "fr": "alors, aussitôt"
+    },
+    {
+      "zh": "了",
+      "py": "le",
+      "fr": "action faite"
+    }
+  ],
+  "grammar": [
+    {
+      "pattern": "一……就……",
+      "py": "yī … jiù …",
+      "fr": "Dès que… : la deuxième action arrive tout de suite après la première.",
+      "keyword": "就",
+      "sentence": 3,
+      "examples": [
+        {
+          "zh": "我一到家就睡觉。",
+          "py": "Wǒ yí dào jiā jiù shuìjiào.",
+          "fr": "Dès que j’arrive à la maison, je dors."
+        }
+      ]
+    }
+  ],
+  "hanzi": [
+    {
+      "char": "店",
+      "py": "diàn",
+      "fr": "magasin",
+      "story": "Sous un toit (广, yǎn), on occupe une place pour vendre. À l’intérieur, 占 (zhàn) rappelle le son.",
+      "isTrick": false,
+      "parts": [
+        {
+          "zh": "广",
+          "py": "yǎn",
+          "fr": "toit",
+          "strokes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "zh": "占",
+          "py": "zhàn",
+          "fr": "donne le son",
+          "strokes": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "type": "build",
+      "task": "Fais une phrase avec 一…就… (yī…jiù…)",
+      "after": 3,
+      "solution": {
+        "zh": "我一喝咖啡就好了。",
+        "py": "Wǒ yì hē kāfēi jiù hǎo le.",
+        "fr": "Dès que je bois un café, je vais bien.",
+        "note": "La même personne fait tout : on la dit une seule fois, au début."
+      },
+      "help": []
+    },
+    {
+      "type": "choose",
+      "task": "Complète le dialogue",
+      "after": 3,
+      "solution": {
+        "zh": "我想喝茶。",
+        "py": "Wǒ xiǎng hē chá.",
+        "fr": "Je veux boire du thé.",
+        "note": "想 (xiǎng, vouloir) se place devant 喝 (hē, boire)."
+      },
+      "help": [
+        {
+          "zh": "你",
+          "py": "nǐ",
+          "fr": "tu, toi"
+        },
+        {
+          "zh": "什么",
+          "py": "shénme",
+          "fr": "quoi"
+        },
+        {
+          "zh": "茶",
+          "py": "chá",
+          "fr": "thé"
+        }
+      ],
+      "lines": [
+        {
+          "zh": "A：你想喝什么？",
+          "py": "A: Nǐ xiǎng hē shénme?",
+          "fr": "Que veux-tu boire ?"
+        },
+        {
+          "zh": "B：我＿＿茶。",
+          "py": "B: Wǒ ＿＿ chá.",
+          "fr": "(Je veux boire) du thé."
+        }
+      ],
+      "options": [
+        {
+          "zh": "想喝",
+          "py": "xiǎng hē",
+          "fr": ""
+        },
+        {
+          "zh": "喝想",
+          "py": "hē xiǎng",
+          "fr": ""
+        }
+      ]
+    }
+  ]
+}

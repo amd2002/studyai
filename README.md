@@ -34,7 +34,7 @@ python3 tests/browser_test.py   # joue toute l'app dans un navigateur (demande P
 ## Ajouter un cours
 
 - **Dans Claude** : texte ou photos, Claude crée le cours directement.
-- **App installée** : une leçon entière va dans la table privée de Supabase, et l'app la reçoit à l'ouverture. Marche à suivre dans `PROGRESS.md`. Un cours court et public va dans `courses.json`. On peut aussi coller une réponse de Claude.
+- **App installée** : une leçon entière va dans la table privée de Supabase, et l'app la reçoit à l'ouverture. Marche à suivre dans `LECONS.md`. Un cours court et public va dans `courses.json`. On peut aussi coller une réponse de Claude.
 
 ## Sauvegarde
 
