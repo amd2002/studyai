@@ -1,7 +1,7 @@
 import { glossOf } from '../core/gloss.js';
 import { canListen, speak, stop } from '../services/audio.js';
 import { findCourse, removeCourse } from '../services/store.js';
-import { annotatedSentence, entry, glossList, listenButton } from './components.js';
+import { annotatedSentence, entry, glossList, listenButton, moreExamples } from './components.js';
 import { html } from './html.js';
 import { hideOverlay, showScreen } from './overlay.js';
 import { mountReadingOptions, readingOptions } from './reading-options.js';
@@ -37,7 +37,10 @@ const grammarSection = ({ grammar }) =>
   grammar.length > 0 &&
   html`<h2 class="section-title">La grammaire</h2>
     ${grammar.map(
-      (point) => html`<div class="panel">${entry({ ...point, zh: point.pattern }, 'small')}</div>`,
+      (point) =>
+        html`<div class="panel">
+          ${entry({ ...point, zh: point.pattern }, 'small')} ${moreExamples(point)}
+        </div>`,
     )}`;
 
 /** Lit tout le texte, phrase par phrase, en montrant où on en est. */

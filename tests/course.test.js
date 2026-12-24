@@ -80,3 +80,12 @@ test('une leçon entière du livre passe sans être coupée', () => {
   const course = parseCourse({ ...seed, sentences, words, grammar: [] }, 'c1');
   assert.deepEqual([course.words.length, course.sentences.length], [40, 40]);
 });
+
+test('les exemples de grammaire sont gardés, sans ceux qui sont incomplets', () => {
+  const complete = { zh: '我们走吧。', py: 'Wǒmen zǒu ba.', fr: 'Allons-y.' };
+  const [point] = seed.grammar;
+  const withExamples = (examples) =>
+    parseCourse({ ...seed, grammar: [{ ...point, examples }] }, 'c1').grammar[0].examples;
+  assert.deepEqual(withExamples([complete, { zh: '走' }, null]), [complete]);
+  assert.equal(withExamples('rien'), undefined);
+});

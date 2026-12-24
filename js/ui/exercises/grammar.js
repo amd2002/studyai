@@ -1,4 +1,4 @@
-import { annotatedSentence, entry, listenButton } from '../components.js';
+import { annotatedSentence, entry, listenButton, moreExamples } from '../components.js';
 import { html } from '../html.js';
 
 export const grammar = {
@@ -12,6 +12,7 @@ export const grammar = {
         <p>${sentence.fr}</p>
         ${listenButton(sentence.zh)}
       </div>
+      ${moreExamples(point)}
     </div>`,
 
   mount(_root, _exercise, controls) {

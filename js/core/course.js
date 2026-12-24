@@ -3,7 +3,7 @@ import { findSubject } from './subjects.js';
 
 /**
  * @typedef {{ zh: string, py: string, fr: string }} Entry  mot, phrase ou titre
- * @typedef {{ pattern: string, py: string, fr: string, keyword: string, sentence: number }} GrammarPoint
+ * @typedef {{ pattern: string, py: string, fr: string, keyword: string, sentence: number, examples?: Entry[] }} GrammarPoint
  * @typedef {Entry & { note?: string, also?: string[] }} Sentence
  *   note : pourquoi les mots sont dans cet ordre. also : autres ordres justes, sans ponctuation.
  * @typedef {{ id: string, subject: string, title: Entry, sentences: Sentence[], words: Entry[], glossary: Entry[], grammar: GrammarPoint[], hanzi: import('./hanzi.js').Hanzi[] }} Course
@@ -47,24 +47,28 @@ const toEntries = (values, convert = toEntry) =>
     .map(convert)
     .filter((entry) => entry.zh && entry.py && entry.fr);
 
+/** La phrase du texte qui illustre la règle : celle proposée, sinon la première qui contient le mot clé. */
+function exampleIndex(sentences, keyword, proposed) {
+  const hasKeyword = (sentence) => Boolean(keyword) && Boolean(sentence?.zh.includes(keyword));
+  return hasKeyword(sentences[proposed]) ? proposed : sentences.findIndex(hasKeyword);
+}
+
+function toGrammarPoint(value, sentences) {
+  const keyword = text(value?.keyword ?? value?.k);
+  const examples = toEntries(value?.examples);
+  return {
+    pattern: text(value?.pattern),
+    py: text(value?.py),
+    fr: text(value?.fr),
+    keyword,
+    sentence: exampleIndex(sentences, keyword, Number(value?.sentence ?? value?.s)),
+    ...(examples.length && { examples }),
+  };
+}
+
 function toGrammar(values, sentences) {
   const points = (Array.isArray(values) ? values : [])
-    .map((value) => {
-      const keyword = text(value?.keyword ?? value?.k);
-      const proposed = Number(value?.sentence ?? value?.s);
-      const hasKeyword = (sentence) => Boolean(keyword) && sentence.zh.includes(keyword);
-      const sentence =
-        sentences[proposed] && hasKeyword(sentences[proposed])
-          ? proposed
-          : sentences.findIndex(hasKeyword);
-      return {
-        pattern: text(value?.pattern),
-        py: text(value?.py),
-        fr: text(value?.fr),
-        keyword,
-        sentence,
-      };
-    })
+    .map((value) => toGrammarPoint(value, sentences))
     .filter((point) => point.pattern && point.fr && point.sentence >= 0);
   return uniqueBy(points, (point) => point.pattern).slice(0, LIMITS.grammar);
 }

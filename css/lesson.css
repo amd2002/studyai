@@ -691,3 +691,18 @@
 .pieces .card-button:disabled {
   opacity: 0.35;
 }
+
+/* Exemples de grammaire */
+.more-examples summary {
+  padding: 12px 0;
+  color: var(--soft);
+  font-weight: 800;
+  cursor: pointer;
+}
+.more-examples > div {
+  padding: 12px 0;
+  border-top: 2px dashed var(--line);
+}
+.more-examples .zh {
+  font-size: 22px;
+}

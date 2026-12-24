@@ -23,6 +23,14 @@ export function annotatedSentence(sentence, gap = null) {
   return html`<div class="sentence" lang="zh">${parts}</div>`;
 }
 
+/** Les autres exemples du livre, repliés pour ne pas noyer la règle. */
+export const moreExamples = ({ examples = [] }) =>
+  examples.length > 0 &&
+  html`<details class="more-examples">
+    <summary>Voir les ${examples.length} exemples du livre</summary>
+    ${examples.map((example) => html`<div>${entry(example, 'small')} ${listenButton(example.zh)}</div>`)}
+  </details>`;
+
 /** Mot à mot : un mot par ligne. */
 export const glossList = (entries) =>
   entries.length > 0 &&
