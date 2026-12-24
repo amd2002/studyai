@@ -275,7 +275,7 @@
     transform: scale(1.06);
   }
 }
-.mute-link {
+.sound-switch {
   display: block;
   margin: 26px auto 0;
   font-size: 16px;

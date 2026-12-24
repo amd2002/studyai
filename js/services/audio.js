@@ -24,7 +24,7 @@ function findPhoneVoice() {
   phoneVoice =
     voices.find((voice) => /zh[-_]CN/i.test(voice.lang)) ??
     voices.find((voice) => /^(zh|cmn)/i.test(voice.lang) && !/HK|yue/i.test(voice.lang)) ??
-    null;
+    phoneVoice; // La liste peut revenir vide un instant : on garde la voix déjà trouvée.
 }
 
 /** @param {{ soundSlot: Element, onMessage: (text: string) => void, onLost: () => void }} options */
@@ -50,8 +50,12 @@ export async function initAudio({ soundSlot, ...handlers }) {
   claudeVoice = voice;
 }
 
-export const canListen = () =>
-  !muted && Boolean(phoneVoice || (claudeVoice && claudeSoundOn !== false));
+const hasSound = () => Boolean(phoneVoice || (claudeVoice && claudeSoundOn !== false));
+
+export const canListen = () => !muted && hasSound();
+
+/** Coupé par l'élève, donc il peut le remettre. */
+export const isMuted = () => muted && hasSound();
 
 /** Le son existe, mais l'élève doit d'abord l'activer. */
 export const isSoundWaiting = () =>
@@ -60,6 +64,10 @@ export const isSoundWaiting = () =>
 export function mute() {
   muted = true;
   stop();
+}
+
+export function unmute() {
+  muted = false;
 }
 
 export function stop() {

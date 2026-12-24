@@ -1,6 +1,6 @@
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
-import { mountStimulus, muteLink, renderStimulus } from './stimulus.js';
+import { mountStimulus, renderStimulus } from './stimulus.js';
 
 const chipLabel = (chip) => html`${chip.zh}<small>${chip.py}</small>`;
 
@@ -19,8 +19,7 @@ export const order = {
               ${chipLabel(chip)}
             </button>`,
         )}
-      </div>
-      ${muteLink(stimulus)}`,
+      </div>`,
 
   mount(root, exercise, controls) {
     const line = root.querySelector('.answer-line');
@@ -59,6 +58,6 @@ export const order = {
       picked = picked.filter((i) => i !== Number(chip.dataset.picked));
       update();
     });
-    mountStimulus(root, exercise.stimulus, controls);
+    mountStimulus(root);
   },
 };

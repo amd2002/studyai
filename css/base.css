@@ -254,7 +254,7 @@ small {
   pointer-events: none;
   position: fixed;
   left: 50%;
-  bottom: 120px;
+  top: calc(60px + env(safe-area-inset-top, 0px)); /* Jamais par-dessus les réponses */
   z-index: 9;
   width: max-content;
   max-width: 90vw;

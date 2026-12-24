@@ -216,7 +216,7 @@ def test_inside_claude(browser, url, extra_courses):
 
     # Le son de Claude est coupé au départ : pinyin affiché, puis écoute une fois activé.
     page.click(f'[data-lesson="{course}-4"]')
-    page.wait_for_selector("text=lis le pinyin")
+    page.wait_for_selector("text=Quel mot se lit ainsi")
     assert "active le son" in page.inner_text("#toast")
     page.click("#overlay-close")
     page.evaluate("turnSoundOn()")
@@ -224,6 +224,10 @@ def test_inside_claude(browser, url, extra_courses):
     page.wait_for_selector(".listen-round")
     assert not page.locator(".option-details").first.is_visible(), "le pinyin donne la réponse"
     assert page.evaluate("spoken") >= 1
+    page.click("text=Je ne peux pas écouter")
+    page.wait_for_selector("text=Quel mot se lit ainsi")
+    page.click("text=Remettre le son")
+    page.wait_for_selector(".listen-round")
     shot(page, "listen")
 
     # Lecture : cacher le pinyin et la traduction, toucher pour révéler, tout écouter.

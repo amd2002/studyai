@@ -1,6 +1,6 @@
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
-import { mountStimulus, muteLink, renderStimulus } from './stimulus.js';
+import { mountStimulus, renderStimulus } from './stimulus.js';
 
 /** Ce que montre chaque choix. « characters » : le pinyin et le sens arrivent après la réponse. */
 const LABELS = {
@@ -23,8 +23,7 @@ export const choice = {
               ${LABELS[optionsIn](option)}
             </button>`,
         )}
-      </div>
-      ${muteLink(stimulus)}`,
+      </div>`,
 
   mount(root, exercise, controls) {
     const buttons = [...root.querySelectorAll('[data-option]')];
@@ -47,6 +46,6 @@ export const choice = {
         controls.ready(() => check(i));
       }),
     );
-    mountStimulus(root, exercise.stimulus, controls);
+    mountStimulus(root);
   },
 };

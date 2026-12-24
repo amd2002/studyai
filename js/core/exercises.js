@@ -27,7 +27,8 @@ const REVIEW_LENGTH = 12;
 export const CHARACTERS_PER_LESSON = 5;
 const LEVEL_WITHOUT_MODEL = 2;
 
-/* ---------- Briques ---------- */
+/* ---------- Briques ----------
+ * `withoutSound` : ce qu'un exercice d'écoute demande à la place quand le son est coupé. */
 
 /** Quatre choix sans ambiguïté : ni deux fois le même chinois, ni deux fois le même sens. */
 function optionsFor(answer, ...pools) {
@@ -96,6 +97,7 @@ const hearWord = (word, course, context) => ({
   prompt: 'Quel mot entends-tu ?',
   stimulus: { listen: word },
   optionsIn: 'characters',
+  withoutSound: { prompt: 'Quel mot se lit ainsi ?', stimulus: { pinyin: word.py } },
 });
 
 export const sentenceToFrench = (sentence, course) =>
@@ -131,6 +133,7 @@ export const hearSentence = (sentence, course) => ({
   ...sentenceToFrench(sentence, course),
   prompt: 'Écoute. Que veut dire la phrase ?',
   stimulus: { listen: sentence },
+  withoutSound: { prompt: 'Lis. Que veut dire la phrase ?', stimulus: { sentence } },
 });
 
 export function orderSentence(sentence, course, { listen = false } = {}) {
@@ -138,10 +141,16 @@ export function orderSentence(sentence, course, { listen = false } = {}) {
   const used = new Set(words.map((word) => word.zh));
   const others = uniqueBy(shuffle(course.sentences.flatMap(wordsOf)), (word) => word.zh);
   const extras = others.filter((word) => !used.has(word.zh)).slice(0, EXTRA_CHIPS);
+  const translation = { prompt: 'Traduis en chinois', stimulus: { fr: sentence.fr } };
   return {
     kind: 'order',
-    prompt: listen ? 'Écoute et remets la phrase en ordre' : 'Traduis en chinois',
-    stimulus: listen ? { listen: sentence } : { fr: sentence.fr },
+    ...(listen
+      ? {
+          prompt: 'Écoute et remets la phrase en ordre',
+          stimulus: { listen: sentence },
+          withoutSound: translation,
+        }
+      : translation),
     chips: shuffle([...words, ...extras]).map(({ zh, py }) => ({ zh, py })),
     answer: words.map((word) => word.zh).join(''),
     reveal: sentence,

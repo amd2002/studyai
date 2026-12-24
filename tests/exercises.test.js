@@ -157,3 +157,13 @@ test('après une erreur, la fiche revient avant la question', () => {
   session.advance();
   assert.equal(session.current.isRetry, true);
 });
+
+test('chaque exercice d’écoute a une version sans le son, qui ne donne pas la réponse', () => {
+  const context = { courses, progress: emptyProgress(), canListen: true };
+  const exercises = buildLesson(courses[0], LESSON.LISTENING, context);
+  for (const { stimulus, withoutSound, optionsIn, answer } of exercises) {
+    assert.ok(stimulus.listen);
+    assert.ok(withoutSound.prompt && !withoutSound.stimulus.listen);
+    if (optionsIn !== 'fr') assert.ok(!JSON.stringify(withoutSound).includes(answer));
+  }
+});

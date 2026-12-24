@@ -1,7 +1,15 @@
 import { completeDailyPart } from '../core/daily.js';
 import { addXp, completeStep, review } from '../core/progress.js';
 import { Session } from '../core/session.js';
-import { isSoundWaiting, speak, stop } from '../services/audio.js';
+import {
+  canListen,
+  isMuted,
+  isSoundWaiting,
+  mute,
+  speak,
+  stop,
+  unmute,
+} from '../services/audio.js';
 import { playEffect } from '../services/effects.js';
 import { getCourses, getProgress, saveLocally, saveProgress } from '../services/store.js';
 import { confetti, entry } from './components.js';
@@ -55,6 +63,7 @@ function runSession(newSession, onClose) {
   session = newSession;
   onExit = onClose;
   closeRequestedAt = 0;
+  unmute(); // « Je ne peux pas écouter » vaut pour une leçon, pas pour toujours.
   showExercise();
 }
 
@@ -75,6 +84,20 @@ function requestClose() {
 
 const heading = ({ label, prompt = 'Point de grammaire' }) =>
   label ? html`<p class="tag">${label}</p>` : html`<p class="prompt">${prompt}</p>`;
+
+/** En bas de l'écran, loin des réponses. Rien si l'appareil n'a pas de voix chinoise. */
+function soundSwitch() {
+  if (!canListen() && !isMuted()) return null;
+  return html`<button class="button-link sound-switch" data-action="switch-sound">
+    ${isMuted() ? 'Remettre le son' : 'Je ne peux pas écouter'}
+  </button>`;
+}
+
+function switchSound() {
+  if (isMuted()) unmute();
+  else mute();
+  showExercise();
+}
 
 const contextNote = ({ isRetry, fromOldCourse }) => {
   if (isRetry) return html`<p class="pinyin">On reprend celle-ci</p>`;
@@ -99,6 +122,7 @@ function showExercise() {
   const running = session;
   const exercise = running.current;
   const view = VIEWS[exercise.kind];
+  const shown = canListen() ? exercise : { ...exercise, ...exercise.withoutSound };
   let check = null;
 
   const isCurrent = () => session === running && running.current === exercise;
@@ -132,7 +156,7 @@ function showExercise() {
         ${entry(exercise.reveal, 'small')}`,
     });
     setPrimary({ label: 'Continuer', enabled: true });
-    if (!correct && view.canOverride?.(exercise)) {
+    if (!correct && view.canOverride?.(shown)) {
       showSecondary('Ma réponse est juste aussi', () => {
         running.answer(true);
         advance();
@@ -142,7 +166,8 @@ function showExercise() {
   };
 
   const root = showScreen({
-    content: html`${contextNote(exercise)} ${heading(exercise)} ${view.render(exercise)}`,
+    content: html`${contextNote(exercise)} ${heading(shown)} ${view.render(shown)}
+    ${exercise.withoutSound && soundSwitch()}`,
     progress: running.ratio,
     action: view.action,
     onPrimary: () => {
@@ -154,7 +179,8 @@ function showExercise() {
   });
   setPrimary({ enabled: false });
 
-  view.mount(root, exercise, {
+  root.querySelector('[data-action="switch-sound"]')?.addEventListener('click', switchSound);
+  view.mount(root, shown, {
     /** Active le bouton. `checkAnswer` : null s'il n'y a rien à corriger ; elle rend null si la note vient après. */
     ready(checkAnswer) {
       check = checkAnswer;
@@ -163,7 +189,6 @@ function showExercise() {
     notReady: () => setPrimary({ enabled: false }),
     resolve,
     grade,
-    redraw: showExercise,
     recordMistake: (word) => recordAnswer('words', word, false),
     skip(message) {
       if (!isCurrent()) return;
