@@ -1,9 +1,9 @@
-import { glossOf } from './gloss.js';
+import { blocksOf, glossOf } from './gloss.js';
 import { assemble, hanziByChar, strokesOfFirstPart, tellStory } from './hanzi.js';
 import { LESSON } from './path.js';
 import { isDue } from './progress.js';
 import { draw, shuffle, uniqueBy } from './random.js';
-import { findTokens, isHan, tokenize, wordsOf } from './tokenizer.js';
+import { findTokens, isHan, tokenize } from './tokenizer.js';
 
 /**
  * Fabrique les exercices. Un exercice est un objet simple (sérialisable), sans affichage.
@@ -21,7 +21,9 @@ const WORDS_TAUGHT_TOGETHER = 3;
 const RECALLS = 4;
 const GAPS = 2;
 const PAIRS = 5;
-const MAX_WORDS_TO_ORDER = 12;
+const MAX_WORDS_TO_ORDER = 9;
+/** Peu de mots à l'écran : on ajoute des intrus seulement s'il reste de la place. */
+const MAX_CHIPS = 9;
 const EXTRA_CHIPS = 3;
 const OLD_WORDS_PER_LESSON = 2;
 const REVIEW_LENGTH = 12;
@@ -139,10 +141,14 @@ export const hearSentence = (sentence, course) => ({
 });
 
 export function orderSentence(sentence, course, { listen = false } = {}) {
-  const words = wordsOf(sentence);
+  const words = blocksOf(sentence, course);
+  const extraCount = Math.min(EXTRA_CHIPS, Math.max(0, MAX_CHIPS - words.length));
   const used = new Set(words.map((word) => word.zh));
-  const others = uniqueBy(shuffle(course.sentences.flatMap(wordsOf)), (word) => word.zh);
-  const extras = others.filter((word) => !used.has(word.zh)).slice(0, EXTRA_CHIPS);
+  const others = uniqueBy(
+    shuffle(course.sentences.flatMap((other) => blocksOf(other, course))),
+    (word) => word.zh,
+  );
+  const extras = others.filter((word) => !used.has(word.zh)).slice(0, extraCount);
   const translation = { prompt: 'Traduis en chinois', stimulus: { fr: sentence.fr } };
   return {
     kind: 'order',
@@ -155,7 +161,9 @@ export function orderSentence(sentence, course, { listen = false } = {}) {
       : translation),
     chips: shuffle([...words, ...extras]).map(({ zh, py }) => ({ zh, py })),
     answer: words.map((word) => word.zh).join(''),
+    blocks: words.map((word) => word.zh),
     alsoCorrect: sentence.also ?? [],
+    hints: shuffle(glossOf(sentence, course)),
     reveal: sentence,
   };
 }
@@ -220,7 +228,11 @@ function meetCharacter(char, word, hanzi, allHanzi) {
   ];
 }
 
-export const isShort = (sentence) => wordsOf(sentence).length <= MAX_WORDS_TO_ORDER;
+const isShort = (sentence, course) => blocksOf(sentence, course).length <= MAX_WORDS_TO_ORDER;
+
+/** Les phrases assez courtes pour être remises en ordre sur un téléphone. */
+export const shortSentences = (sentences, course) =>
+  sentences.filter((sentence) => isShort(sentence, course));
 
 /** Alterne les façons de travailler un mot, pour varier la leçon. */
 function wordExercise(word, course, context, index) {
@@ -233,7 +245,10 @@ export const compact = (list) => list.filter(Boolean);
 /** Un exercice du livre : construire une phrase, ou choisir ce qui complète un dialogue. */
 export function bookExercise({ type, task, solution, help, lines, options }, course) {
   if (type === 'build') {
-    const exercise = orderSentence(solution, course);
+    const exercise = orderSentence(solution, {
+      ...course,
+      glossary: [...course.glossary, ...help],
+    });
     return { ...exercise, prompt: task, stimulus: { ...exercise.stimulus, help } };
   }
   return choice({
@@ -294,7 +309,7 @@ export function wordsLesson(words, alreadyKnown, course, context) {
 }
 
 function sentencesLesson(course) {
-  const short = course.sentences.filter(isShort);
+  const short = shortSentences(course.sentences, course);
   const toRead = draw(course.sentences, 5);
   const toOrder = draw(short.length ? short : course.sentences, 5);
   return toRead.flatMap((sentence, i) => [
@@ -325,19 +340,21 @@ export function grammarPoint(point, course, { courses }) {
   return compact([
     card,
     fillGap(sentence, point.keyword, options, { refresher: card }),
-    isShort(sentence) ? orderSentence(sentence, course) : sentenceToFrench(sentence, course),
+    isShort(sentence, course)
+      ? orderSentence(sentence, course)
+      : sentenceToFrench(sentence, course),
   ]);
 }
 
 function grammarLesson(course, context) {
   const points = course.grammar.flatMap((point) => grammarPoint(point, course, context));
-  const practice = draw(course.sentences.filter(isShort), 3);
+  const practice = draw(shortSentences(course.sentences, course), 3);
   return [...points, ...practice.map((sentence) => orderSentence(sentence, course))];
 }
 
 const listeningLesson = (course, context) => [
   ...draw(course.words, 5).map((word) => hearWord(word, course, context)),
-  ...draw(course.sentences.filter(isShort), 4).map((s) =>
+  ...draw(shortSentences(course.sentences, course), 4).map((s) =>
     orderSentence(s, course, { listen: true }),
   ),
   ...draw(course.sentences, 3).map((sentence) => hearSentence(sentence, course)),
@@ -356,7 +373,7 @@ const summaryLesson = (course, context) =>
     compact([
       ...draw(course.words, 5).map((word, i) => wordExercise(word, course, context, i)),
       matchPairs(course.words),
-      ...draw(course.sentences.filter(isShort), 3).map((s) => orderSentence(s, course)),
+      ...draw(shortSentences(course.sentences, course), 3).map((s) => orderSentence(s, course)),
       ...draw(course.sentences, 2).map((sentence) => hearSentence(sentence, course)),
       ...shuffle(course.words)
         .slice(0, 3)

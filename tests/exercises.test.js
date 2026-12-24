@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildLesson, buildReview } from '../js/core/exercises.js';
+import { buildLesson, buildReview, orderSentence, shortSentences } from '../js/core/exercises.js';
 import {
   LESSON,
   PATH,
@@ -186,4 +186,14 @@ test('la leçon « Exercices du livre » n’existe que si le cours en a', () =>
   const path = pathOf({ exercises: [{}] });
   assert.equal(numbers(path).at(-2), LESSON.BOOK);
   assert.equal(path.at(-1).key, 'c1');
+});
+
+test('peu de mots à placer, et ils redonnent toujours la phrase', () => {
+  for (const course of courses) {
+    for (const sentence of shortSentences(course.sentences, course)) {
+      const { chips, answer, blocks } = orderSentence(sentence, course);
+      assert.ok(chips.length <= 9, `${chips.length} mots pour ${sentence.zh}`);
+      assert.equal(blocks.join(''), answer);
+    }
+  }
 });

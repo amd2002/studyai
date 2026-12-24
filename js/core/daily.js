@@ -3,10 +3,10 @@ import {
   charactersOf,
   grammarPoint,
   hearSentence,
-  isShort,
   orderSentence,
   readWithoutPinyin,
   recallWord,
+  shortSentences,
   splitEvenly,
   teachSentence,
   wordsLesson,
@@ -171,7 +171,9 @@ function learnPart(course, number, context) {
 
 const practise = (sentences, course) => [
   ...shuffle(sentences).map((sentence) => readWithoutPinyin(sentence, course)),
-  ...draw(sentences.filter(isShort), SENTENCES_TO_BUILD).map((s) => orderSentence(s, course)),
+  ...draw(shortSentences(sentences, course), SENTENCES_TO_BUILD).map((s) =>
+    orderSentence(s, course),
+  ),
   ...draw(sentences, SENTENCES_TO_HEAR).map((sentence) => hearSentence(sentence, course)),
 ];
 
@@ -196,7 +198,7 @@ function rereadPart(context) {
     .slice(0, SENTENCES_PER_DAY)
     .flatMap(({ sentence, course }) => [
       readWithoutPinyin(sentence, course),
-      orderSentence(sentence, course),
+      ...shortSentences([sentence], course).map((short) => orderSentence(short, course)),
     ]);
 }
 

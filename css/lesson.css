@@ -159,29 +159,62 @@
   grid-auto-rows: 1fr;
   gap: 10px;
 }
+/* Remettre en ordre : la phrase en haut, les mots en bas, près du pouce. */
+#overlay-body > div:has(.order-exercise) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.order-exercise {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
 .answer-line {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   gap: 8px;
-  min-height: 82px;
-  margin: 14px 0 20px;
-  padding: 12px 0;
+  min-height: 90px;
+  margin: auto 0;
+  padding: 10px 0;
   border: solid var(--line);
   border-width: 2px 0;
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  justify-content: center;
+  gap: 10px 9px;
+  margin: 22px 0 auto;
 }
 .chip {
-  padding: 5px 12px;
-  font-size: 23px;
+  display: flex;
+  gap: 2px;
+  padding: 6px 12px 8px;
+  border-radius: 14px;
+  font-size: 25px;
   line-height: 1.2;
   text-align: center;
 }
+.chip small {
+  font-size: 14px;
+}
 .chip.is-used {
   visibility: hidden;
+}
+.order-exercise .speech {
+  margin-bottom: 6px;
+}
+.hint {
+  margin-bottom: 8px;
+}
+.hint summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: var(--soft);
+  font-weight: 800;
+  cursor: pointer;
 }
 .writing-pad {
   width: min(100%, 46vh, 340px);
