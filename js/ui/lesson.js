@@ -12,7 +12,7 @@ import {
 } from '../services/audio.js';
 import { playEffect } from '../services/effects.js';
 import { getCourses, getProgress, saveLocally, saveProgress } from '../services/store.js';
-import { confetti, entry } from './components.js';
+import { confetti, entry, listenButton } from './components.js';
 import { choice } from './exercises/choice.js';
 import { grammar } from './exercises/grammar.js';
 import { learn } from './exercises/learn.js';
@@ -22,7 +22,7 @@ import { recall } from './exercises/recall.js';
 import { write } from './exercises/write.js';
 import { html } from './html.js';
 import { mascot } from './mascot.js';
-import { hideOverlay, setPrimary, showFeedback, showScreen, showSecondary } from './overlay.js';
+import { hideOverlay, setPrimary, showFeedback, showScreen } from './overlay.js';
 import { streakLabel } from './labels.js';
 import { toast } from './toast.js';
 
@@ -118,6 +118,14 @@ function recordResult(exercise, correct) {
   if (exercise.kind === 'write' && !exercise.withModel) recordAnswer('hz', exercise.char, correct);
 }
 
+/** La bonne réponse, à réécouter. Après une erreur, on explique aussi pourquoi. */
+const correction = (reveal, isCorrect) =>
+  html`<div class="correction">
+      <div>${entry(reveal, 'small')}</div>
+      ${listenButton(reveal.zh)}
+    </div>
+    ${!isCorrect && reveal.note && html`<p class="why"><b>Pourquoi ?</b> ${reveal.note}</p>`}`;
+
 function showExercise() {
   const running = session;
   const exercise = running.current;
@@ -153,15 +161,9 @@ function showExercise() {
     showFeedback({
       correct,
       content: html`<p class="feedback-title">${title}</p>
-        ${entry(exercise.reveal, 'small')}`,
+        ${correction(exercise.reveal, correct)}`,
     });
     setPrimary({ label: 'Continuer', enabled: true });
-    if (!correct && view.canOverride?.(shown)) {
-      showSecondary('Ma réponse est juste aussi', () => {
-        running.answer(true);
-        advance();
-      });
-    }
     if (!exercise.stimulus?.listen) speak(exercise.reveal.zh);
   };
 

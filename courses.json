@@ -11,77 +11,92 @@
       {
         "zh": "玛丽，是你呀！",
         "py": "Mǎlì, shì nǐ ya!",
-        "fr": "Mary, c’est toi !"
+        "fr": "Mary, c’est toi !",
+        "note": "是你 (shì nǐ) veut dire « c’est toi ». Dans l’autre ordre, 你是 (nǐ shì) veut dire « tu es… » : il manque la suite."
       },
       {
         "zh": "你一进门，我就看见你了。",
         "py": "Nǐ yí jìn mén, wǒ jiù kànjiàn nǐ le.",
-        "fr": "Dès que tu es entré, je t’ai vu."
+        "fr": "Dès que tu es entré, je t’ai vu.",
+        "note": "一 (yī) se place devant la première action et 就 (jiù) devant la deuxième, toujours après la personne : 你一 (nǐ yī)…, 我就 (wǒ jiù)…"
       },
       {
         "zh": "来接人？",
         "py": "Lái jiē rén?",
-        "fr": "Tu viens chercher quelqu’un ?"
+        "fr": "Tu viens chercher quelqu’un ?",
+        "note": "来 (lái, venir) d’abord, puis ce qu’on vient faire : 接人 (jiē rén, chercher quelqu’un)."
       },
       {
         "zh": "对，来接我姐姐。",
         "py": "Duì, lái jiē wǒ jiějie.",
-        "fr": "Oui, je viens chercher ma grande sœur."
+        "fr": "Oui, je viens chercher ma grande sœur.",
+        "note": "来 (lái, venir) d’abord, puis 接 (jiē, chercher), puis la personne : 我姐姐 (wǒ jiějie, ma grande sœur)."
       },
       {
         "zh": "她坐下午的飞机回北京。",
         "py": "Tā zuò xiàwǔ de fēijī huí Běijīng.",
-        "fr": "Elle rentre à Pékin par l’avion de l’après-midi."
+        "fr": "Elle rentre à Pékin par l’avion de l’après-midi.",
+        "note": "Le transport d’abord : 坐飞机 (zuò fēijī, prendre l’avion). Ensuite le but : 回北京 (huí Běijīng, rentrer à Pékin)."
       },
       {
         "zh": "我刚送我父母回国。",
         "py": "Wǒ gāng sòng wǒ fùmǔ huí guó.",
-        "fr": "Je viens d’accompagner mes parents, qui rentrent au pays."
+        "fr": "Je viens d’accompagner mes parents, qui rentrent au pays.",
+        "note": "刚 (gāng, venir juste de) se place après la personne et devant le verbe 送 (sòng, accompagner)."
       },
       {
         "zh": "你父母来北京了？",
         "py": "Nǐ fùmǔ lái Běijīng le?",
-        "fr": "Tes parents sont venus à Pékin ?"
+        "fr": "Tes parents sont venus à Pékin ?",
+        "note": "来 (lái, venir) est suivi directement du lieu, 北京 (Běijīng, Pékin). 了 (le) à la fin montre que c’est arrivé."
       },
       {
         "zh": "对，他们在北京玩儿了三天，今天回国了。",
         "py": "Duì, tāmen zài Běijīng wánr le sān tiān, jīntiān huí guó le.",
-        "fr": "Oui, ils ont visité Pékin pendant trois jours, et ils sont rentrés au pays aujourd’hui."
+        "fr": "Oui, ils ont visité Pékin pendant trois jours, et ils sont rentrés au pays aujourd’hui.",
+        "note": "Le lieu vient avant le verbe : 在北京 (zài Běijīng), puis 玩儿了 (wánr le). La durée vient après : 三天 (sān tiān, trois jours)."
       },
       {
         "zh": "你姐姐的航班几点到？",
         "py": "Nǐ jiějie de hángbān jǐ diǎn dào?",
-        "fr": "À quelle heure arrive le vol de ta sœur ?"
+        "fr": "À quelle heure arrive le vol de ta sœur ?",
+        "note": "En chinois, l’heure vient avant le verbe : 几点 (jǐ diǎn, à quelle heure), puis 到 (dào, arriver)."
       },
       {
         "zh": "应该是两点半。",
         "py": "Yīnggāi shì liǎng diǎn bàn.",
-        "fr": "Normalement, à deux heures et demie."
+        "fr": "Normalement, à deux heures et demie.",
+        "note": "应该 (yīnggāi, normalement) se place devant 是 (shì, être). 半 (bàn, et demie) vient après l’heure."
       },
       {
         "zh": "奇怪，都两点五十了，怎么飞机还没到？",
         "py": "Qíguài, dōu liǎng diǎn wǔshí le, zěnme fēijī hái méi dào?",
-        "fr": "Bizarre, il est déjà deux heures cinquante, pourquoi l’avion n’est-il pas encore arrivé ?"
+        "fr": "Bizarre, il est déjà deux heures cinquante, pourquoi l’avion n’est-il pas encore arrivé ?",
+        "note": "都 (dōu) se place devant l’heure et 了 (le) après : « il est déjà… ». 还没 (hái méi, pas encore) se place devant 到 (dào, arriver)."
       },
       {
         "zh": "我去问问。",
         "py": "Wǒ qù wènwen.",
-        "fr": "Je vais me renseigner."
+        "fr": "Je vais me renseigner.",
+        "note": "去 (qù, aller) d’abord, puis ce qu’on va faire : 问问 (wènwen, se renseigner)."
       },
       {
         "zh": "请问，从泰国来的飞机到了吗？",
         "py": "Qǐngwèn, cóng Tàiguó lái de fēijī dào le ma?",
-        "fr": "Excusez-moi, l’avion qui vient de Thaïlande est-il arrivé ?"
+        "fr": "Excusez-moi, l’avion qui vient de Thaïlande est-il arrivé ?",
+        "note": "Ce qui décrit vient avant 的 (de), et le nom après : 从泰国来的飞机 (cóng Tàiguó lái de fēijī), l’avion qui vient de Thaïlande."
       },
       {
         "zh": "我查一下儿，还没到。",
         "py": "Wǒ chá yíxiàr, hái méi dào.",
-        "fr": "Je vérifie… il n’est pas encore arrivé."
+        "fr": "Je vérifie… il n’est pas encore arrivé.",
+        "note": "一下儿 (yíxiàr, un peu) se place après le verbe 查 (chá, vérifier). 还没 (hái méi, pas encore) se place devant 到 (dào, arriver)."
       },
       {
         "zh": "这次航班可能要晚点三十分钟。",
         "py": "Zhè cì hángbān kěnéng yào wǎndiǎn sānshí fēnzhōng.",
-        "fr": "Ce vol aura peut-être trente minutes de retard."
+        "fr": "Ce vol aura peut-être trente minutes de retard.",
+        "note": "可能 (kěnéng, peut-être) et 要 (yào, aller) se placent devant le verbe. La durée vient à la fin : 三十分钟 (sānshí fēnzhōng)."
       }
     ],
     "words": [

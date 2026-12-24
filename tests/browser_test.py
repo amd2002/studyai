@@ -250,6 +250,20 @@ def test_inside_claude(browser, url, extra_courses):
     page.click("#overlay-close")
     page.click(f'[data-lesson="{course}-4"]')
 
+    # Phrase mal ordonnée : les mots mal placés sont montrés et l'ordre est expliqué.
+    page.evaluate("""async () => { const m = await import('/js/ui/lesson.js'), e = await import('/js/core/exercises.js');
+      const course = (await import('/js/services/store.js')).getCourses()[0];
+      const sentence = {...course.sentences[1], note: 'Parce que.'};
+      m.startLesson({exercises: [e.orderSentence(sentence, course)], onClose() {}});
+      const chips = m.currentSession().current.chips.map(({zh}) => zh);
+      for (const zh of ['很', '苹果', '便宜']) document.querySelector(`[data-chip="${chips.indexOf(zh)}"]`).click(); }""")
+    page.click("#primary-action")
+    assert page.locator(".answer-line .is-wrong").count() == 1
+    assert "Parce que" in page.inner_text(".why")
+    page.evaluate("skip(500)")
+    page.click("#overlay-close")
+    page.click(f'[data-lesson="{course}-4"]')
+
     # Double appui sur Vérifier : la correction reste affichée.
     page.click("[data-option]")
     page.evaluate("document.querySelector('#primary-action').click(); document.querySelector('#primary-action').click()")

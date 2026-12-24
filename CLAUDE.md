@@ -34,6 +34,7 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - L'app doit s'ouvrir et marcher sans réseau (`sw.js`). Limiter le nombre et le poids des requêtes.
 - Jamais de question sur ce qui n'a pas encore été montré. L'ordre est imposé par `missingLesson` (`js/core/path.js`).
 - `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`. Corriger le contenu d'un cours est possible, l'app le met à jour.
+- `note`, sur chaque phrase, explique l'ordre des mots : elle s'affiche après une erreur. `also` donne les autres ordres justes, s'il y en a.
 - `glossary` explique tous les mots des phrases absents de `words` : un test le vérifie.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Chaque cours de `courses.json` a un `subject` : `boya` (读写), `speaking` (口语), `reading` (阅读) ou `listening` (听力) (`js/core/subjects.js`, un livre par matière). Ne jamais changer ces `id`.

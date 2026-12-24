@@ -1,3 +1,5 @@
+import { misplacedWords } from '../../core/compare.js';
+import { wordsOf } from '../../core/tokenizer.js';
 import { speak } from '../../services/audio.js';
 import { html } from '../html.js';
 import { mountStimulus, renderStimulus } from './stimulus.js';
@@ -6,8 +8,6 @@ const chipLabel = (chip) => html`${chip.zh}<small>${chip.py}</small>`;
 
 export const order = {
   action: 'Vérifier',
-  /** Le chinois admet parfois plusieurs ordres : l'élève peut valider sa version. */
-  canOverride: (exercise) => !exercise.stimulus.listen,
 
   render: ({ stimulus, chips }) =>
     html` ${renderStimulus(stimulus)}
@@ -26,9 +26,21 @@ export const order = {
     const chips = [...root.querySelectorAll('[data-chip]')];
     let picked = [];
 
+    /** Montre, dans la réponse de l'élève, les mots en trop ou mal placés. */
+    const markMistakes = (given) => {
+      const expected = wordsOf(exercise.reveal).map(({ zh }) => zh);
+      const misplaced = misplacedWords(given, expected);
+      [...line.children].forEach((chip, i) =>
+        chip.classList.add(misplaced.has(i) ? 'is-wrong' : 'is-correct'),
+      );
+    };
+
     const check = () => {
       root.querySelectorAll('.chip').forEach((chip) => (chip.disabled = true));
-      return picked.map((i) => exercise.chips[i].zh).join('') === exercise.answer;
+      const given = picked.map((i) => exercise.chips[i].zh);
+      const isCorrect = [exercise.answer, ...exercise.alsoCorrect].includes(given.join(''));
+      if (!isCorrect) markMistakes(given);
+      return isCorrect;
     };
 
     const update = () => {

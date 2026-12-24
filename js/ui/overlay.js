@@ -10,18 +10,16 @@ const body = byId('overlay-body');
 const footer = byId('overlay-footer');
 const feedback = byId('feedback');
 const primary = byId('primary-action');
-const secondary = byId('secondary-action');
 
 /** Un double appui sur « Vérifier » ne doit pas faire sauter la correction. */
 const DOUBLE_TAP_MS = 400;
 let feedbackShownAt = 0;
 
-let handlers = { onPrimary: () => {}, onSecondary: () => {}, onClose: () => {} };
+let handlers = { onPrimary: () => {}, onClose: () => {} };
 
 primary.addEventListener('click', () => {
   if (Date.now() - feedbackShownAt >= DOUBLE_TAP_MS) handlers.onPrimary();
 });
-secondary.addEventListener('click', () => handlers.onSecondary());
 byId('overlay-close').addEventListener('click', () => handlers.onClose());
 
 /**
@@ -31,7 +29,7 @@ byId('overlay-close').addEventListener('click', () => handlers.onClose());
  * @returns {HTMLElement} le conteneur du contenu
  */
 export function showScreen({ content, progress: ratio = null, action = null, onPrimary, onClose }) {
-  handlers = { onPrimary: onPrimary ?? (() => {}), onSecondary: () => {}, onClose };
+  handlers = { onPrimary: onPrimary ?? (() => {}), onClose };
   overlay.hidden = false;
   document.body.classList.add('is-locked');
 
@@ -41,7 +39,6 @@ export function showScreen({ content, progress: ratio = null, action = null, onP
   footer.hidden = action === null;
   footer.className = 'overlay-footer';
   feedback.hidden = true;
-  secondary.hidden = true;
   setPrimary({ label: action ?? '', enabled: true });
 
   const root = document.createElement('div');
@@ -61,12 +58,6 @@ export function showFeedback({ correct, content }) {
   footer.classList.add(correct ? 'is-correct' : 'is-wrong');
   feedback.innerHTML = String(content);
   feedback.hidden = false;
-}
-
-export function showSecondary(label, onSecondary) {
-  secondary.textContent = label;
-  secondary.hidden = false;
-  handlers.onSecondary = onSecondary;
 }
 
 export function hideOverlay() {

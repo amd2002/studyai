@@ -21,6 +21,10 @@ test('courses.json ne contient que des cours complets, au pinyin aligné', () =>
         wordsOf(sentence).every((word) => word.py),
         sentence.zh,
       );
+      for (const other of sentence.also ?? []) {
+        const words = wordsOf(sentence).flatMap(({ zh }) => [...zh]);
+        assert.deepEqual([...other].sort(), words.sort(), `${other} : pas les mêmes mots`);
+      }
       const explained = glossOf(sentence, course)
         .map(({ zh }) => zh)
         .join('|');

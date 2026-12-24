@@ -153,6 +153,7 @@ export function orderSentence(sentence, course, { listen = false } = {}) {
       : translation),
     chips: shuffle([...words, ...extras]).map(({ zh, py }) => ({ zh, py })),
     answer: words.map((word) => word.zh).join(''),
+    alsoCorrect: sentence.also ?? [],
     reveal: sentence,
   };
 }
