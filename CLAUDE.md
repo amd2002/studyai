@@ -35,6 +35,7 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - L'app doit s'ouvrir et marcher sans réseau (`sw.js`). Limiter le nombre et le poids des requêtes.
 - Jamais de question sur ce qui n'a pas encore été montré. L'ordre est imposé par `missingLesson` (`js/core/path.js`).
 - `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`. Corriger le contenu d'un cours est possible, l'app le met à jour.
+- `hanzi`, facultatif, apprend l'écriture par morceaux : histoire, puzzle, fin à écrire (`js/core/hanzi.js`). `strokes` donne les numéros des traits de chaque morceau, à partir de 0 : un test vérifie qu'ils couvrent le caractère. `isTrick` est faux seulement si l'histoire est la vraie origine. Rien pour les caractères sans morceaux utiles.
 - `note`, sur chaque phrase, explique l'ordre des mots : elle s'affiche après une erreur. `also` donne les autres ordres justes, s'il y en a.
 - `glossary` explique tous les mots des phrases absents de `words` : un test le vérifie.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.

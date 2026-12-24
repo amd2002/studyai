@@ -53,7 +53,7 @@ const context = () => ({
 });
 
 const preloadCharacters = (exercises) =>
-  preloadStrokes(exercises.filter(({ kind }) => kind === 'write').map(({ char }) => char));
+  preloadStrokes(exercises.map(({ char, hanzi }) => char ?? hanzi?.char).filter(Boolean));
 
 function openDailyPart() {
   const book = getCourses().filter(({ subject }) => subject === MAIN_SUBJECT);

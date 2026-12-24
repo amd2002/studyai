@@ -11,6 +11,15 @@ test('index.html précharge tous les modules', () => {
   for (const file of modules) assert.ok(page.includes(`js/${file.replaceAll('\\', '/')}"`), file);
 });
 
+test('les morceaux d’un caractère couvrent chaque trait une seule fois', () => {
+  const courses = JSON.parse(readFileSync('courses.json', 'utf8'));
+  for (const { char, parts } of courses.flatMap((course) => course.hanzi)) {
+    const file = JSON.parse(readFileSync(`strokes/${char.codePointAt(0) % 64}.json`, 'utf8'));
+    const covered = parts.flatMap(({ strokes }) => strokes).sort((a, b) => a - b);
+    assert.deepEqual(covered, [...file[char].strokes.keys()], char);
+  }
+});
+
 test('courses.json ne contient que des cours complets, au pinyin aligné', () => {
   const courses = JSON.parse(readFileSync('courses.json', 'utf8'));
   assert.equal(new Set(courses.map(({ id }) => id)).size, courses.length, 'id en double');

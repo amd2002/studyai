@@ -13,12 +13,14 @@ import {
 import { playEffect } from '../services/effects.js';
 import { getCourses, getProgress, saveLocally, saveProgress } from '../services/store.js';
 import { confetti, entry, listenButton } from './components.js';
+import { assemble } from './exercises/assemble.js';
 import { choice } from './exercises/choice.js';
 import { grammar } from './exercises/grammar.js';
 import { learn } from './exercises/learn.js';
 import { order } from './exercises/order.js';
 import { pairs } from './exercises/pairs.js';
 import { recall } from './exercises/recall.js';
+import { story } from './exercises/story.js';
 import { write } from './exercises/write.js';
 import { html } from './html.js';
 import { mascot } from './mascot.js';
@@ -30,7 +32,7 @@ import { toast } from './toast.js';
  * Déroulé d'une leçon. Chaque type d'exercice a son module { action, render, mount }.
  * Pour en ajouter un : créer le module, puis l'inscrire ici.
  */
-const VIEWS = { learn, choice, order, pairs, grammar, write, recall };
+const VIEWS = { story, assemble, learn, choice, order, pairs, grammar, write, recall };
 const PRAISE = ['Bien joué', 'Exact', 'C’est ça'];
 const CONFIRM_CLOSE_MS = 4000;
 

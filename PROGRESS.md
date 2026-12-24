@@ -32,6 +32,9 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 - Par cours : 8 leçons et 2 coffres. On apprend avant d'être interrogé : « Découvrir » montre le texte avec le mot à mot, puis chaque leçon de mots montre 3 mots avant de les demander. Les leçons s'ouvrent dans l'ordre.
 - Une erreur : la fiche revient, puis la question. Ensuite, répétition espacée.
 - Sauvegarde sur le compte Claude, reçue en direct par les autres appareils, réessayée après une coupure.
+- Écriture par morceaux, à l'essai sur la leçon 1 (18 caractères) : histoire, puzzle, fin à écrire, puis de mémoire. À enlever si elle ne plaît pas : retirer `hanzi` de `courses.json` suffit.
+- Après une erreur : mots mal placés montrés, et ordre des mots expliqué.
+- L'app installée se met à jour toute seule.
 - Lecture d'un cours : pinyin et traduction masquables, phrase révélée au toucher, « Tout écouter », vitesse lente.
 - Un parcours par matière, un livre par matière (`js/core/subjects.js`). Les mots à revoir restent communs.
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.

@@ -574,3 +574,111 @@
 .without-pinyin small {
   visibility: hidden;
 }
+
+/* Un caractère et ses morceaux */
+.part-0 {
+  color: light-dark(#d93a1c, #ff8268);
+  fill: light-dark(#d93a1c, #ff8268);
+}
+.part-1 {
+  color: light-dark(#0a7d78, #4fc9c2);
+  fill: light-dark(#0a7d78, #4fc9c2);
+}
+.part-2 {
+  color: light-dark(#2468c9, #83b4ff);
+  fill: light-dark(#2468c9, #83b4ff);
+}
+.hanzi-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.hanzi-drawing {
+  width: 170px;
+  height: 170px;
+  font-size: 140px;
+  line-height: 170px;
+  text-align: center;
+}
+.hanzi-pinyin {
+  font-family: system-ui, Roboto, sans-serif;
+  font-size: 24px;
+}
+.hanzi-parts {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 10px;
+}
+.hanzi-part {
+  padding: 8px 8px 12px;
+  border: 2px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: 18px;
+  background: var(--card);
+  line-height: 1.25;
+  text-align: center;
+}
+.hanzi-part b {
+  display: block;
+  font-size: 44px;
+  line-height: 1.2;
+}
+.hanzi-part small,
+.hanzi-story b {
+  display: block;
+}
+.hanzi-story {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--picked);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.assemble-meaning {
+  margin-top: -8px;
+  font-size: 19px;
+}
+.slots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0 26px;
+}
+.slot {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 116px;
+  border: 3px dashed var(--soft);
+  border-radius: 20px;
+  background: var(--card);
+  font-size: 58px;
+  font-weight: 700;
+}
+.slot.is-filled {
+  border-style: solid;
+  border-color: var(--red);
+}
+.slot.is-correct {
+  border-color: var(--correct);
+  background: var(--correct-soft);
+}
+.slot.is-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.pieces .card-button {
+  text-align: center;
+}
+.pieces .card-button:disabled {
+  opacity: 0.35;
+}

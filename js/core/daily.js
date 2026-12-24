@@ -14,6 +14,7 @@ import {
 } from './exercises.js';
 import { dayKey } from './dates.js';
 import { glossOf } from './gloss.js';
+import { hanziByChar } from './hanzi.js';
 import { LESSON, stepId } from './path.js';
 import { ACQUIRED_LEVEL, completeStep, isDue } from './progress.js';
 import { draw, shuffle, uniqueBy } from './random.js';
@@ -142,10 +143,13 @@ const countDue = (due) => due.words.length + due.phrases.length + due.characters
 
 const recallPart = (context, today) => {
   const { words, phrases, characters } = dueItems(context, today);
+  const hanzi = hanziByChar(context.courses);
   return [
     ...words.map(({ word, course }, i) => recallWord(word, course, i % 2 ? 'zh' : 'fr')),
     ...phrases.map(({ sentence, course }) => readWithoutPinyin(sentence, course)),
-    ...characters.map(([char, word]) => writeCharacter(char, word, false)),
+    ...characters.map(([char, word]) =>
+      writeCharacter(char, word, false, { hanzi: hanzi.get(char) }),
+    ),
   ];
 };
 

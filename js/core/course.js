@@ -6,7 +6,7 @@ import { findSubject } from './subjects.js';
  * @typedef {{ pattern: string, py: string, fr: string, keyword: string, sentence: number }} GrammarPoint
  * @typedef {Entry & { note?: string, also?: string[] }} Sentence
  *   note : pourquoi les mots sont dans cet ordre. also : autres ordres justes, sans ponctuation.
- * @typedef {{ id: string, subject: string, title: Entry, sentences: Sentence[], words: Entry[], glossary: Entry[], grammar: GrammarPoint[] }} Course
+ * @typedef {{ id: string, subject: string, title: Entry, sentences: Sentence[], words: Entry[], glossary: Entry[], grammar: GrammarPoint[], hanzi: import('./hanzi.js').Hanzi[] }} Course
  */
 
 /** Assez pour une leçon entière du livre : textes, vocabulaire et grammaire. */
@@ -69,6 +69,32 @@ function toGrammar(values, sentences) {
   return uniqueBy(points, (point) => point.pattern).slice(0, LIMITS.grammar);
 }
 
+function toPart(value) {
+  const strokes = Array.isArray(value?.strokes) ? value.strokes.filter(Number.isInteger) : [];
+  return { ...toEntry(value), strokes };
+}
+
+/** Facultatif : un caractère sans morceaux utiles s'apprend avec le modèle, comme avant. */
+function toHanzi(values, words) {
+  const isTaught = ({ char }) => words.some(({ zh }) => zh.includes(char));
+  const isUsable = ({ char, py, fr, story, parts }) =>
+    [...char].length === 1 &&
+    py &&
+    fr &&
+    story &&
+    parts.length >= 2 &&
+    parts.every((part) => part.zh && part.py && part.fr && part.strokes.length);
+  const hanzi = (Array.isArray(values) ? values : []).map((value) => ({
+    char: text(value?.char),
+    py: text(value?.py),
+    fr: text(value?.fr),
+    story: text(value?.story),
+    isTrick: value?.isTrick !== false,
+    parts: (Array.isArray(value?.parts) ? value.parts : []).map(toPart),
+  }));
+  return uniqueBy(hanzi.filter(isUsable).filter(isTaught), ({ char }) => char);
+}
+
 /**
  * Valide un cours venu de Claude ou d'une sauvegarde : rien n'est supposé correct.
  * @returns {Course | null} null si le contenu ne suffit pas pour faire des leçons
@@ -100,6 +126,7 @@ export function parseCourse(raw, id) {
     words,
     glossary,
     grammar: toGrammar(raw.grammar, sentences),
+    hanzi: toHanzi(raw.hanzi, words),
   };
 }
 

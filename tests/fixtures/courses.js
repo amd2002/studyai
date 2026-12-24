@@ -158,6 +158,7 @@ export const SAMPLE_COURSES = [
       },
     ],
     glossary: [],
+    hanzi: [],
     grammar: [
       {
         pattern: '一边……一边……',
@@ -347,6 +348,7 @@ export const SAMPLE_COURSES = [
       },
     ],
     glossary: [],
+    hanzi: [],
     grammar: [
       {
         pattern: '不但……而且……',
@@ -536,6 +538,7 @@ export const SAMPLE_COURSES = [
       },
     ],
     glossary: [],
+    hanzi: [],
     grammar: [
       {
         pattern: '为了 + but',
@@ -720,6 +723,7 @@ export const SAMPLE_COURSES = [
       },
     ],
     glossary: [],
+    hanzi: [],
     grammar: [
       {
         pattern: '对……感兴趣',

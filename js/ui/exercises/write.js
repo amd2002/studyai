@@ -64,6 +64,7 @@ export const write = {
     let strokeIndex = 0;
     let hints = 0;
 
+    const remaining = () => strokeCount - exercise.startAt;
     const showStroke = (note = '') => {
       status.textContent = `Trait ${strokeIndex + 1} sur ${strokeCount}${note}`;
     };
@@ -71,7 +72,7 @@ export const write = {
     const finish = (correct) => {
       actions.hidden = true;
       status.textContent = correct
-        ? `${strokeCount} traits, dans le bon ordre`
+        ? `${remaining()} traits, dans le bon ordre`
         : 'Regarde l’ordre des traits. On le réécrira ensemble.';
       controls.resolve(correct);
     };
@@ -103,8 +104,9 @@ export const write = {
     });
 
     const startQuiz = async () => {
-      strokeIndex = 0;
+      strokeIndex = exercise.startAt;
       await writer.quiz({
+        quizStartStrokeNum: exercise.startAt,
         onCorrectStroke: ({ strokeNum, strokesRemaining }) => {
           strokeIndex = strokeNum + 1;
           if (strokesRemaining) showStroke();
@@ -144,6 +146,7 @@ export const write = {
       writer.animateCharacter();
       return finish(false);
     });
-    return exercise.withModel ? demonstrate() : startQuiz();
+    // Pour finir un caractère commencé, pas de démonstration : l'histoire vient d'être vue.
+    return exercise.withModel && !exercise.startAt ? demonstrate() : startQuiz();
   },
 };

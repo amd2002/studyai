@@ -1,4 +1,5 @@
 import { glossOf } from './gloss.js';
+import { assemble, hanziByChar, strokesOfFirstPart, tellStory } from './hanzi.js';
 import { LESSON } from './path.js';
 import { isDue } from './progress.js';
 import { draw, shuffle, uniqueBy } from './random.js';
@@ -192,13 +193,31 @@ function matchPairs(words) {
   };
 }
 
-export const writeCharacter = (char, word, withModel) => ({
+/** `startAt` : nombre de traits déjà écrits, quand il ne reste qu'à finir le caractère. */
+export const writeCharacter = (char, word, withModel, { hanzi, startAt = 0 } = {}) => ({
   kind: 'write',
-  prompt: withModel ? 'Apprends à écrire ce caractère' : 'Écris-le de mémoire',
+  prompt: startAt
+    ? 'Finis le caractère'
+    : withModel
+      ? 'Apprends à écrire ce caractère'
+      : 'Écris-le de mémoire',
   char,
   withModel,
+  startAt,
   reveal: word,
+  ...(hanzi && { refresher: tellStory(hanzi) }),
 });
+
+/** Première rencontre : l'histoire et le puzzle s'il y en a, puis le tracé avec le modèle. */
+function meetCharacter(char, word, hanzi, allHanzi) {
+  if (!hanzi) return [writeCharacter(char, word, true)];
+  const startAt = strokesOfFirstPart(hanzi);
+  return [
+    tellStory(hanzi),
+    assemble(hanzi, allHanzi),
+    writeCharacter(char, word, true, { hanzi, startAt }),
+  ];
+}
 
 export const isShort = (sentence) => wordsOf(sentence).length <= MAX_WORDS_TO_ORDER;
 
@@ -331,26 +350,31 @@ export function charactersOf(words) {
   return wordByChar;
 }
 
-/** Chaque caractère est tracé avec le modèle, puis redemandé de mémoire un peu plus tard. */
-export function writingLesson(words, { progress }, count = CHARACTERS_PER_LESSON) {
+/** Chaque caractère est appris, puis redemandé de mémoire un peu plus tard. */
+export function writingLesson(words, { courses, progress }, count = CHARACTERS_PER_LESSON) {
   const wordByChar = charactersOf(words);
+  const hanzi = hanziByChar(courses);
+  /** Le plus petit d'abord : à revoir, puis nouveau, puis déjà connu. */
   const priority = (char) => {
     const memory = progress.hz[char];
-    if (!memory) return 1;
+    if (!memory) return hanzi.has(char) ? 1 : 1.5;
     return isDue(memory) ? 0 : 2 + memory.l;
   };
   const chars = shuffle([...wordByChar.keys()])
     .sort((a, b) => priority(a) - priority(b))
     .slice(0, count);
 
-  const write = (char, withModel) => writeCharacter(char, wordByChar.get(char), withModel);
-  const exercises = chars.flatMap((char, i) =>
-    compact([
-      (progress.hz[char]?.l ?? 0) < LEVEL_WITHOUT_MODEL && write(char, true),
-      i > 0 && write(chars[i - 1], false),
-    ]),
-  );
-  if (chars.length) exercises.push(write(chars.at(-1), false));
+  const isNew = (char) => (progress.hz[char]?.l ?? 0) < LEVEL_WITHOUT_MODEL;
+  const meet = (char) =>
+    meetCharacter(char, wordByChar.get(char), hanzi.get(char), [...hanzi.values()]);
+  const fromMemory = (char) =>
+    writeCharacter(char, wordByChar.get(char), false, { hanzi: hanzi.get(char) });
+
+  const exercises = chars.flatMap((char, i) => [
+    ...(isNew(char) ? meet(char) : []),
+    ...(i > 0 ? [fromMemory(chars[i - 1])] : []),
+  ]);
+  if (chars.length) exercises.push(fromMemory(chars.at(-1)));
   return exercises;
 }
 

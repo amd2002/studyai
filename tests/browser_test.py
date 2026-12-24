@@ -62,6 +62,13 @@ SOLVE = """async (mistakes) => {
     } else if (e.kind === 'pairs') {
       for (const w of e.left) for (const side of ['left', 'right']) $(`[data-side="${side}"][data-word="${w.zh}"]`).click();
     } else if (e.kind === 'write') { $('[data-action="help"]').click(); if (e.withModel) return 'write'; }
+    if (e.kind === 'assemble') {
+      const used = new Set(); const miss = !e.isRetry && wrong < mistakes; if (miss) wrong++;
+      for (const zh of miss ? [...e.answer].reverse() : e.answer) {
+        const i = e.pieces.findIndex((p, i) => p.zh === zh && !used.has(i)); used.add(i); $(`[data-piece="${i}"]`).click();
+      }
+      next(); if (s.result !== !miss) throw new Error('puzzle mal corrigé');
+    }
     if (e.kind === 'recall') {
       next(); const miss = !e.isRetry && wrong < mistakes; if (miss) wrong++;
       $(`[data-grade="${!miss}"]`).click(); continue;
@@ -73,15 +80,33 @@ SOLVE = """async (mistakes) => {
 }"""
 
 
+MEET_CHARACTER = """async () => {
+  const {currentSession} = await import('/js/ui/lesson.js');
+  const $ = (s) => document.querySelector(s), next = () => { skip(500); $('#primary-action').click(); };
+  for (let e; ['story', 'assemble'].includes((e = currentSession().current).kind); next()) {
+    if (e.kind === 'story') continue;
+    const used = new Set();
+    for (const zh of e.answer) {
+      const i = e.pieces.findIndex((piece, i) => piece.zh === zh && !used.has(i));
+      used.add(i); $(`[data-piece="${i}"]`).click();
+    }
+    next();
+    if (!currentSession().result) throw new Error('puzzle refusé : ' + e.answer);
+  }
+}"""
+
+
 def draw(page, shot=None):
-    """Trace le caractère demandé avec la souris, trait par trait."""
+    """Passe l'histoire et le puzzle, puis trace le caractère à la souris, trait par trait."""
+    page.evaluate(MEET_CHARACTER)
     char = page.evaluate("async()=>(await import('/js/ui/lesson.js')).currentSession().current.char")
     page.wait_for_selector(".writing-pad svg path", state="attached")
     if page.locator(".write-actions.is-waiting").count():
         page.click(".writing-pad")  # Passe la démonstration.
-    page.wait_for_selector("text=/^Trait 1 sur/")
+    page.wait_for_selector("text=/^Trait [0-9]+ sur/")
     page.wait_for_timeout(400)
-    medians = json.loads((ROOT / f"strokes/{ord(char) % 64}.json").read_text())[char]["medians"]
+    start = page.evaluate("async()=>(await import('/js/ui/lesson.js')).currentSession().current.startAt")
+    medians = json.loads((ROOT / f"strokes/{ord(char) % 64}.json").read_text())[char]["medians"][start:]
     box = page.locator(".writing-pad svg").bounding_box()
     scale = (box["width"] - 32) / 1024
     for number, points in enumerate(medians):
@@ -109,6 +134,28 @@ def unlock(page, course):
     page.evaluate("""(course) => { const key = 'studyai-zh-v2', saved = JSON.parse(localStorage[key]);
       for (const lesson of [7, 0, 1]) saved.progress.done[`${course}-${lesson}`] = 1;
       localStorage[key] = JSON.stringify(saved); }""", course)
+
+
+def play_hanzi(page):
+    """L'histoire, le puzzle, la fin à écrire, puis le caractère entier de mémoire."""
+    page.evaluate("""async (hanzi) => { const m = await import('/js/ui/lesson.js'), e = await import('/js/core/exercises.js');
+      const word = {zh: '航班', py: 'hángbān', fr: 'vol'}, course = {hanzi: [hanzi], words: [word]};
+      const exercises = e.writingLesson([{...word, zh: '航'}], {courses: [course], progress: {hz: {}}});
+      m.startLesson({exercises, onClose() {}}); }""", HANG)
+    page.wait_for_selector(".hanzi-drawing path.part-1")
+    shot(page, "hanzi-story")
+    page.click("#primary-action")
+    for zh in ("亢", "舟"):  # Mauvais ordre : la fiche revient plus tard.
+        page.click(f'.pieces button:has-text("{zh}")')
+    page.click("#primary-action")
+    assert page.locator(".slot.is-wrong").count() == 2
+    page.evaluate("skip(500)")
+    page.click("#primary-action")
+    draw(page, lambda: shot(page, "hanzi-finish"))
+    draw(page)
+    assert page.locator(".hanzi-story").count() == 1, "la fiche doit revenir après une erreur"
+    page.click("#overlay-close")
+    page.click("#overlay-close")
 
 
 def play_course(page, course, mistakes=0):
@@ -281,6 +328,8 @@ def test_inside_claude(browser, url, extra_courses):
     shot(page, "profile")
     page.click('[data-tab="path"]')
 
+    play_hanzi(page)
+
     # Un autre appareil ajoute des cours et des XP : tout arrive sans recharger.
     for extra in extra_courses:
         page.evaluate("([id, value]) => receive(id, value)", [extra["id"], extra])
@@ -345,6 +394,14 @@ def test_outside_claude(browser, url):
     page.wait_for_selector(".celebration")
     assert not page.errors, page.errors
 
+
+HANG = {
+    "char": "航", "py": "háng", "fr": "naviguer", "story": "Un bateau.", "isTrick": False,
+    "parts": [
+        {"zh": "舟", "py": "zhōu", "fr": "bateau", "strokes": [0, 1, 2, 3, 4, 5]},
+        {"zh": "亢", "py": "kàng", "fr": "son", "strokes": [6, 7, 8, 9]},
+    ],
+}
 
 PASTED = {
     "title": {"zh": "买水果", "py": "mǎi shuǐguǒ", "fr": "Acheter des fruits"},

@@ -432,6 +432,398 @@
         "keyword": "刚",
         "sentence": 5
       }
+    ],
+    "hanzi": [
+      {
+        "char": "机",
+        "py": "jī",
+        "fr": "machine",
+        "story": "Les premières machines étaient en bois (木, mù). À droite, 几 (jī) donne exactement le son.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "木",
+            "py": "mù",
+            "fr": "bois",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "几",
+            "py": "jī",
+            "fr": "donne le son",
+            "strokes": [4, 5]
+          }
+        ]
+      },
+      {
+        "char": "航",
+        "py": "háng",
+        "fr": "naviguer, voler",
+        "story": "Un bateau (舟, zhōu) qui voyage. À droite, 亢 (kàng) rappelle le son. Aujourd’hui, on navigue aussi dans le ciel : 航班 (hángbān), un vol.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "舟",
+            "py": "zhōu",
+            "fr": "bateau",
+            "strokes": [0, 1, 2, 3, 4, 5]
+          },
+          {
+            "zh": "亢",
+            "py": "kàng",
+            "fr": "donne le son",
+            "strokes": [6, 7, 8, 9]
+          }
+        ]
+      },
+      {
+        "char": "班",
+        "py": "bān",
+        "fr": "groupe, service",
+        "story": "Un couteau (刂, dāo) coupe un jade en deux. Partager en groupes : c’est l’idée de 班 (bān). Ici, 王 (wáng) représente le jade.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "王",
+            "py": "wáng",
+            "fr": "jade (roi)",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "刂",
+            "py": "dāo",
+            "fr": "couteau",
+            "strokes": [4, 5]
+          },
+          {
+            "zh": "王",
+            "py": "wáng",
+            "fr": "jade (roi)",
+            "strokes": [6, 7, 8, 9]
+          }
+        ]
+      },
+      {
+        "char": "晚",
+        "py": "wǎn",
+        "fr": "tard, soir",
+        "story": "Quand le soleil (日, rì) s’en va, il est tard. À droite, 免 (miǎn) rappelle un peu le son.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "日",
+            "py": "rì",
+            "fr": "soleil",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "免",
+            "py": "miǎn",
+            "fr": "donne le son",
+            "strokes": [4, 5, 6, 7, 8, 9, 10]
+          }
+        ]
+      },
+      {
+        "char": "点",
+        "py": "diǎn",
+        "fr": "point, heure",
+        "story": "Regarde les quatre petits points en bas : 点 (diǎn) veut aussi dire « point ». Ce sont les flammes du feu (灬, huǒ).",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "占",
+            "py": "zhàn",
+            "fr": "occuper",
+            "strokes": [0, 1, 2, 3, 4]
+          },
+          {
+            "zh": "灬",
+            "py": "huǒ",
+            "fr": "feu",
+            "strokes": [5, 6, 7, 8]
+          }
+        ]
+      },
+      {
+        "char": "接",
+        "py": "jiē",
+        "fr": "aller chercher",
+        "story": "Tu tends la main (扌, shǒu) pour accueillir quelqu’un. À droite, 妾 (qiè) rappelle un peu le son.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "扌",
+            "py": "shǒu",
+            "fr": "main",
+            "strokes": [0, 1, 2]
+          },
+          {
+            "zh": "妾",
+            "py": "qiè",
+            "fr": "donne le son",
+            "strokes": [3, 4, 5, 6, 7, 8, 9, 10]
+          }
+        ]
+      },
+      {
+        "char": "送",
+        "py": "sòng",
+        "fr": "accompagner",
+        "story": "Tu marches (辶, chuò) avec quelqu’un jusqu’au départ, puis la porte se ferme (关, guān).",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "关",
+            "py": "guān",
+            "fr": "fermer",
+            "strokes": [0, 1, 2, 3, 4, 5]
+          },
+          {
+            "zh": "辶",
+            "py": "chuò",
+            "fr": "marcher",
+            "strokes": [6, 7, 8]
+          }
+        ]
+      },
+      {
+        "char": "回",
+        "py": "huí",
+        "fr": "rentrer",
+        "story": "Une boucle dans une boucle : tu tournes et tu reviens à la maison. Le petit carré s’écrit avant de fermer le grand.",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "囗",
+            "py": "wéi",
+            "fr": "enceinte",
+            "strokes": [0, 1, 5]
+          },
+          {
+            "zh": "口",
+            "py": "kǒu",
+            "fr": "bouche",
+            "strokes": [2, 3, 4]
+          }
+        ]
+      },
+      {
+        "char": "国",
+        "py": "guó",
+        "fr": "pays",
+        "story": "Un trésor, le jade (玉, yù), gardé à l’intérieur des frontières (囗, wéi) : c’est un pays.",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "囗",
+            "py": "wéi",
+            "fr": "enceinte",
+            "strokes": [0, 1, 7]
+          },
+          {
+            "zh": "玉",
+            "py": "yù",
+            "fr": "jade",
+            "strokes": [2, 3, 4, 5, 6]
+          }
+        ]
+      },
+      {
+        "char": "进",
+        "py": "jìn",
+        "fr": "entrer",
+        "story": "Tu marches (辶, chuò) pour entrer. 井 (jǐng, puits) rappelle le son.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "井",
+            "py": "jǐng",
+            "fr": "donne le son",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "辶",
+            "py": "chuò",
+            "fr": "marcher",
+            "strokes": [4, 5, 6]
+          }
+        ]
+      },
+      {
+        "char": "看",
+        "py": "kàn",
+        "fr": "regarder",
+        "story": "Une main (手, shǒu) posée au-dessus de l’œil (目, mù) : tu te protèges du soleil pour regarder au loin.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "手",
+            "py": "shǒu",
+            "fr": "main",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "目",
+            "py": "mù",
+            "fr": "œil",
+            "strokes": [4, 5, 6, 7, 8]
+          }
+        ]
+      },
+      {
+        "char": "刚",
+        "py": "gāng",
+        "fr": "venir juste de",
+        "story": "À gauche, 冈 (gāng) donne exactement le son. À droite, le couteau (刂, dāo) vient juste de couper.",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "冈",
+            "py": "gāng",
+            "fr": "donne le son",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "刂",
+            "py": "dāo",
+            "fr": "couteau",
+            "strokes": [4, 5]
+          }
+        ]
+      },
+      {
+        "char": "该",
+        "py": "gāi",
+        "fr": "devoir",
+        "story": "On te le dit avec des paroles (讠, yán) : tu dois le faire. À droite, 亥 (hài) rappelle le son.",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "讠",
+            "py": "yán",
+            "fr": "parole",
+            "strokes": [0, 1]
+          },
+          {
+            "zh": "亥",
+            "py": "hài",
+            "fr": "donne le son",
+            "strokes": [2, 3, 4, 5, 6, 7]
+          }
+        ]
+      },
+      {
+        "char": "奇",
+        "py": "qí",
+        "fr": "étrange",
+        "story": "Si grand (大, dà), est-ce que c’est possible (可, kě) ? C’est étrange !",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "大",
+            "py": "dà",
+            "fr": "grand",
+            "strokes": [0, 1, 2]
+          },
+          {
+            "zh": "可",
+            "py": "kě",
+            "fr": "pouvoir",
+            "strokes": [3, 4, 5, 6, 7]
+          }
+        ]
+      },
+      {
+        "char": "怪",
+        "py": "guài",
+        "fr": "bizarre",
+        "story": "Une main (又, yòu) qui fouille la terre (土, tǔ) : ton cœur (忄, xīn) trouve ça bizarre.",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "忄",
+            "py": "xīn",
+            "fr": "cœur",
+            "strokes": [0, 1, 2]
+          },
+          {
+            "zh": "又",
+            "py": "yòu",
+            "fr": "main",
+            "strokes": [3, 4]
+          },
+          {
+            "zh": "土",
+            "py": "tǔ",
+            "fr": "terre",
+            "strokes": [5, 6, 7]
+          }
+        ]
+      },
+      {
+        "char": "查",
+        "py": "chá",
+        "fr": "vérifier",
+        "story": "Au lever du jour (旦, dàn), on va vérifier les arbres (木, mù) un par un.",
+        "isTrick": true,
+        "parts": [
+          {
+            "zh": "木",
+            "py": "mù",
+            "fr": "arbre",
+            "strokes": [0, 1, 2, 3]
+          },
+          {
+            "zh": "旦",
+            "py": "dàn",
+            "fr": "lever du jour",
+            "strokes": [4, 5, 6, 7, 8]
+          }
+        ]
+      },
+      {
+        "char": "分",
+        "py": "fēn",
+        "fr": "partager, minute",
+        "story": "Un couteau (刀, dāo) sépare une chose en deux. Une minute est aussi un morceau de l’heure.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "八",
+            "py": "bā",
+            "fr": "séparer (huit)",
+            "strokes": [0, 1]
+          },
+          {
+            "zh": "刀",
+            "py": "dāo",
+            "fr": "couteau",
+            "strokes": [2, 3]
+          }
+        ]
+      },
+      {
+        "char": "钟",
+        "py": "zhōng",
+        "fr": "horloge, cloche",
+        "story": "Une cloche est en métal (钅, jīn). À droite, 中 (zhōng) donne exactement le son.",
+        "isTrick": false,
+        "parts": [
+          {
+            "zh": "钅",
+            "py": "jīn",
+            "fr": "métal",
+            "strokes": [0, 1, 2, 3, 4]
+          },
+          {
+            "zh": "中",
+            "py": "zhōng",
+            "fr": "donne le son",
+            "strokes": [5, 6, 7, 8]
+          }
+        ]
+      }
     ]
   }
 ]
