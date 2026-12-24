@@ -1,12 +1,14 @@
 import { parseCourse } from '../core/course.js';
 import { emptyProgress, mergeProgress } from '../core/progress.js';
 import { stableJson } from '../core/stable-json.js';
-import { useCapability } from './claude.js';
+import { accountEmail, hasAccounts } from './account.js';
+import { connectToClaude } from './claude-remote.js';
 import { readJson, write } from './local-storage.js';
-import { RemoteWriter } from './remote-writer.js';
+import { createSupabaseWriter, pullDocs } from './supabase-remote.js';
 
 /**
- * État de l'app, gardé à deux endroits : sur l'appareil (immédiat) et sur le compte.
+ * État de l'app, gardé à deux endroits : sur l'appareil (immédiat) et sur le compte
+ * (Claude dans une page Claude, Supabase dans l'app installée).
  * Changer SPACE fait repartir l'app de zéro, sans effacer les données précédentes.
  */
 const SPACE = 'v2';
@@ -17,7 +19,7 @@ let progress = emptyProgress();
 let courses = [];
 let deletedIds = [];
 
-/** @type {RemoteWriter | null} null tant que le compte n'a pas répondu */
+/** @type {import('./remote-writer.js').RemoteWriter | null} null tant que le compte n'a pas répondu */
 let remote = null;
 let syncStatus = 'local';
 const listeners = new Set();
@@ -88,12 +90,13 @@ function mergeRemote(docs) {
   const deletedElsewhere = [...docs].filter(([, data]) => data.deleted).map(([id]) => id);
   deletedIds = [...new Set([...deletedIds, ...deletedElsewhere])];
 
-  const known = new Set(courses.map((course) => course.id));
-  const received = [...docs]
-    .filter(([id]) => id !== PROGRESS_DOC && !known.has(id))
-    .map(([id, data]) => parseCourse(data, id))
-    .filter(Boolean);
-  courses = [...courses, ...received].filter((course) => !deletedIds.includes(course.id));
+  // Un cours a pu être complété sur le compte : sa version remplace celle de l'appareil.
+  const byId = new Map(courses.map((course) => [course.id, course]));
+  for (const [id, data] of docs) {
+    const course = id !== PROGRESS_DOC && parseCourse(data, id);
+    if (course) byId.set(id, course);
+  }
+  courses = [...byId.values()].filter((course) => !deletedIds.includes(course.id));
 }
 
 /** Envoie seulement ce que le compte n'a pas : sinon deux appareils s'écriraient sans fin. */
@@ -107,43 +110,64 @@ function uploadMissing(docs) {
   }
 }
 
-async function connect() {
-  const [db, user] = await Promise.all([useCapability('db'), useCapability('user')]);
-  const userId = db && (await user?.id());
-  if (!userId) return;
+function receiveDocs(docs, writer) {
+  remote = writer;
+  syncStatus = 'synced';
+  const before = stableJson([progress, courses]);
+  mergeRemote(docs);
+  uploadMissing(docs);
+  if (stableJson([progress, courses]) === before) return;
+  saveLocally();
+  notify();
+}
 
-  const path = `data/users/${userId}/spaces/${SPACE}`;
-  const writer = new RemoteWriter({
-    write: (name, value) => db.doc(`${path}/${name}`).set(value),
-    onStatus: (ok) => {
-      syncStatus = ok ? 'synced' : 'error';
-    },
-  });
+function setStatus(isOk) {
+  syncStatus = isOk ? 'synced' : 'error';
+}
 
-  db.collection(path).onSnapshot(
-    (snapshot) => {
-      // Une copie en cache peut être périmée : écrire par-dessus effacerait du travail.
-      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
-      remote = writer;
-      syncStatus = 'synced';
-      const docs = new Map(snapshot.docs.map((doc) => [doc.id, doc.data()]));
-      const before = stableJson([progress, courses]);
-      mergeRemote(docs);
-      uploadMissing(docs);
-      if (stableJson([progress, courses]) === before) return;
-      saveLocally();
-      notify();
-    },
-    () => {
-      remote = null;
-      syncStatus = 'error';
-    },
-  );
+function loseRemote() {
+  remote = null;
+  setStatus(false);
+}
+
+const supabaseWriter = createSupabaseWriter({ progressDoc: PROGRESS_DOC, onStatus: setStatus });
+let currentSync = null;
+
+async function syncWithSupabase() {
+  if (!accountEmail()) {
+    remote = null;
+    syncStatus = 'local';
+    return false;
+  }
+  try {
+    const isKnown = (id) => Boolean(findCourse(id));
+    receiveDocs(await pullDocs({ progressDoc: PROGRESS_DOC, isKnown }), supabaseWriter);
+    return true;
+  } catch {
+    if (accountEmail()) setStatus(false);
+    else syncStatus = 'local';
+    return false;
+  }
+}
+
+/** Réunit l'appareil et le compte Supabase. @returns {Promise<boolean>} faux sans réseau ou sans compte */
+export function syncAccount() {
+  currentSync ??= syncWithSupabase().finally(() => (currentSync = null));
+  return currentSync;
 }
 
 export function initStore() {
   loadLocal();
-  connect().catch(() => {
-    syncStatus = 'error';
-  });
+  if (hasAccounts()) {
+    syncAccount();
+    globalThis.addEventListener('online', syncAccount);
+    document.addEventListener('visibilitychange', () => document.hidden || syncAccount());
+    return;
+  }
+  connectToClaude({
+    space: SPACE,
+    onDocs: receiveDocs,
+    onStatus: setStatus,
+    onLost: loseRemote,
+  }).catch(loseRemote);
 }

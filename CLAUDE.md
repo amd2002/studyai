@@ -41,6 +41,7 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Chaque cours de `courses.json` a un `subject` : `boya` (读写), `speaking` (口语), `reading` (阅读) ou `listening` (听力) (`js/core/subjects.js`, un livre par matière). Ne jamais changer ces `id`.
 - `books/` contient le sommaire des livres : reprendre le titre exact de la leçon quand un cours en vient. Ces fichiers ne sont pas envoyés dans l'app.
+- Une leçon entière d'un livre ne va jamais dans `courses.json`, qui est public : elle va dans la table privée `documents` de Supabase (voir `PROGRESS.md`).
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
 
@@ -56,4 +57,4 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 ## Git
 
 - Travailler sur une branche. Un push sur `main` met le site en ligne (`.github/workflows/deploy.yml`).
-- `HANDBOOK.md` et `supabase/` décrivent l'ancienne version (React). Ils servent d'archive, pas de référence.
+- `HANDBOOK.md` et `supabase/archive/` décrivent l'ancienne version (React). Ils servent d'archive, pas de référence.

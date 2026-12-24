@@ -116,6 +116,7 @@ button {
   font-weight: 800;
 }
 .button-outline.is-wide {
+  margin-top: 12px;
   width: 100%;
 }
 .button-link {

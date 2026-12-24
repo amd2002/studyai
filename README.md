@@ -38,8 +38,8 @@ python3 tests/browser_test.py   # joue toute l'app dans un navigateur (demande P
 
 ## Sauvegarde
 
-La progression est gardée sur l'appareil. Dans Claude, elle l'est aussi sur le compte. Hors de Claude, il n'y a pas encore de synchronisation : elle est à brancher dans `js/services/store.js`.
+La progression est gardée sur l'appareil. Dans Claude, elle l'est aussi sur le compte. Dans l'app installée, elle l'est dans Supabase, une fois connecté depuis l'onglet Profil.
 
 Le parcours est vide au départ. Des cours d'exemple existent dans `tests/fixtures/courses.js`.
 
-L'ancienne version (React et Supabase) reste dans l'historique Git ; `supabase/` est conservé.
+L'ancienne version (React) reste dans l'historique Git ; son ancienne base est dans `supabase/archive/`.

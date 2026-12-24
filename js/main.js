@@ -16,7 +16,9 @@ import {
   initStore,
   onChange,
   receiveCourses,
+  syncAccount,
 } from './services/store.js';
+import { leaveAccount, openSignIn } from './ui/account.js';
 import { openAddCourse } from './ui/add-course.js';
 import { openChest } from './ui/chest.js';
 import { openCourseReader } from './ui/course-reader.js';
@@ -122,6 +124,10 @@ function handleHomeClick(event) {
   else if (action === 'add') addCourse();
   else if (action === 'review') {
     startLesson({ exercises: buildReview(context()), lessonId: null, onClose: refresh });
+  } else if (action === 'sign-in') openSignIn({ onClose: refresh });
+  else if (action === 'sign-out') {
+    leaveAccount();
+    syncAccount().finally(refresh);
   } else if (action === 'effects') {
     toggleEffects();
     refresh();

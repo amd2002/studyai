@@ -46,29 +46,16 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 - Le tracé au doigt.
 - Le bouton « Prendre une photo ».
 
-## Plus tard, seulement si l'app doit sortir de Claude
+## Compte et leçons privées
 
-### Supabase
+### Supabase : fait le 24 décembre 2026
 
-Décision : repartir d'une base vide, dans un nouveau projet Supabase. Les anciennes données ne sont pas reprises.
-
-1. **Ranger les anciennes migrations.** Déplacer `supabase/migrations/0001_init.sql`, `0002_hanzi.sql` et `supabase/functions/analyze/` dans `supabase/archive/`. Sinon, `db push` recréerait les anciennes tables.
-2. **Nouvelle migration**, avec deux tables et la RLS sur chacune :
-   - `progress` : `user_id` (clé primaire), `data jsonb`, `updated_at` ;
-   - `courses` : `user_id` et `id text` (clé primaire à deux), `data jsonb`, `deleted boolean`, `updated_at`.
-3. **Séparer la sauvegarde distante** de `js/services/store.js` : une interface commune (`load`, `save`), avec une version Claude et une version Supabase. Garder `mergeProgress` pour réunir deux appareils, et la règle « un cours supprimé ne revient pas ».
-4. **Connexion par email** : un écran simple. L'app reste utilisable sans compte.
-5. **Client Supabase** copié dans `vendor/`, pas chargé depuis un CDN.
-6. **Tests** : fusion de deux appareils, coupure réseau, cours supprimé.
-
-Déployer la base depuis l'ordinateur, sans relier GitHub à Supabase :
-
-```bash
-npx supabase login                          # avec le compte du nouveau projet
-npx supabase link --project-ref <REF>
-npx supabase db push --dry-run              # vérifier ce qui sera appliqué
-npx supabase db push
-```
+- Projet `czslrctvatojlsxmydfq`, dans le nouveau compte du propriétaire. Les autres projets Supabase ne concernent pas cette app.
+- Une table, `documents` (`supabase/migrations/`) : la ligne `progress` et une ligne par cours. Chaque compte ne lit que ses lignes. L'ancienne base est rangée dans `supabase/archive/`.
+- `js/services/account.js` : connexion par e-mail, sans bibliothèque. Pas d'inscription dans l'app : le compte se crée dans le tableau de bord Supabase, inscriptions fermées.
+- `js/services/supabase-remote.js` : lit les versions, puis seulement ce qui a changé. La progression de deux appareils est réunie avant d'écrire.
+- Pour ajouter une leçon privée : insérer une ligne `documents` avec l'`user_id` du propriétaire, `name` = `id` du cours, `data` = le cours validé par `parseCourse` et les tests. Elle arrive à l'ouverture de l'app.
+- À vérifier : la vitesse de Supabase depuis Guangzhou, avec et sans VPN.
 
 ### Le connecteur Claude
 
@@ -90,12 +77,9 @@ Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app.
 
 Demande du propriétaire (24 décembre) : une leçon se reconstruit en plusieurs envois (textes, vocabulaire, grammaire), complète comme dans le livre. Claude dit ce qui manque et n'envoie la leçon dans l'app que lorsqu'elle est complète. La leçon 1 actuelle est un test, à remplacer.
 
-Le dépôt et le site sont publics : ne pas y mettre le livre en entier. Les leçons complètes vont dans le Supabase privé du propriétaire, dès qu'il en donne l'adresse et la clé `publishable`.
+Le dépôt et le site sont publics : ne pas y mettre le livre en entier. Les leçons complètes vont dans le Supabase privé du propriétaire.
 
 Visuels montrés au propriétaire, à faire après ses essais : notes de classe (photo du tableau transformée en fiche, par matière) et sommaire du livre (`books/`). Toujours lui montrer un visuel avant de coder un nouvel écran.
-
-1. Tester sur téléphone, puis fusionner `parcours-lecons` dans `main` pour mettre le site en ligne.
-2. Vérifier que Supabase répond bien depuis la Chine, avec et sans VPN.
 
 ## Décisions
 

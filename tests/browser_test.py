@@ -9,6 +9,7 @@ import json
 import pathlib
 import sys
 import threading
+import urllib.parse
 
 from playwright.sync_api import sync_playwright
 
@@ -421,6 +422,118 @@ PASTED = {
 }
 
 
+class FakeSupabase:
+    """Imite ce que l'app utilise de Supabase : connexion, jetons à usage unique, documents."""
+
+    def __init__(self):
+        self.documents, self.refresh_tokens, self.clock, self.is_down = {}, {"r0"}, 0, False
+
+    def put(self, name, data, deleted=False):
+        self.clock += 1
+        self.documents[name] = {"name": name, "data": data, "deleted": deleted, "updated_at": f"v{self.clock}"}
+        return self.documents[name]
+
+    def handle(self, route):
+        request, url = route.request, urllib.parse.urlparse(route.request.url)
+        query = urllib.parse.parse_qs(url.query)
+        headers = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
+        if self.is_down:
+            return route.abort()
+        if request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=headers)
+        status, answer = self.answer(request, url.path, query)
+        return route.fulfill(status=status, headers=headers, body=json.dumps(answer))
+
+    def answer(self, request, path, query):
+        body = json.loads(request.post_data or "{}")
+        if path.endswith("/token"):
+            if query["grant_type"] == ["password"] and body["password"] != "bon":
+                return 400, {}
+            if query["grant_type"] == ["refresh_token"]:
+                if body["refresh_token"] not in self.refresh_tokens:
+                    return 400, {}
+                self.refresh_tokens.remove(body["refresh_token"])
+            self.clock += 1
+            self.refresh_tokens.add(f"r{self.clock}")
+            # Jeton presque périmé : chaque appel doit le renouveler.
+            return 200, {"access_token": "a", "refresh_token": f"r{self.clock}", "expires_in": 5, "user": {"email": "moi@exemple.fr"}}
+        if path.endswith("/logout"):
+            return 200, {}
+        if request.headers.get("authorization") != "Bearer a":
+            return 401, {}
+        if request.method == "POST":
+            return 201, [self.put(body["name"], body["data"], body["deleted"])]
+        rows = list(self.documents.values())
+        if "name" in query:
+            names = [name.strip('"') for name in query["name"][0][4:-1].split(",")]
+            rows = [row for row in rows if row["name"] in names]
+        return 200, [{field: row[field] for field in query["select"][0].split(",")} for row in rows]
+
+
+def test_account(browser, url):
+    """Deux téléphones sur le même compte, une coupure, puis une leçon ajoutée par Claude."""
+    supabase = FakeSupabase()
+    comes_back = "document.dispatchEvent(new Event('visibilitychange'))"
+
+    def open_phone():
+        page = open_app(browser, url)
+        page.context.route("https://*.supabase.co/**", supabase.handle)
+        return page
+
+    def sign_in(page, password):
+        page.fill("#account-email", "moi@exemple.fr")
+        page.fill("#account-password", password)
+        page.click("#primary-action")
+
+    first = open_phone()
+    module(first, "services/store.js", "m.addCourse({...%s, id: 'c1', subject: 'boya', glossary: [], hanzi: []})" % json.dumps(PASTED))
+    first.evaluate("async()=>{const m=await import('/js/services/store.js');m.getProgress().xp=70;m.saveProgress()}")
+    first.click('[data-tab="profile"]')
+    first.click('[data-action="sign-in"]')
+    shot(first, "sign-in")
+    sign_in(first, "mauvais")
+    first.wait_for_selector("text=incorrect")
+    sign_in(first, "bon")
+    first.wait_for_selector("text=Connecté : moi@exemple.fr")
+    first.wait_for_timeout(300)
+    assert set(supabase.documents) == {"progress", "c1"} and supabase.documents["progress"]["data"]["xp"] == 70
+    shot(first, "account")
+
+    # Nouveau téléphone, ou navigateur nettoyé : tout revient.
+    second = open_phone()
+    second.click('[data-tab="profile"]')
+    second.click('[data-action="sign-in"]')
+    sign_in(second, "bon")
+    second.wait_for_function("document.querySelector('#xp').textContent === '70'")
+    second.click('[data-tab="path"]')
+    second.wait_for_selector('[data-read="c1"]')
+
+    # Le second avance sans réseau pendant que le premier avance aussi : rien ne se perd.
+    supabase.is_down = True
+    second.evaluate("async()=>{const m=await import('/js/services/store.js');m.getProgress().words['水果']={l:1,d:'2099-01-01',t:5};m.saveProgress()}")
+    second.wait_for_timeout(200)
+    supabase.is_down = False
+    first.evaluate("async()=>{const m=await import('/js/services/store.js');m.getProgress().words['苹果']={l:1,d:'2099-01-01',t:6};m.saveProgress()}")
+    first.wait_for_timeout(300)
+    second.evaluate(comes_back)
+    second.wait_for_timeout(600)
+    assert set(supabase.documents["progress"]["data"]["words"]) == {"水果", "苹果"}, "progression perdue"
+
+    # Claude complète la leçon dans la base : elle change sur le téléphone.
+    lesson = json.loads(json.dumps(supabase.documents["c1"]["data"]))
+    lesson["title"]["fr"] = "Leçon complète"
+    supabase.put("c1", lesson)
+    first.evaluate(comes_back)
+    first.click('[data-tab="path"]')
+    first.wait_for_selector("text=Leçon complète")
+
+    first.click('[data-tab="profile"]')
+    first.click('[data-action="sign-out"]')
+    first.wait_for_selector('[data-action="sign-in"]')
+    assert first.inner_text("#xp") == "70", "la déconnexion ne doit rien effacer"
+    assert not first.errors and not second.errors, first.errors + second.errors
+
+
 def check_update(page, server):
     """Une nouvelle version s'installe toute seule, mais attend la fin de la leçon."""
     old = page.locator('meta[name="version"]').get_attribute("content")
@@ -526,6 +639,8 @@ if __name__ == "__main__":
         extra = [json.loads(pathlib.Path(path).read_text()) for path in sys.argv[2:]]
         test_outside_claude(chromium, address)
         print("OK hors de Claude")
+        test_account(chromium, address)
+        print("OK compte et sauvegarde")
         test_inside_claude(chromium, address, extra)
         print("OK dans Claude")
         if (ROOT / "dist").exists():
