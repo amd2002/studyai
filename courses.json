@@ -1,1 +1,200 @@
-[]
+[
+  {
+    "id": "cours-2026-12-24-avion-en-retard",
+    "subject": "boya",
+    "title": {
+      "zh": "飞机晚点了",
+      "py": "Fēijī wǎndiǎn le",
+      "fr": "L’avion est en retard"
+    },
+    "sentences": [
+      {
+        "zh": "玛丽，是你呀！",
+        "py": "Mǎlì, shì nǐ ya!",
+        "fr": "Mary, c’est toi !"
+      },
+      {
+        "zh": "你一进门，我就看见你了。",
+        "py": "Nǐ yí jìn mén, wǒ jiù kànjiàn nǐ le.",
+        "fr": "Dès que tu es entré, je t’ai vu."
+      },
+      {
+        "zh": "来接人？",
+        "py": "Lái jiē rén?",
+        "fr": "Tu viens chercher quelqu’un ?"
+      },
+      {
+        "zh": "对，来接我姐姐。",
+        "py": "Duì, lái jiē wǒ jiějie.",
+        "fr": "Oui, je viens chercher ma grande sœur."
+      },
+      {
+        "zh": "她坐下午的飞机回北京。",
+        "py": "Tā zuò xiàwǔ de fēijī huí Běijīng.",
+        "fr": "Elle rentre à Pékin par l’avion de l’après-midi."
+      },
+      {
+        "zh": "我刚送我父母回国。",
+        "py": "Wǒ gāng sòng wǒ fùmǔ huí guó.",
+        "fr": "Je viens d’accompagner mes parents, qui rentrent au pays."
+      },
+      {
+        "zh": "你父母来北京了？",
+        "py": "Nǐ fùmǔ lái Běijīng le?",
+        "fr": "Tes parents sont venus à Pékin ?"
+      },
+      {
+        "zh": "对，他们在北京玩儿了三天，今天回国了。",
+        "py": "Duì, tāmen zài Běijīng wánr le sān tiān, jīntiān huí guó le.",
+        "fr": "Oui, ils ont visité Pékin pendant trois jours, et ils sont rentrés au pays aujourd’hui."
+      },
+      {
+        "zh": "你姐姐的航班几点到？",
+        "py": "Nǐ jiějie de hángbān jǐ diǎn dào?",
+        "fr": "À quelle heure arrive le vol de ta sœur ?"
+      },
+      {
+        "zh": "应该是两点半。",
+        "py": "Yīnggāi shì liǎng diǎn bàn.",
+        "fr": "Normalement, à deux heures et demie."
+      },
+      {
+        "zh": "奇怪，都两点五十了，怎么飞机还没到？",
+        "py": "Qíguài, dōu liǎng diǎn wǔshí le, zěnme fēijī hái méi dào?",
+        "fr": "Bizarre, il est déjà deux heures cinquante, pourquoi l’avion n’est-il pas encore arrivé ?"
+      },
+      {
+        "zh": "我去问问。",
+        "py": "Wǒ qù wènwen.",
+        "fr": "Je vais me renseigner."
+      },
+      {
+        "zh": "请问，从泰国来的飞机到了吗？",
+        "py": "Qǐngwèn, cóng Tàiguó lái de fēijī dào le ma?",
+        "fr": "Excusez-moi, l’avion qui vient de Thaïlande est-il arrivé ?"
+      },
+      {
+        "zh": "我查一下儿，还没到。",
+        "py": "Wǒ chá yíxiàr, hái méi dào.",
+        "fr": "Je vérifie… il n’est pas encore arrivé."
+      },
+      {
+        "zh": "这次航班可能要晚点三十分钟。",
+        "py": "Zhè cì hángbān kěnéng yào wǎndiǎn sānshí fēnzhōng.",
+        "fr": "Ce vol aura peut-être trente minutes de retard."
+      }
+    ],
+    "words": [
+      {
+        "zh": "飞机",
+        "py": "fēijī",
+        "fr": "avion"
+      },
+      {
+        "zh": "航班",
+        "py": "hángbān",
+        "fr": "vol (d’avion)"
+      },
+      {
+        "zh": "晚点",
+        "py": "wǎndiǎn",
+        "fr": "avoir du retard"
+      },
+      {
+        "zh": "接",
+        "py": "jiē",
+        "fr": "aller chercher (quelqu’un)"
+      },
+      {
+        "zh": "送",
+        "py": "sòng",
+        "fr": "accompagner (au départ)"
+      },
+      {
+        "zh": "父母",
+        "py": "fùmǔ",
+        "fr": "parents"
+      },
+      {
+        "zh": "回国",
+        "py": "huí guó",
+        "fr": "rentrer au pays"
+      },
+      {
+        "zh": "进门",
+        "py": "jìn mén",
+        "fr": "entrer (par la porte)"
+      },
+      {
+        "zh": "看见",
+        "py": "kànjiàn",
+        "fr": "voir, apercevoir"
+      },
+      {
+        "zh": "刚",
+        "py": "gāng",
+        "fr": "venir juste de"
+      },
+      {
+        "zh": "应该",
+        "py": "yīnggāi",
+        "fr": "devoir, normalement"
+      },
+      {
+        "zh": "奇怪",
+        "py": "qíguài",
+        "fr": "bizarre"
+      },
+      {
+        "zh": "查",
+        "py": "chá",
+        "fr": "vérifier, chercher (une information)"
+      },
+      {
+        "zh": "可能",
+        "py": "kěnéng",
+        "fr": "peut-être"
+      },
+      {
+        "zh": "分钟",
+        "py": "fēnzhōng",
+        "fr": "minute (durée)"
+      },
+      {
+        "zh": "泰国",
+        "py": "Tàiguó",
+        "fr": "Thaïlande"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "一……就……",
+        "py": "yī … jiù …",
+        "fr": "Dès que… : la deuxième action suit tout de suite la première.",
+        "keyword": "就",
+        "sentence": 1
+      },
+      {
+        "pattern": "都……了",
+        "py": "dōu … le",
+        "fr": "Déjà : on trouve qu’il est tard ou que c’est beaucoup.",
+        "keyword": "都",
+        "sentence": 10
+      },
+      {
+        "pattern": "怎么……还没……？",
+        "py": "zěnme … hái méi … ?",
+        "fr": "Comment se fait-il que… pas encore ? 怎么 (zěnme) montre ici la surprise.",
+        "keyword": "怎么",
+        "sentence": 10
+      },
+      {
+        "pattern": "刚……",
+        "py": "gāng …",
+        "fr": "Venir juste de faire : 刚 se place juste avant le verbe.",
+        "keyword": "刚",
+        "sentence": 5
+      }
+    ]
+  }
+]
