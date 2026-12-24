@@ -528,6 +528,16 @@ def test_account(browser, url):
     first.click('[data-tab="path"]')
     first.wait_for_selector("text=Leçon complète")
 
+    # Une nouvelle leçon privée : le bouton la trouve, et ses tracés sont gardés pour écrire sans réseau.
+    fish = {"zh": "鱼", "py": "yú", "fr": "poisson"}
+    private = {**lesson, "id": "privee", "title": {**lesson["title"], "fr": "Leçon privée"}, "words": [*lesson["words"], fish]}
+    private["sentences"] = [*lesson["sentences"], {"zh": "我喜欢吃鱼。", "py": "Wǒ xǐhuan chī yú.", "fr": "J’aime manger du poisson."}]
+    supabase.put("privee", private)
+    first.click('[data-tab="add"]')
+    with first.expect_response(f"**/strokes/{ord('鱼') % 64}.json"):
+        first.click("#primary-action")
+        first.wait_for_selector('[data-read="privee"]')
+
     first.click('[data-tab="profile"]')
     first.click('[data-action="sign-out"]')
     first.wait_for_selector('[data-action="sign-in"]')

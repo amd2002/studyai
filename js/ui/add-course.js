@@ -126,9 +126,12 @@ function openReceiveForm({ onClose, onAdded, onSearch }) {
     content: html`<div class="course-form">
       <p class="prompt">Ajouter un cours</p>
       <ol class="steps">
-        <li>Ouvre une conversation dans l’app Claude.</li>
-        <li>Envoie la photo de ta leçon avec « ajoute ce cours ».</li>
-        <li>Reviens ici et cherche les nouveaux cours.</li>
+        <li>Prends en photo toutes les pages de la leçon.</li>
+        <li>
+          Envoie-les dans ta conversation Claude, avec le nom du livre et « c’est tout pour cette
+          leçon ».
+        </li>
+        <li>Quand Claude te dit que la leçon est prête, cherche-la ici.</li>
       </ol>
       <p class="status" role="status"></p>
       <details>
@@ -150,7 +153,9 @@ function openReceiveForm({ onClose, onAdded, onSearch }) {
     try {
       const count = await onSearch();
       if (count && root.isConnected) close();
-      else status.textContent = 'Pas de nouveau cours. Compte deux minutes après l’envoi.';
+      else
+        status.textContent =
+          'Pas de nouveau cours. Attends que Claude te dise que la leçon est prête.';
     } catch {
       status.textContent = 'Pas de réseau. Tes cours actuels marchent quand même.';
     }

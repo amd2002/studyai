@@ -96,7 +96,7 @@ function showCourse(courseId) {
 const addCourse = () =>
   openAddCourse({
     onClose: refresh,
-    onSearch: receivePublishedCourses,
+    onSearch: searchCourses,
     onAdded: ({ id }) => openCourseReader(id, { onClose: () => showCourse(id) }),
   });
 
@@ -142,16 +142,31 @@ function handleSpeakClick(event) {
   speak(button.dataset.speak).finally(() => button.classList.remove('is-playing'));
 }
 
-/** Hors de Claude : récupère les nouveaux cours et garde leurs tracés pour écrire sans réseau. */
+/** Garde les tracés de tous les cours, publics ou privés, pour écrire sans réseau. */
+const preloadCourseStrokes = () =>
+  preloadStrokes(getCourses().flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
+
+/** Cherche partout : sur le site et sur le compte. @returns {Promise<number>} nouveaux cours */
+async function searchCourses() {
+  const known = new Set(getCourses().map(({ id }) => id));
+  await Promise.all([receivePublishedCourses(), syncAccount()]);
+  const received = getCourses().filter(({ id }) => !known.has(id));
+  if (received.length) toast(receivedMessage(received.length));
+  return received.length;
+}
+
+const receivedMessage = (count) =>
+  count > 1 ? `${count} nouveaux cours reçus.` : 'Nouveau cours reçu.';
+
+/** Hors de Claude : récupère les cours publiés sur le site. */
 async function receivePublishedCourses() {
   const received = receiveCourses(await fetchPublishedCourses());
   if (received.length) {
     selectSubject(received[0].subject);
     refresh();
-    toast(received.length > 1 ? `${received.length} nouveaux cours reçus.` : 'Nouveau cours reçu.');
+    toast(receivedMessage(received.length));
   }
-  preloadStrokes(getCourses().flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
-  return received.length;
+  preloadCourseStrokes();
 }
 
 function start(saved) {
@@ -182,6 +197,7 @@ else start(hot?.data);
 
 /** Hors de Claude, l'app s'installe et marche sans connexion. */
 if (!globalThis.claude) {
+  onChange(preloadCourseStrokes);
   receivePublishedCourses().catch(() => {});
   announceUpdate();
   watchUpdates({

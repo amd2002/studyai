@@ -4,6 +4,7 @@
   z-index: 5;
   display: flex;
   flex-direction: column;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
   background: var(--background);
 }
 .overlay-top {
@@ -44,7 +45,7 @@
 
 .overlay-footer {
   flex: none;
-  padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 18px max(16px, calc(var(--safe-bottom) - 2px));
   border-top: 2px solid var(--line);
   background: var(--card);
 }
@@ -350,7 +351,8 @@
 }
 .gloss li {
   display: grid;
-  grid-template-columns: 4.2em 5.4em 1fr;
+  grid-template-columns: minmax(0, 4.2em) minmax(0, 5.4em) minmax(0, 1.4fr);
+  overflow-wrap: anywhere;
   gap: 8px;
   align-items: baseline;
   padding: 3px 0;
@@ -728,4 +730,19 @@
 }
 .help-words .gloss {
   margin-top: 6px;
+}
+
+/* Téléphone couché : la hauteur manque, on garde la place pour l'exercice. */
+@media (max-height: 480px) {
+  .speech .mascot,
+  .bubble::before {
+    display: none;
+  }
+  .overlay-footer {
+    padding-block: 8px max(8px, calc(var(--safe-bottom) - 8px));
+  }
+  .prompt {
+    margin-bottom: 10px;
+    font-size: 21px;
+  }
 }

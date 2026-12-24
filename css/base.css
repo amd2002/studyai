@@ -24,6 +24,11 @@
   --wrong: light-dark(#a11f0c, #ffb3a0);
   --wrong-soft: light-dark(#ffe3da, #4c2018);
   --column: 600px;
+  /* Marges de l'iPhone : encoche, coins arrondis et trait du bas. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -255,7 +260,7 @@ small {
   pointer-events: none;
   position: fixed;
   left: 50%;
-  top: calc(60px + env(safe-area-inset-top, 0px)); /* Jamais par-dessus les réponses */
+  top: calc(60px + var(--safe-top)); /* Jamais par-dessus les réponses */
   z-index: 9;
   width: max-content;
   max-width: 90vw;

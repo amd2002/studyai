@@ -52,6 +52,8 @@ Un cours court et public peut encore aller à la fin de `courses.json`.
 - Un parcours et un livre par matière (`js/core/subjects.js`). Les mots à revoir restent communs.
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
 - L'app installée se met à jour toute seule.
+- Affichage contrôlé de 320 à 1280 px et téléphone couché, avec les marges de l'iPhone simulées. À confirmer sur son iPhone.
+- « Chercher les nouveaux cours » regarde le site et le compte. Les tracés des leçons privées sont gardés pour écrire sans réseau.
 - Des tests de la logique, et un test complet dans un navigateur.
 
 ### À vérifier avec le propriétaire

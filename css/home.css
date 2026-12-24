@@ -2,6 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
   border-bottom: 2px solid var(--line);
   background: var(--background);
 }
@@ -24,16 +25,19 @@
   height: 28px;
 }
 main {
-  max-width: var(--column);
+  max-width: calc(var(--column) + var(--safe-left) + var(--safe-right));
   margin: auto;
-  padding: 16px 16px 120px;
+  padding: 16px calc(16px + var(--safe-right)) calc(100px + var(--safe-bottom))
+    calc(16px + var(--safe-left));
 }
 
 .tab-bar {
   position: fixed;
   inset: auto 0 0;
   z-index: 4;
-  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  /* Le trait du bas est fin : inutile de laisser toute la marge vide. */
+  padding: 7px calc(8px + var(--safe-right)) max(7px, calc(var(--safe-bottom) - 8px))
+    calc(8px + var(--safe-left));
   border-top: 2px solid var(--line);
   background: var(--background);
 }
@@ -474,8 +478,8 @@ section {
 /* Place réservée au bouton du son que Claude dessine sur téléphone */
 #sound-slot {
   position: fixed;
-  top: 8px;
-  right: 10px;
+  top: calc(8px + var(--safe-top));
+  right: calc(10px + var(--safe-right));
   z-index: 6;
   width: 44px;
   height: 44px;
