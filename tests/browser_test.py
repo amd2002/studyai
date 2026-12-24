@@ -364,6 +364,26 @@ PASTED = {
 }
 
 
+def check_update(page, server):
+    """Une nouvelle version s'installe toute seule, mais attend la fin de la leçon."""
+    old = page.locator('meta[name="version"]').get_attribute("content")
+    built = (ROOT / "dist/index.html").read_text()
+    server.pages = {
+        "/": built.replace(old, "nouvelle"),
+        "/version.json": json.dumps({"page": "nouvelle", "courses": "x"}),
+    }
+    comes_back = "const real = Date.now; Date.now = () => real() + 60000; document.dispatchEvent(new Event('visibilitychange'))"
+    page.click('[data-tab="add"]')
+    with page.expect_response(lambda response: response.url == server.url):
+        page.evaluate(comes_back)
+    page.wait_for_timeout(300)
+    assert page.locator('meta[name="version"]').get_attribute("content") == old, "rechargée trop tôt"
+    page.click("#overlay-close")
+    page.wait_for_selector('meta[name="version"][content="nouvelle"]', state="attached")
+    page.wait_for_selector("text=App mise à jour")
+    page.wait_for_load_state("networkidle")
+
+
 def test_built_site_offline(browser, server, extra_courses):
     """Le site construit : réseau lent la première fois, puis plus de réseau du tout."""
     context = browser.new_context(viewport={"width": 390, "height": 780})
@@ -394,6 +414,7 @@ def test_built_site_offline(browser, server, extra_courses):
     page.wait_for_load_state("networkidle")
 
     unlock(page, "publie2")
+    check_update(page, server)
     context.set_offline(True)
     server.is_down = True
     page.reload()
@@ -416,9 +437,12 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if getattr(self.server, "is_down", False):
             return self.send_error(503)
-        if self.path.split("?")[0] == "/courses.json" and hasattr(self.server, "courses"):
-            body = self.server.courses.encode()
+        path = self.path.split("?")[0]
+        pages = {"/courses.json": getattr(self.server, "courses", None), **getattr(self.server, "pages", {})}
+        if pages.get(path) is not None:
+            body = pages[path].encode()
             self.send_response(200)
+            self.send_header("Content-Type", "text/html" if path == "/" else "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             return self.wfile.write(body)

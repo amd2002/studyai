@@ -1,11 +1,11 @@
 /**
  * L'app s'ouvre depuis le téléphone, sans attendre le réseau.
- * La version suivante est téléchargée en arrière-plan et sert à l'ouverture d'après.
+ * L'app surveille les nouvelles versions et les demande avec `cache: 'reload'` (updates.js).
  */
-const CACHE = 'studyai-chinois-v2';
+const CACHE = 'studyai-chinois-v3';
 const APP = ['./', 'manifest.webmanifest', 'icon.png'];
-/** Les nouveaux cours doivent arriver tout de suite quand il y a du réseau. */
-const NETWORK_FIRST = ['courses.json'];
+/** Ce qui doit être à jour dès qu'il y a du réseau. */
+const NETWORK_FIRST = ['courses.json', 'version.json'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -41,18 +41,15 @@ async function fromNetworkFirst(request) {
 
 async function fromPhoneFirst(event) {
   const cache = await caches.open(CACHE);
-  const isPage = event.request.mode === 'navigate';
-  const request = isPage ? new Request('./') : event.request;
-  const saved = await cache.match(request);
-  if (!saved) return download(request, cache);
-  // Les tracés ne changent jamais : inutile de les télécharger à nouveau.
-  if (isPage) event.waitUntil(download(request, cache).catch(() => {}));
-  return saved;
+  const request = event.request.mode === 'navigate' ? new Request('./') : event.request;
+  return (await cache.match(request)) ?? download(request, cache);
 }
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const isNetworkFirst = NETWORK_FIRST.some((name) => url.pathname.endsWith(`/${name}`));
+  const isNetworkFirst =
+    event.request.cache === 'reload' ||
+    NETWORK_FIRST.some((name) => url.pathname.endsWith(`/${name}`));
   event.respondWith(isNetworkFirst ? fromNetworkFirst(event.request) : fromPhoneFirst(event));
 });

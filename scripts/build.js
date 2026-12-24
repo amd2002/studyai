@@ -3,6 +3,7 @@
  * Sur un réseau lent, un fichier arrive bien plus vite que quarante petits.
  */
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const COPIED = ['manifest.webmanifest', 'sw.js', 'icon.png', 'strokes', 'courses.json'];
@@ -29,6 +30,9 @@ const replaceOnce = (text, pattern, value) => {
   return text.replace(pattern, () => value);
 };
 
+/** Change dès que le contenu change : l'app sait ainsi qu'elle doit se mettre à jour. */
+const fingerprint = (content) => createHash('sha256').update(content).digest('hex').slice(0, 16);
+
 async function buildPage() {
   const source = await readFile('index.html', 'utf8');
   const css = await Promise.all(
@@ -51,5 +55,9 @@ async function buildPage() {
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
-await writeFile('dist/index.html', await buildPage());
+const page = await buildPage();
+const version = { page: fingerprint(page), courses: fingerprint(await readFile('courses.json')) };
+const tag = `<meta name="version" content="${version.page}">`;
+await writeFile('dist/index.html', replaceOnce(page, /<\/title>/, `</title>${tag}`));
+await writeFile('dist/version.json', JSON.stringify(version));
 await Promise.all(COPIED.map((path) => cp(path, `dist/${path}`, { recursive: true })));

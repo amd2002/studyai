@@ -31,6 +31,7 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 - Interface en français. Le chinois s'affiche toujours avec pinyin et traduction, et en plus grand qu'eux.
 - HTML : toujours passer par `html` de `js/ui/html.js`, qui échappe les textes. Jamais de concaténation.
 - Aucune ressource externe (Google Fonts, CDN) : elles sont souvent bloquées en Chine. Tout est dans le dépôt.
+- L'app installée se met à jour toute seule (`js/services/updates.js`, `version.json` écrit par le build), jamais au milieu d'une leçon.
 - L'app doit s'ouvrir et marcher sans réseau (`sw.js`). Limiter le nombre et le poids des requêtes.
 - Jamais de question sur ce qui n'a pas encore été montré. L'ordre est imposé par `missingLesson` (`js/core/path.js`).
 - `courses.json` contient les cours envoyés à l'app installée : on ajoute à la fin, on ne change jamais un `id`. Corriger le contenu d'un cours est possible, l'app le met à jour.

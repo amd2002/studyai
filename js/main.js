@@ -4,9 +4,11 @@ import { LESSON_INFO, missingLesson } from './core/path.js';
 import { MAIN_SUBJECT } from './core/subjects.js';
 import { canListen, initAudio, speak } from './services/audio.js';
 import { toggleEffects } from './services/effects.js';
+import { read, write } from './services/local-storage.js';
 import { selectSubject } from './services/selected-subject.js';
 import { preloadStrokes } from './services/strokes.js';
 import { fetchPublishedCourses } from './services/published-courses.js';
+import { watchUpdates } from './services/updates.js';
 import {
   findCourse,
   getCourses,
@@ -24,7 +26,26 @@ import { toast } from './ui/toast.js';
 
 let activeTab = 'path';
 
-const refresh = () => renderHome(activeTab);
+const UPDATED_KEY = 'studyai-zh-updated';
+let hasUpdate = false;
+
+/** Recharge l'app sur sa nouvelle version, mais jamais au milieu d'une leçon. */
+function applyUpdate() {
+  if (!hasUpdate || !document.getElementById('overlay').hidden) return;
+  write(UPDATED_KEY, 'oui');
+  location.reload();
+}
+
+function announceUpdate() {
+  if (read(UPDATED_KEY) !== 'oui') return;
+  write(UPDATED_KEY, '');
+  toast('App mise à jour.');
+}
+
+function refresh() {
+  renderHome(activeTab);
+  applyUpdate();
+}
 const context = () => ({
   courses: getCourses(),
   progress: getProgress(),
@@ -156,5 +177,13 @@ else start(hot?.data);
 /** Hors de Claude, l'app s'installe et marche sans connexion. */
 if (!globalThis.claude) {
   receivePublishedCourses().catch(() => {});
+  announceUpdate();
+  watchUpdates({
+    onNewCourses: receivePublishedCourses,
+    onPageReady: () => {
+      hasUpdate = true;
+      applyUpdate();
+    },
+  });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
