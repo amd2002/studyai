@@ -1,14 +1,25 @@
 const BASE_XP = 10;
 const PERFECT_BONUS = 5;
+/** Toutes les 5 bonnes réponses de suite, on fête la série. */
+const COMBO_LENGTH = 5;
 
 /** Avancement dans une leçon. Un exercice raté revient à la fin, précédé de sa fiche. */
 export class Session {
-  constructor({ exercises, lessonId = null, dailyStep = null, index = 0, mistakes = 0 }) {
+  constructor({
+    exercises,
+    lessonId = null,
+    dailyStep = null,
+    index = 0,
+    mistakes = 0,
+    streak = 0,
+  }) {
     this.exercises = [...exercises];
     this.lessonId = lessonId;
     this.dailyStep = dailyStep;
     this.index = index;
     this.mistakes = mistakes;
+    /** Bonnes réponses de suite. */
+    this.streak = streak;
     /** @type {boolean | null} null tant que l'exercice n'est pas corrigé */
     this.result = null;
   }
@@ -35,6 +46,11 @@ export class Session {
 
   answer(correct) {
     this.result = correct;
+    this.streak = correct ? this.streak + 1 : 0;
+  }
+
+  get isCombo() {
+    return this.streak > 0 && this.streak % COMBO_LENGTH === 0;
   }
 
   advance() {
@@ -55,7 +71,7 @@ export class Session {
   }
 
   toJSON() {
-    const { exercises, lessonId, dailyStep, index, mistakes } = this;
-    return { exercises, lessonId, dailyStep, index, mistakes };
+    const { exercises, lessonId, dailyStep, index, mistakes, streak } = this;
+    return { exercises, lessonId, dailyStep, index, mistakes, streak };
   }
 }

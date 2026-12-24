@@ -1,4 +1,5 @@
 import { speak } from '../../services/audio.js';
+import { playEffect } from '../../services/effects.js';
 import { html } from '../html.js';
 
 const WRONG_FLASH_MS = 600;
@@ -38,6 +39,7 @@ export const pairs = {
     };
 
     const accept = (buttons) => {
+      playEffect('match');
       buttons.forEach((button) => {
         button.classList.add('is-correct', 'is-matched');
         button.disabled = true;
@@ -47,6 +49,7 @@ export const pairs = {
     };
 
     const reject = (buttons) => {
+      playEffect('failure');
       controls.recordMistake(buttons[0].dataset.word);
       buttons.forEach((button) => {
         button.classList.add('is-wrong');

@@ -3,6 +3,7 @@ import { LESSON_INFO, isChestReady, nextLessonId, pathOf, stepId } from '../core
 import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
 import { uniqueBy } from '../core/random.js';
 import { MAIN_SUBJECT, SUBJECTS } from '../core/subjects.js';
+import { voiceName } from '../services/audio.js';
 import { effectsEnabled } from '../services/effects.js';
 import { getSelectedSubject } from '../services/selected-subject.js';
 import { getCourses, getProgress, getSyncStatus } from '../services/store.js';
@@ -197,6 +198,12 @@ function profileTab(progress) {
     <button class="button-outline is-wide" data-action="effects">
       Effets sonores : ${effectsEnabled() ? 'activés' : 'coupés'}
     </button>
+    ${
+      voiceName() &&
+      html`<button class="button-outline is-wide" data-action="voice">
+        Voix chinoise : ${voiceName()} · changer
+      </button>`
+    }
     <p class="note">Caractères bien écrits de mémoire : ${countAcquired(progress.hz)}</p>
     <p class="note">${SYNC_LABELS[getSyncStatus()]}</p>
     <p class="note">Tracés : Hanzi Writer et Make Me a Hanzi (licence Arphic).</p>`;

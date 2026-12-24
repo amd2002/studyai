@@ -1,4 +1,6 @@
+import { rankChineseVoices, voiceLabel } from '../core/voices.js';
 import { useCapability } from './claude.js';
+import { read, write } from './local-storage.js';
 
 /**
  * Lit le chinois : voix du téléphone si elle existe, sinon voix de Claude.
@@ -11,6 +13,9 @@ const MESSAGES = {
 };
 const GONE = new Set(['not_granted', 'unavailable', 'capability_disabled', 'capability_removed']);
 
+const VOICE_KEY = 'studyai-zh-voice';
+
+let phoneVoices = [];
 let phoneVoice = null;
 let claudeVoice = null;
 /** @type {boolean | null} null : pas de bouton de Claude, le son est libre */
@@ -20,11 +25,20 @@ let lastRequest = 0;
 let callbacks = { onMessage: () => {}, onLost: () => {} };
 
 function findPhoneVoice() {
-  const voices = globalThis.speechSynthesis?.getVoices() ?? [];
-  phoneVoice =
-    voices.find((voice) => /zh[-_]CN/i.test(voice.lang)) ??
-    voices.find((voice) => /^(zh|cmn)/i.test(voice.lang) && !/HK|yue/i.test(voice.lang)) ??
-    phoneVoice; // La liste peut revenir vide un instant : on garde la voix déjà trouvée.
+  const found = rankChineseVoices(globalThis.speechSynthesis?.getVoices() ?? []);
+  if (!found.length) return; // La liste peut revenir vide un instant : on garde la voix déjà trouvée.
+  phoneVoices = found;
+  const chosen = read(VOICE_KEY);
+  phoneVoice = found.find(({ voiceURI }) => voiceURI === chosen) ?? found[0];
+}
+
+/** Nom de la voix du téléphone ; null s'il n'y a pas de choix à faire. */
+export const voiceName = () => (phoneVoices.length > 1 ? voiceLabel(phoneVoice) : null);
+
+export function nextVoice() {
+  if (!phoneVoices.length) return;
+  phoneVoice = phoneVoices[(phoneVoices.indexOf(phoneVoice) + 1) % phoneVoices.length];
+  write(VOICE_KEY, phoneVoice.voiceURI);
 }
 
 /** @param {{ soundSlot: Element, onMessage: (text: string) => void, onLost: () => void }} options */

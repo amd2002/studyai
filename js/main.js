@@ -2,8 +2,8 @@ import { buildDailyPart, dailyPlan } from './core/daily.js';
 import { buildLesson, buildReview } from './core/exercises.js';
 import { LESSON_INFO, missingLesson } from './core/path.js';
 import { MAIN_SUBJECT } from './core/subjects.js';
-import { canListen, initAudio, speak } from './services/audio.js';
-import { toggleEffects } from './services/effects.js';
+import { canListen, initAudio, nextVoice, speak } from './services/audio.js';
+import { playEffect, toggleEffects } from './services/effects.js';
 import { read, write } from './services/local-storage.js';
 import { selectSubject } from './services/selected-subject.js';
 import { preloadStrokes } from './services/strokes.js';
@@ -93,6 +93,9 @@ function showCourse(courseId) {
   document.getElementById(`course-${courseId}`)?.scrollIntoView();
 }
 
+/** « Bonjour, on apprend le chinois ensemble. » */
+const VOICE_SAMPLE = '你好，我们一起学中文。';
+
 const addCourse = () =>
   openAddCourse({
     onClose: refresh,
@@ -112,6 +115,28 @@ function openSubject(id) {
   scrollTo(0, 0);
 }
 
+const HOME_ACTIONS = {
+  daily: openDailyPart,
+  add: addCourse,
+  review: () =>
+    startLesson({ exercises: buildReview(context()), lessonId: null, onClose: refresh }),
+  'sign-in': () => openSignIn({ onClose: refresh }),
+  'sign-out'() {
+    leaveAccount();
+    syncAccount().finally(refresh);
+  },
+  effects() {
+    toggleEffects();
+    playEffect('success');
+    refresh();
+  },
+  voice() {
+    nextVoice();
+    refresh();
+    speak(VOICE_SAMPLE);
+  },
+};
+
 function handleHomeClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
@@ -120,18 +145,7 @@ function handleHomeClick(event) {
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
   else if (subject) openSubject(subject);
-  else if (action === 'daily') openDailyPart();
-  else if (action === 'add') addCourse();
-  else if (action === 'review') {
-    startLesson({ exercises: buildReview(context()), lessonId: null, onClose: refresh });
-  } else if (action === 'sign-in') openSignIn({ onClose: refresh });
-  else if (action === 'sign-out') {
-    leaveAccount();
-    syncAccount().finally(refresh);
-  } else if (action === 'effects') {
-    toggleEffects();
-    refresh();
-  }
+  else HOME_ACTIONS[action]?.();
 }
 
 /** Tous les boutons « Écouter », sur tous les écrans. */
@@ -140,6 +154,11 @@ function handleSpeakClick(event) {
   if (!button) return;
   button.classList.add('is-playing');
   speak(button.dataset.speak).finally(() => button.classList.remove('is-playing'));
+}
+
+/** Un petit clic à chaque carte touchée dans un exercice. */
+function handleCardClick(event) {
+  if (event.target.closest('.card-button, .slot')) playEffect('tap');
 }
 
 /** Garde les tracés de tous les cours, publics ou privés, pour écrire sans réseau. */
@@ -177,6 +196,7 @@ function start(saved) {
     else if (tab) selectTab(tab);
   });
   document.addEventListener('click', handleSpeakClick);
+  document.addEventListener('click', handleCardClick);
 
   onChange(refresh);
   initStore();

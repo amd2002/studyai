@@ -35,6 +35,8 @@ import { toast } from './toast.js';
 const VIEWS = { story, assemble, learn, choice, order, pairs, grammar, write, recall };
 const PRAISE = ['Bien joué', 'Exact', 'C’est ça'];
 const CONFIRM_CLOSE_MS = 4000;
+/** La voix attend la fin du carillon, pour que les deux restent clairs. */
+const VOICE_DELAY_MS = 450;
 
 /** @type {Session | null} */
 let session = null;
@@ -128,6 +130,17 @@ const correction = (reveal, isCorrect) =>
     </div>
     ${!isCorrect && reveal.note && html`<p class="why"><b>Pourquoi ?</b> ${reveal.note}</p>`}`;
 
+function playResult({ result, isCombo, streak }) {
+  if (!result) playEffect('failure');
+  else if (isCombo) playEffect('combo');
+  else playEffect('success', { streak });
+}
+
+const resultTitle = ({ result, isCombo, streak, index }) => {
+  if (!result) return 'Pas encore';
+  return isCombo ? `${streak} bonnes réponses de suite !` : PRAISE[index % PRAISE.length];
+};
+
 function showExercise() {
   const running = session;
   const exercise = running.current;
@@ -149,24 +162,24 @@ function showExercise() {
   const grade = (correct) => {
     if (!isCurrent() || running.result !== null) return;
     running.answer(correct);
-    playEffect(correct ? 'success' : 'failure');
+    playResult(running);
     advance();
   };
 
   const resolve = (correct) => {
     if (!isCurrent() || running.result !== null) return;
     running.answer(correct);
-    playEffect(correct ? 'success' : 'failure');
+    playResult(running);
     const face = root.querySelector('.speech .mascot');
     if (face) face.outerHTML = String(mascot(correct ? 'happy' : 'sad'));
-    const title = correct ? PRAISE[running.index % PRAISE.length] : 'Pas encore';
     showFeedback({
       correct,
-      content: html`<p class="feedback-title">${title}</p>
+      content: html`<p class="feedback-title">${resultTitle(running)}</p>
         ${correction(exercise.reveal, correct)}`,
     });
     setPrimary({ label: 'Continuer', enabled: true });
-    if (!exercise.stimulus?.listen) speak(exercise.reveal.zh);
+    if (exercise.stimulus?.listen) return;
+    setTimeout(() => isCurrent() && speak(exercise.reveal.zh), VOICE_DELAY_MS);
   };
 
   const root = showScreen({
@@ -215,6 +228,7 @@ function showSummary() {
   if (lessonId) completeStep(progress, lessonId);
   if (dailyStep) completeDailyPart(progress, dailyStep, getCourses());
   saveProgress();
+  playEffect('finish');
 
   showScreen({
     content: html`${confetti()}

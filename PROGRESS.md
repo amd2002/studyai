@@ -23,7 +23,7 @@ Dernière mise à jour : 24 décembre 2026.
 | `boya-01`         | Pages 1 à 7 : dialogue, journal, 25 mots, 3 points de grammaire avec leurs exemples, 25 caractères par morceaux, 30 exercices |
 | `boya-01-lecture` | Pages 7 et 8 : texte « 第一次坐飞机 » (Dì yī cì zuò fēijī, Mon premier vol), 7 mots, 7 caractères par morceaux, 9 questions   |
 
-Le cours d'essai `cours-2026-12-24-avion-en-retard` est retiré de son compte (`deleted`), mais reste dans `courses.json` : la tâche programmée « Rappel chinois » lit ce fichier.
+Le cours d'essai `cours-2026-12-24-avion-en-retard` est retiré de son compte (`deleted`) mais reste dans `courses.json`, dont on ne retire rien. La tâche programmée « Rappel chinois » ne lit plus ce fichier : elle envoie une phrase courte et le lien de l'app.
 
 ## Ajouter une leçon
 
@@ -44,6 +44,8 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 - Lecture d'un cours : pinyin et traduction masquables, phrase révélée au toucher, « Tout écouter ».
 - Un parcours et un livre par matière (`js/core/subjects.js`). Les mots à revoir restent communs.
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
+- Voix chinoise du téléphone : la plus naturelle est choisie (`js/core/voices.js`), et on peut en changer dans l'onglet du profil. Les vieilles voix robotiques d'Apple passent en dernier.
+- Sons originaux, fabriqués par le navigateur (`js/services/effects.js`) : clic sur une carte, carillon qui monte avec les bonnes réponses, série de 5, erreur douce, fin de leçon, coffre. Sur la branche `claude/laughing-rubin-4zb0et`, pas encore en ligne.
 - L'app installée se met à jour toute seule.
 - Affichage contrôlé de 320 à 1280 px et téléphone couché, avec les marges de l'iPhone simulées. À confirmer sur son iPhone.
 - « Chercher les nouveaux cours » regarde le site et le compte. Les tracés des leçons privées sont gardés pour écrire sans réseau.
@@ -51,6 +53,7 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 
 ### À vérifier avec le propriétaire
 
+- Les nouveaux sons, et la voix choisie sur son iPhone. Si aucune voix ne lui plaît : proposer des voix enregistrées, rangées avec les leçons privées.
 - La durée d'une séance : la raccourcir si elle dépasse 20 minutes.
 - La méthode d'écriture par morceaux, et le tracé au doigt.
 - La vitesse de la sauvegarde depuis Guangzhou, avec et sans VPN.

@@ -22,7 +22,7 @@ export function openChest(courseId, chestKey, { onClose }) {
   completeStep(progress, id);
   addXp(progress, CHEST_XP);
   saveProgress();
-  playEffect('success');
+  playEffect('chest');
 
   const close = () => {
     hideOverlay();
