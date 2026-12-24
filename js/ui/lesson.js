@@ -1,14 +1,16 @@
+import { completeDailyPart } from '../core/daily.js';
 import { addXp, completeStep, review } from '../core/progress.js';
 import { Session } from '../core/session.js';
 import { isSoundWaiting, speak, stop } from '../services/audio.js';
 import { playEffect } from '../services/effects.js';
-import { getProgress, saveLocally, saveProgress } from '../services/store.js';
+import { getCourses, getProgress, saveLocally, saveProgress } from '../services/store.js';
 import { confetti, entry } from './components.js';
 import { choice } from './exercises/choice.js';
 import { grammar } from './exercises/grammar.js';
 import { learn } from './exercises/learn.js';
 import { order } from './exercises/order.js';
 import { pairs } from './exercises/pairs.js';
+import { recall } from './exercises/recall.js';
 import { write } from './exercises/write.js';
 import { html } from './html.js';
 import { mascot } from './mascot.js';
@@ -20,7 +22,7 @@ import { toast } from './toast.js';
  * Déroulé d'une leçon. Chaque type d'exercice a son module { action, render, mount }.
  * Pour en ajouter un : créer le module, puis l'inscrire ici.
  */
-const VIEWS = { learn, choice, order, pairs, grammar, write };
+const VIEWS = { learn, choice, order, pairs, grammar, write, recall };
 const PRAISE = ['Bien joué', 'Exact', 'C’est ça'];
 const CONFIRM_CLOSE_MS = 4000;
 
@@ -39,9 +41,10 @@ export function refreshExercise() {
   if (session && !session.isFinished && session.result === null) showExercise();
 }
 
-export function startLesson({ exercises, lessonId, onClose }) {
+/** `lessonId` : leçon du parcours. `dailyStep` : étape de la séance du jour. */
+export function startLesson({ exercises, lessonId, dailyStep, onClose }) {
   if (isSoundWaiting()) toast('Pour écouter le chinois, active le son en haut à droite.');
-  runSession(new Session({ exercises, lessonId }), onClose);
+  runSession(new Session({ exercises, lessonId, dailyStep }), onClose);
 }
 
 export function resumeLesson(saved, onClose) {
@@ -88,6 +91,7 @@ function recordAnswer(collection, key, correct) {
 function recordResult(exercise, correct) {
   if (exercise.isRetry) return;
   if (exercise.practises) recordAnswer('words', exercise.practises, correct);
+  if (exercise.understands) recordAnswer('phrases', exercise.understands, correct);
   if (exercise.kind === 'write' && !exercise.withModel) recordAnswer('hz', exercise.char, correct);
 }
 
@@ -105,6 +109,14 @@ function showExercise() {
     saveLocally();
     if (running.isFinished) showSummary();
     else showExercise();
+  };
+
+  /** L'élève s'est noté lui-même : pas de correction à montrer. */
+  const grade = (correct) => {
+    if (!isCurrent() || running.result !== null) return;
+    running.answer(correct);
+    playEffect(correct ? 'success' : 'failure');
+    advance();
   };
 
   const resolve = (correct) => {
@@ -133,19 +145,24 @@ function showExercise() {
     content: html`${contextNote(exercise)} ${heading(exercise)} ${view.render(exercise)}`,
     progress: running.ratio,
     action: view.action,
-    onPrimary: () => (check && running.result === null ? resolve(check()) : advance()),
+    onPrimary: () => {
+      if (!check || running.result !== null) return advance();
+      const correct = check();
+      return correct === null ? undefined : resolve(correct);
+    },
     onClose: requestClose,
   });
   setPrimary({ enabled: false });
 
   view.mount(root, exercise, {
-    /** Active le bouton ; `checkAnswer` corrige, ou null s'il n'y a rien à corriger. */
+    /** Active le bouton. `checkAnswer` : null s'il n'y a rien à corriger ; elle rend null si la note vient après. */
     ready(checkAnswer) {
       check = checkAnswer;
       setPrimary({ enabled: true });
     },
     notReady: () => setPrimary({ enabled: false }),
     resolve,
+    grade,
     redraw: showExercise,
     recordMistake: (word) => recordAnswer('words', word, false),
     skip(message) {
@@ -163,17 +180,18 @@ function resultLabel({ mistakes, hasQuestions }) {
 }
 
 function showSummary() {
-  const { xp, lessonId } = session;
+  const { xp, lessonId, dailyStep } = session;
   const progress = getProgress();
   addXp(progress, xp);
   if (lessonId) completeStep(progress, lessonId);
+  if (dailyStep) completeDailyPart(progress, dailyStep, getCourses());
   saveProgress();
 
   showScreen({
     content: html`${confetti()}
       <div class="celebration">
         ${mascot('happy')}
-        <h2>Leçon terminée</h2>
+        <h2>${dailyStep ? 'Étape terminée' : 'Leçon terminée'}</h2>
         <p>+${xp} XP · ${resultLabel(session)}</p>
         <p>${streakLabel(progress)}</p>
       </div>`,

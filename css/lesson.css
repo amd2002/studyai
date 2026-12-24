@@ -428,3 +428,21 @@
 .hides-pinyin .reading-sentence:not(.is-revealed) .gloss {
   display: none;
 }
+
+/* Se rappeler, lire sans pinyin */
+.recall-meaning {
+  font-size: 26px;
+  font-weight: 900;
+}
+.recall-grades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.recall-grades .is-known {
+  border-color: var(--teal);
+  color: var(--correct);
+}
+.without-pinyin small {
+  visibility: hidden;
+}

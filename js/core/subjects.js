@@ -50,5 +50,8 @@ export const SUBJECTS = [
   },
 ];
 
+/** Le livre à maîtriser à fond : la séance du jour porte sur lui. */
+export const MAIN_SUBJECT = 'boya';
+
 /** Un cours ancien ou mal rempli n'a pas de matière connue : il va dans la première. */
 export const findSubject = (id) => SUBJECTS.find((subject) => subject.id === id) ?? SUBJECTS[0];

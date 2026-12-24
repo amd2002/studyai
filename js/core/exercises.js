@@ -23,7 +23,7 @@ const MAX_WORDS_TO_ORDER = 12;
 const EXTRA_CHIPS = 3;
 const OLD_WORDS_PER_LESSON = 2;
 const REVIEW_LENGTH = 12;
-const CHARACTERS_PER_LESSON = 5;
+export const CHARACTERS_PER_LESSON = 5;
 const LEVEL_WITHOUT_MODEL = 2;
 
 /* ---------- Briques ---------- */
@@ -48,7 +48,7 @@ function wordOptions(word, course, { courses, knownWords = [] }) {
 
 /* Les fiches « learn » montrent, sans rien demander. */
 
-const teachSentence = (sentence, course, label) => ({
+export const teachSentence = (sentence, course, label) => ({
   kind: 'learn',
   label,
   item: sentence,
@@ -94,7 +94,7 @@ const hearWord = (word, course, context) => ({
   stimulus: { listen: word },
 });
 
-const sentenceToFrench = (sentence, course) =>
+export const sentenceToFrench = (sentence, course) =>
   choice({
     prompt: 'Que veut dire cette phrase ?',
     stimulus: { sentence },
@@ -102,15 +102,34 @@ const sentenceToFrench = (sentence, course) =>
     optionsIn: 'fr',
     answer: sentence.zh,
     reveal: sentence,
+    understands: sentence.zh,
+    refresher: teachSentence(sentence, course, 'On relit cette phrase'),
   });
 
-const hearSentence = (sentence, course) => ({
+/** Lire vraiment : le pinyin est caché, un bouton le montre. */
+export const readWithoutPinyin = (sentence, course) => ({
+  ...sentenceToFrench(sentence, course),
+  prompt: 'Lis sans le pinyin. Que veut dire la phrase ?',
+  stimulus: { sentence, hidesPinyin: true },
+});
+
+/** Chercher la réponse dans sa tête, la voir, puis dire si on savait. `from` : ce qui est montré. */
+export const recallWord = (word, course, from) => ({
+  kind: 'recall',
+  prompt: from === 'fr' ? 'Dis ce mot en chinois, de mémoire' : 'Lis ce mot et donne son sens',
+  from,
+  reveal: word,
+  practises: word.zh,
+  refresher: teachWord(word, course),
+});
+
+export const hearSentence = (sentence, course) => ({
   ...sentenceToFrench(sentence, course),
   prompt: 'Écoute. Que veut dire la phrase ?',
   stimulus: { listen: sentence },
 });
 
-function orderSentence(sentence, course, { listen = false } = {}) {
+export function orderSentence(sentence, course, { listen = false } = {}) {
   const words = wordsOf(sentence);
   const used = new Set(words.map((word) => word.zh));
   const others = uniqueBy(shuffle(course.sentences.flatMap(wordsOf)), (word) => word.zh);
@@ -159,7 +178,7 @@ function matchPairs(words) {
   };
 }
 
-const writeCharacter = (char, word, withModel) => ({
+export const writeCharacter = (char, word, withModel) => ({
   kind: 'write',
   prompt: withModel ? 'Repasse sur le caractère' : 'Écris-le de mémoire',
   char,
@@ -167,7 +186,7 @@ const writeCharacter = (char, word, withModel) => ({
   reveal: word,
 });
 
-const isShort = (sentence) => wordsOf(sentence).length <= MAX_WORDS_TO_ORDER;
+export const isShort = (sentence) => wordsOf(sentence).length <= MAX_WORDS_TO_ORDER;
 
 /** Alterne les façons de travailler un mot, pour varier la leçon. */
 function wordExercise(word, course, context, index) {
@@ -175,7 +194,7 @@ function wordExercise(word, course, context, index) {
   return types[index % types.length](word, course, context);
 }
 
-const compact = (list) => list.filter(Boolean);
+export const compact = (list) => list.filter(Boolean);
 
 /* ---------- Leçons ---------- */
 
@@ -185,7 +204,7 @@ const discoverLesson = (course) =>
   );
 
 /** Groupes de taille proche, pour ne pas finir sur un mot tout seul. */
-function splitEvenly(items, size) {
+export function splitEvenly(items, size) {
   const count = Math.max(1, Math.round(items.length / size));
   return Array.from({ length: count }, (_, i) =>
     items.slice(
@@ -196,9 +215,8 @@ function splitEvenly(items, size) {
 }
 
 /** Quelques mots montrés, puis demandés aussitôt ; à la fin, on mélange tout. */
-function wordsLesson(course, start, end, context) {
-  const words = course.words.slice(start, end);
-  const knownWords = course.words.slice(0, start);
+export function wordsLesson(words, alreadyKnown, course, context) {
+  const knownWords = [...alreadyKnown];
   const teach = (word) =>
     teachWord(word, course, `Nouveau mot · ${words.indexOf(word) + 1} sur ${words.length}`);
 
@@ -248,22 +266,21 @@ function keywordOption(point, course) {
   return { zh: point.keyword, py: syllables.join(' '), fr: point.fr };
 }
 
-function grammarLesson(course, { courses }) {
-  const keywords = courses.flatMap((c) => c.grammar.map((point) => keywordOption(point, c)));
-  const points = course.grammar.flatMap((point) => {
-    const sentence = course.sentences[point.sentence];
-    const card = { kind: 'grammar', point, sentence };
-    return compact([
-      card,
-      fillGap(
-        sentence,
-        point.keyword,
-        optionsFor(keywordOption(point, course), keywords, course.words),
-        { refresher: card },
-      ),
-      isShort(sentence) ? orderSentence(sentence, course) : sentenceToFrench(sentence, course),
-    ]);
-  });
+/** La règle avec un exemple, puis deux exercices sur cet exemple. */
+export function grammarPoint(point, course, { courses }) {
+  const keywords = courses.flatMap((c) => c.grammar.map((other) => keywordOption(other, c)));
+  const sentence = course.sentences[point.sentence];
+  const card = { kind: 'grammar', point, sentence };
+  const options = optionsFor(keywordOption(point, course), keywords, course.words);
+  return compact([
+    card,
+    fillGap(sentence, point.keyword, options, { refresher: card }),
+    isShort(sentence) ? orderSentence(sentence, course) : sentenceToFrench(sentence, course),
+  ]);
+}
+
+function grammarLesson(course, context) {
+  const points = course.grammar.flatMap((point) => grammarPoint(point, course, context));
   const practice = draw(course.sentences.filter(isShort), 3);
   return [...points, ...practice.map((sentence) => orderSentence(sentence, course))];
 }
@@ -289,14 +306,20 @@ const summaryLesson = (course, context) =>
     ]),
   );
 
-/** Chaque caractère est tracé avec le modèle, puis redemandé de mémoire un peu plus tard. */
-function writingLesson(course, { progress }) {
+/** @returns {Map<string, Entry>} chaque caractère, avec le premier mot où il apparaît */
+export function charactersOf(words) {
   const wordByChar = new Map();
-  for (const word of course.words) {
+  for (const word of words) {
     for (const char of word.zh) {
       if (isHan(char) && !wordByChar.has(char)) wordByChar.set(char, word);
     }
   }
+  return wordByChar;
+}
+
+/** Chaque caractère est tracé avec le modèle, puis redemandé de mémoire un peu plus tard. */
+export function writingLesson(words, { progress }, count = CHARACTERS_PER_LESSON) {
+  const wordByChar = charactersOf(words);
   const priority = (char) => {
     const memory = progress.hz[char];
     if (!memory) return 1;
@@ -304,7 +327,7 @@ function writingLesson(course, { progress }) {
   };
   const chars = shuffle([...wordByChar.keys()])
     .sort((a, b) => priority(a) - priority(b))
-    .slice(0, CHARACTERS_PER_LESSON);
+    .slice(0, count);
 
   const write = (char, withModel) => writeCharacter(char, wordByChar.get(char), withModel);
   const exercises = chars.flatMap((char, i) =>
@@ -352,9 +375,17 @@ export function buildLesson(course, number, context) {
     case LESSON.DISCOVER:
       return discoverLesson(course);
     case LESSON.WORDS_1:
-      return withOldWords(wordsLesson(course, 0, half, context), course, context);
+      return withOldWords(
+        wordsLesson(course.words.slice(0, half), [], course, context),
+        course,
+        context,
+      );
     case LESSON.WORDS_2:
-      return withOldWords(wordsLesson(course, half, undefined, context), course, context);
+      return withOldWords(
+        wordsLesson(course.words.slice(half), course.words.slice(0, half), course, context),
+        course,
+        context,
+      );
     case LESSON.SENTENCES:
       return withOldWords(sentencesLesson(course), course, context);
     case LESSON.GRAMMAR:
@@ -364,7 +395,7 @@ export function buildLesson(course, number, context) {
     case LESSON.SUMMARY:
       return withOldWords(summaryLesson(course, context), course, context);
     case LESSON.WRITING:
-      return writingLesson(course, context);
+      return writingLesson(course.words, context);
     default:
       throw new Error(`Leçon inconnue : ${number}`);
   }

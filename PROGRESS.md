@@ -28,6 +28,7 @@ L'app le reçoit à l'ouverture, ou avec le bouton « Chercher les nouveaux cour
 ### Fait
 
 - Parcours vide au départ. On ajoute un cours en photo (appareil ou galerie) ou en texte, et Claude crée les leçons avec l'abonnement.
+- Séance du jour sur le livre Boya, la priorité du propriétaire : lire, écrire et comprendre à fond (`js/core/daily.js`). Quatre étapes : se rappeler, apprendre, comprendre, écrire. Une leçon est découpée en portions de 5 phrases, une par jour, et la suivante attend que tous les caractères aient été écrits. Pas d'exercice de prononciation : écarté.
 - Par cours : 8 leçons et 2 coffres. On apprend avant d'être interrogé : « Découvrir » montre le texte avec le mot à mot, puis chaque leçon de mots montre 3 mots avant de les demander. Les leçons s'ouvrent dans l'ordre.
 - Une erreur : la fiche revient, puis la question. Ensuite, répétition espacée.
 - Sauvegarde sur le compte Claude, reçue en direct par les autres appareils, réessayée après une coupure.

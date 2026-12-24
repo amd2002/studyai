@@ -1,5 +1,7 @@
+import { buildDailyPart, dailyPlan } from './core/daily.js';
 import { buildLesson, buildReview } from './core/exercises.js';
 import { LESSON_INFO, missingLesson } from './core/path.js';
+import { MAIN_SUBJECT } from './core/subjects.js';
 import { canListen, initAudio, speak } from './services/audio.js';
 import { toggleEffects } from './services/effects.js';
 import { selectSubject } from './services/selected-subject.js';
@@ -29,6 +31,18 @@ const context = () => ({
   canListen: canListen(),
 });
 
+const preloadCharacters = (exercises) =>
+  preloadStrokes(exercises.filter(({ kind }) => kind === 'write').map(({ char }) => char));
+
+function openDailyPart() {
+  const book = getCourses().filter(({ subject }) => subject === MAIN_SUBJECT);
+  const bookContext = { ...context(), courses: book };
+  const { next } = dailyPlan(bookContext);
+  const exercises = buildDailyPart(next, bookContext);
+  preloadCharacters(exercises);
+  startLesson({ exercises, dailyStep: next, onClose: refresh });
+}
+
 function openLesson(lessonId) {
   const separator = lessonId.lastIndexOf('-');
   const course = findCourse(lessonId.slice(0, separator));
@@ -41,7 +55,7 @@ function openLesson(lessonId) {
     return;
   }
   const exercises = buildLesson(course, number, context());
-  preloadStrokes(exercises.filter(({ kind }) => kind === 'write').map(({ char }) => char));
+  preloadCharacters(exercises);
   startLesson({
     exercises,
     lessonId,
@@ -83,6 +97,7 @@ function handleHomeClick(event) {
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
   else if (subject) openSubject(subject);
+  else if (action === 'daily') openDailyPart();
   else if (action === 'add') addCourse();
   else if (action === 'review') {
     startLesson({ exercises: buildReview(context()), lessonId: null, onClose: refresh });

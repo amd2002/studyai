@@ -62,6 +62,10 @@ SOLVE = """async (mistakes) => {
     } else if (e.kind === 'pairs') {
       for (const w of e.left) for (const side of ['left', 'right']) $(`[data-side="${side}"][data-word="${w.zh}"]`).click();
     } else if (e.kind === 'write') { $('[data-action="help"]').click(); if (e.withModel) return 'write'; }
+    if (e.kind === 'recall') {
+      next(); const miss = !e.isRetry && wrong < mistakes; if (miss) wrong++;
+      $(`[data-grade="${!miss}"]`).click(); continue;
+    }
     if ($('#primary-action').disabled) throw new Error('bloqué : ' + e.kind);
     next();
   }
@@ -108,6 +112,28 @@ def play_course(page, course, mistakes=0):
     for lesson in (7, 0, 1, 2, 3, 4, 5):
         page.click(f'[data-lesson="{course}-{lesson}"]')
         assert page.evaluate(SOLVE, min(mistakes, lesson % 3)) == "ok"
+
+
+def play_daily(page):
+    """Fait la séance du jour, puis celle du lendemain, qui commence par se rappeler."""
+    page.click('[data-subject="boya"]')
+    shot(page, "daily")
+    for _ in range(2):
+        page.click('[data-action="daily"]')
+        assert page.evaluate(SOLVE, 1) == "ok"
+    page.click('[data-action="daily"]')
+    while page.locator(".celebration").count() == 0:
+        draw(page)
+    page.click("#primary-action")
+    assert page.locator("text=Une séance de plus").count() == 1
+    shot(page, "daily-done")
+    page.evaluate("""async () => { const p = (await import('/js/services/store.js')).getProgress();
+      p.daily = {}; Object.values(p.words).forEach((m) => { m.d = '2020-01-01'; }); }""")
+    page.click('[data-tab="profile"]')
+    page.click('[data-tab="path"]')
+    page.click('[data-action="daily"]')
+    shot(page, "recall")
+    assert page.evaluate(SOLVE, 1) == "ok"
 
 
 def play_writing(page, course, shot=lambda: None):
@@ -181,8 +207,9 @@ def test_inside_claude(browser, url, extra_courses):
     # On apprend avant d'être interrogé.
     page.click(f'[data-lesson="{course}-4"]')
     assert "Découvrir" in page.inner_text("#toast") and page.locator("#overlay").is_hidden()
-    page.evaluate("""async (course) => { const {getProgress} = await import('/js/services/store.js');
-      for (const lesson of [7, 0, 1]) getProgress().done[`${course}-${lesson}`] = 1; }""", course)
+
+    # La séance du jour apprend tout ce petit cours, donc elle ouvre ses autres leçons.
+    play_daily(page)
 
     # Le son de Claude est coupé au départ : pinyin affiché, puis écoute une fois activé.
     page.click(f'[data-lesson="{course}-4"]')

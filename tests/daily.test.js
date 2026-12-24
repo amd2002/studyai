@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  buildDailyPart,
+  completeDailyPart,
+  courseUpTo,
+  dailyPlan,
+  learntPortions,
+  mastery,
+  portionCount,
+} from '../js/core/daily.js';
+import { LESSON, missingLesson } from '../js/core/path.js';
+import { emptyProgress, review } from '../js/core/progress.js';
+import { SAMPLE_COURSES } from './fixtures/courses.js';
+
+const TODAY = '2026-12-24';
+const TOMORROW = '2026-12-25';
+const [course] = SAMPLE_COURSES;
+const contextFor = (progress, courses = [course]) => ({ courses, progress, canListen: true });
+
+function finishPart(context, today = TODAY) {
+  const { next } = dailyPlan(context, today);
+  const exercises = buildDailyPart(next, context);
+  completeDailyPart(context.progress, next, context.courses);
+  return { part: next.part, exercises };
+}
+
+test('sans cours, pas de séance', () => {
+  assert.equal(dailyPlan(contextFor(emptyProgress(), []), TODAY), null);
+});
+
+test('le premier jour commence par apprendre, puis comprendre et écrire', () => {
+  const context = contextFor(emptyProgress());
+  const parts = [1, 2, 3].map(() => finishPart(context).part);
+  assert.deepEqual(parts, ['learn', 'understand', 'write']);
+  assert.equal(dailyPlan(context, TODAY).isResting, true);
+  assert.equal(learntPortions(context.progress, course), 1);
+  assert.equal(dailyPlan(context, TOMORROW).day, 2);
+});
+
+test('les portions réunies redonnent tout le cours', () => {
+  for (const sample of SAMPLE_COURSES) {
+    const whole = courseUpTo(sample, portionCount(sample));
+    assert.deepEqual(whole, sample);
+  }
+});
+
+test('chaque étape n’interroge que sur ce qui a été montré', () => {
+  for (const sample of SAMPLE_COURSES) {
+    const context = contextFor(emptyProgress(), [sample]);
+    for (let day = 1; day <= portionCount(sample); day++) {
+      const known = courseUpTo(sample, day);
+      const shown = [
+        ...known.words,
+        ...known.sentences,
+        ...known.grammar.map((g) => ({ zh: g.keyword })),
+      ];
+      const isShown = ({ zh }) => shown.some((entry) => entry.zh === zh);
+      const today = `2027-01-${String(day).padStart(2, '0')}`;
+      for (const { part, exercises } of [1, 2, 3].map(() => finishPart(context, today))) {
+        assert.ok(exercises.length > 0, part);
+        for (const { options = [] } of exercises) {
+          assert.ok(options.every(isShown), `${sample.id}, jour ${day}, ${part}`);
+        }
+      }
+    }
+  }
+});
+
+test('le lendemain commence par ce qui est à revoir, sans choix proposés pour les mots', () => {
+  const context = contextFor(emptyProgress());
+  finishPart(context);
+  const { words } = courseUpTo(course, 1);
+  const yesterday = new Date(2026, 11, 24, 12);
+  context.progress.words[words[0].zh] = review(undefined, true, yesterday);
+  const { part, exercises } = finishPart(context, TOMORROW);
+  assert.equal(part, 'recall');
+  assert.deepEqual(
+    exercises.map(({ kind, practises }) => [kind, practises]),
+    [['recall', words[0].zh]],
+  );
+});
+
+test('un cours appris en entier ouvre ses leçons, et la séance fait relire', () => {
+  const context = contextFor(emptyProgress());
+  for (let day = 1; day <= portionCount(course); day++) {
+    for (let i = 0; i < 3; i++) finishPart(context, `2027-01-0${day}`);
+  }
+  assert.equal(missingLesson(context.progress, course.id, LESSON.SUMMARY), null);
+  const plan = dailyPlan(context, '2027-02-01');
+  assert.equal(plan.isNew, false);
+  assert.ok(buildDailyPart(plan.next, context).every(({ kind }) => kind !== 'learn'));
+});
+
+test('la maîtrise demande plusieurs réussites', () => {
+  const progress = emptyProgress();
+  assert.deepEqual(mastery(progress, course), { read: 0, understand: 0, write: 0 });
+  for (const { zh } of course.words) progress.words[zh] = { l: 1, d: TODAY, t: 0 };
+  assert.ok(Math.abs(mastery(progress, course).read - 1 / 3) < 1e-9);
+  for (const { zh } of course.words) progress.words[zh] = { l: 5, d: TODAY, t: 0 };
+  assert.equal(mastery(progress, course).read, 1);
+});
+
+test('la leçon suivante attend que tous les caractères aient été écrits', () => {
+  const context = contextFor(emptyProgress(), SAMPLE_COURSES.slice(0, 2));
+  const { progress } = context;
+  progress.learnt[course.id] = portionCount(course);
+  assert.deepEqual(
+    [dailyPlan(context, TODAY).course.id, dailyPlan(context, TODAY).isNew],
+    [course.id, false],
+  );
+  for (const char of course.words.map(({ zh }) => zh).join(''))
+    progress.hz[char] = { l: 1, d: TOMORROW, t: 0 };
+  assert.equal(dailyPlan(context, TODAY).course.id, SAMPLE_COURSES[1].id);
+});

@@ -83,6 +83,95 @@ main {
   --theme-dark: #784100;
 }
 
+/* Séance du jour */
+.daily {
+  margin-bottom: 22px;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-bottom-width: 6px;
+  border-radius: 20px;
+  background: var(--card);
+  line-height: 1.35;
+}
+.daily h2 {
+  margin-bottom: 4px;
+  font-size: 23px;
+  font-weight: 900;
+}
+.daily-course {
+  color: var(--soft);
+  font-family: system-ui, Roboto, sans-serif;
+}
+.daily-course span {
+  margin-right: 4px;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+}
+.daily ul {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.daily-part {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 2px solid var(--line);
+}
+.daily-part i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--idle);
+  color: var(--soft);
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 700;
+}
+.daily-part b {
+  display: block;
+  font-weight: 900;
+}
+.daily-part span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.daily-part.is-done i {
+  background: var(--gold);
+  color: #5a3500;
+}
+.daily-part.is-next i {
+  background: var(--red);
+  color: #fff;
+}
+.daily-rest {
+  margin: 12px 0;
+  font-weight: 800;
+}
+.skills {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+.skill {
+  display: grid;
+  grid-template-columns: 6.4em 1fr 3.2em;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+}
+.skill .progress {
+  height: 12px;
+}
+.skill b {
+  text-align: right;
+}
+
 /* Matières */
 .subjects {
   display: grid;

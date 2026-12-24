@@ -2,11 +2,12 @@ import { dayKey } from '../core/dates.js';
 import { LESSON_INFO, PATH, isChestReady, nextLessonId, stepId } from '../core/path.js';
 import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
 import { uniqueBy } from '../core/random.js';
-import { SUBJECTS } from '../core/subjects.js';
+import { MAIN_SUBJECT, SUBJECTS } from '../core/subjects.js';
 import { effectsEnabled } from '../services/effects.js';
 import { getSelectedSubject } from '../services/selected-subject.js';
 import { getCourses, getProgress, getSyncStatus } from '../services/store.js';
 import { entry, speechBubble } from './components.js';
+import { dailyCard } from './daily.js';
 import { html } from './html.js';
 import { TAB_ICONS, bookIcon, chestIcon } from './icons.js';
 import { streakUnit } from './labels.js';
@@ -115,7 +116,9 @@ function pathTab(progress) {
   const selected = getSelectedSubject();
   const courses = getCourses().filter((course) => course.subject === selected.id);
   const nextId = nextLessonId(progress, courses);
-  return html`<nav class="subjects" aria-label="Matières">
+  const book = getCourses().filter((course) => course.subject === MAIN_SUBJECT);
+  return html`${dailyCard({ courses: book, progress })}
+    <nav class="subjects" aria-label="Matières">
       ${SUBJECTS.map((subject) => subjectButton(subject, subject === selected))}
     </nav>
     ${subjectBook(selected)}

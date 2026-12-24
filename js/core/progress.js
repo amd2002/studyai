@@ -10,6 +10,9 @@ import { dayKey } from './dates.js';
  * @property {Record<string, number>} done   nombre de fois que chaque étape a été finie
  * @property {Record<string, Memory>} words  mots, en lecture et en écoute
  * @property {Record<string, Memory>} hz     caractères écrits de mémoire
+ * @property {Record<string, Memory>} phrases  phrases comprises à la lecture ou à l'écoute
+ * @property {Record<string, number>} learnt  par cours, nombre de portions apprises (`daily.js`)
+ * @property {Record<string, number>} daily   par jour, nombre d'étapes de la séance finies
  */
 
 /** Jours avant la prochaine révision, selon le niveau. */
@@ -19,7 +22,16 @@ export const DAILY_GOAL = 30;
 const LEVELS_LOST_ON_MISTAKE = 2;
 
 /** @returns {Progress} */
-export const emptyProgress = () => ({ xp: 0, days: {}, done: {}, words: {}, hz: {} });
+export const emptyProgress = () => ({
+  xp: 0,
+  days: {},
+  done: {},
+  words: {},
+  hz: {},
+  phrases: {},
+  learnt: {},
+  daily: {},
+});
 
 /**
  * Nouvel état d'un élément après une réponse.
@@ -84,4 +96,7 @@ export const mergeProgress = (a, b) => ({
   done: mergeMax(a.done, b.done),
   words: mergeLatest(a.words, b.words),
   hz: mergeLatest(a.hz, b.hz),
+  phrases: mergeLatest(a.phrases, b.phrases),
+  learnt: mergeMax(a.learnt, b.learnt),
+  daily: mergeMax(a.daily, b.daily),
 });

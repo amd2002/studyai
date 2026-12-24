@@ -14,7 +14,12 @@ const listening = (item) =>
     : html`<p class="pinyin">Son coupé : lis le pinyin</p>
         <p class="zh zh-small">${item.py}</p>`;
 
-export function renderStimulus({ word, sentence, gap, fr, listen }) {
+/** Le pinyin reste à portée de main, mais il faut le demander. */
+const hiddenPinyin = (sentence) =>
+  html`<div class="without-pinyin">${annotatedSentence(sentence)}</div>
+    <button class="button-link" data-action="show-pinyin">Voir le pinyin</button>`;
+
+export function renderStimulus({ word, sentence, gap, fr, listen, hidesPinyin }) {
   if (!word && !sentence && !fr && !listen) return null;
   return speechBubble(
     html` ${listen && listening(listen)}
@@ -24,11 +29,16 @@ export function renderStimulus({ word, sentence, gap, fr, listen }) {
         <p class="pinyin">${word.py}</p>
         ${listenButton(word.zh)}`
     }
-    ${sentence && annotatedSentence(sentence, gap)} ${fr && html`<p>${fr}</p>`}`,
+    ${sentence && (hidesPinyin ? hiddenPinyin(sentence) : annotatedSentence(sentence, gap))}
+    ${fr && html`<p>${fr}</p>`}`,
   );
 }
 
 export function mountStimulus(root, { listen }, { redraw }) {
+  root.querySelector('[data-action="show-pinyin"]')?.addEventListener('click', ({ target }) => {
+    root.querySelector('.without-pinyin').classList.remove('without-pinyin');
+    target.remove();
+  });
   if (!listen) return;
   root.querySelector('[data-action="mute"]')?.addEventListener('click', () => {
     mute();
