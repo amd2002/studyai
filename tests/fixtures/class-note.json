@@ -1,0 +1,35 @@
+{
+  "kind": "note",
+  "id": "note-2026-01-05-exemple",
+  "subject": "listening",
+  "date": "2026-01-05",
+  "title": { "zh": "去喝茶", "py": "qù hē chá", "fr": "Aller boire un thé" },
+  "summary": "Deux amis choisissent une boisson. Le mot 或者 (huòzhě, ou bien) relie les deux choix.",
+  "sentences": [
+    {
+      "zh": "我们喝茶或者咖啡。",
+      "py": "Wǒmen hē chá huòzhě kāfēi.",
+      "fr": "Nous buvons du thé ou du café.",
+      "note": "或者 (huòzhě, ou bien) se place entre les deux choix."
+    },
+    {
+      "zh": "他喜欢喝茶。",
+      "py": "Tā xǐhuan hē chá.",
+      "fr": "Il aime boire du thé.",
+      "note": "喜欢 (xǐhuan, aimer) se place devant le verbe 喝 (hē, boire)."
+    }
+  ],
+  "words": [
+    { "zh": "茶", "py": "chá", "fr": "thé" },
+    { "zh": "咖啡", "py": "kāfēi", "fr": "café" },
+    { "zh": "或者", "py": "huòzhě", "fr": "ou bien" },
+    { "zh": "喜欢", "py": "xǐhuan", "fr": "aimer" }
+  ],
+  "glossary": [
+    { "zh": "我们", "py": "wǒmen", "fr": "nous" },
+    { "zh": "喝", "py": "hē", "fr": "boire" },
+    { "zh": "他", "py": "tā", "fr": "il" }
+  ],
+  "grammar": [],
+  "hanzi": []
+}

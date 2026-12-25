@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCourse } from '../js/core/course.js';
+import { parseDocument } from '../js/core/course.js';
 import { glossOf } from '../js/core/gloss.js';
 import { isHan, wordsOf } from '../js/core/tokenizer.js';
 
@@ -52,7 +52,7 @@ function checkPinyin(entry) {
 }
 
 export function checkCourse(course) {
-  assert.deepEqual(parseCourse(course, course.id), course, course.id);
+  assert.deepEqual(parseDocument(course, course.id), course, course.id);
   course.sentences.forEach((sentence) => checkSentence(sentence, course));
   [...course.words, ...course.glossary, ...course.grammar.flatMap((g) => g.examples ?? [])].forEach(
     checkPinyin,

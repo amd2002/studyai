@@ -1,5 +1,5 @@
 import { buildDailyPart, dailyPlan } from './core/daily.js';
-import { buildLesson, buildReview } from './core/exercises.js';
+import { buildLesson, buildNoteLesson, buildReview } from './core/exercises.js';
 import { LESSON_INFO, missingLesson } from './core/path.js';
 import { MAIN_SUBJECT } from './core/subjects.js';
 import { canListen, initAudio, nextVoice, speak } from './services/audio.js';
@@ -13,6 +13,7 @@ import { watchUpdates } from './services/updates.js';
 import {
   findCourse,
   getCourses,
+  getNotes,
   getProgress,
   initStore,
   onChange,
@@ -51,7 +52,7 @@ function refresh() {
   applyUpdate();
 }
 const context = () => ({
-  courses: getCourses(),
+  courses: [...getCourses(), ...getNotes()],
   progress: getProgress(),
   canListen: canListen(),
 });
@@ -87,6 +88,17 @@ function openLesson(lessonId) {
     onClose: refresh,
   });
 }
+
+const openNote = (noteId) =>
+  openCourseReader(noteId, {
+    onClose: refresh,
+    onPractise: (note) =>
+      startLesson({
+        exercises: buildNoteLesson(note, context()),
+        lessonId: null,
+        onClose: refresh,
+      }),
+  });
 
 function showCourse(courseId) {
   activeTab = 'path';
@@ -143,10 +155,11 @@ const HOME_ACTIONS = {
 function handleHomeClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
-  const { lesson, chest, course, read, subject, action } = button.dataset;
+  const { lesson, chest, course, read, note, subject, action } = button.dataset;
   if (lesson) openLesson(lesson);
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
+  else if (note) openNote(note);
   else if (subject) openSubject(subject);
   else HOME_ACTIONS[action]?.();
 }
@@ -168,17 +181,16 @@ function handleCardClick(event) {
 const preloadCourseStrokes = () =>
   preloadStrokes(getCourses().flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
 
-/** Cherche partout : sur le site et sur le compte. @returns {Promise<number>} nouveaux cours */
+/** Cherche partout : sur le site et sur le compte. @returns {Promise<number>} nouveaux cours et notes */
 async function searchCourses() {
-  const known = new Set(getCourses().map(({ id }) => id));
+  const known = new Set(context().courses.map(({ id }) => id));
   await Promise.all([receivePublishedCourses(), syncAccount()]);
-  const received = getCourses().filter(({ id }) => !known.has(id));
+  const received = context().courses.filter(({ id }) => !known.has(id));
   if (received.length) toast(receivedMessage(received.length));
   return received.length;
 }
 
-const receivedMessage = (count) =>
-  count > 1 ? `${count} nouveaux cours reçus.` : 'Nouveau cours reçu.';
+const receivedMessage = (count) => (count > 1 ? `${count} nouveautés reçues.` : 'Nouveauté reçue.');
 
 /** Hors de Claude : récupère les cours publiés sur le site. */
 async function receivePublishedCourses() {

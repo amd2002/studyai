@@ -488,3 +488,29 @@ body:has(#sound-slot:not([hidden])) .top-bar-content,
 body:has(#sound-slot:not([hidden])) .overlay-top {
   padding-right: 64px;
 }
+
+/* Notes de classe */
+.class-notes {
+  margin-bottom: 28px;
+}
+.class-notes .section-title {
+  margin-top: 0;
+}
+.class-note {
+  display: grid;
+  width: 100%;
+  margin-bottom: 10px;
+  border-left: 7px solid var(--theme);
+  text-align: left;
+}
+.class-note b {
+  font-weight: 800;
+}
+.note-heading {
+  margin-bottom: 14px;
+  padding-left: 10px;
+  border-left: 5px solid var(--theme);
+}
+.note-summary {
+  margin-top: 14px;
+}

@@ -133,6 +133,9 @@ function openReceiveForm({ onClose, onAdded, onSearch }) {
         </li>
         <li>Quand Claude te dit que la leçon est prête, cherche-la ici.</li>
       </ol>
+      <p class="note">
+        Pour un tableau de la classe : une photo, le nom de la matière et « note de classe ».
+      </p>
       <p class="status" role="status"></p>
       <details>
         <summary>Coller une réponse de Claude</summary>

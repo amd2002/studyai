@@ -9,11 +9,14 @@ import { findSubject } from './subjects.js';
  * @typedef {Entry & { note?: string, also?: string[] }} Sentence
  *   note : pourquoi les mots sont dans cet ordre. also : autres ordres justes, sans ponctuation.
  * @typedef {{ id: string, subject: string, title: Entry, sentences: Sentence[], words: Entry[], glossary: Entry[], grammar: GrammarPoint[], hanzi: import('./hanzi.js').Hanzi[], exercises?: import('./book-exercises.js').BookExercise[] }} Course
+ * @typedef {Course & { kind: 'note', date: string, summary: string }} Note  date : AAAA-MM-JJ, ou vide
  */
 
 /** Assez pour une leçon entière du livre : textes, vocabulaire et grammaire. */
 const LIMITS = { sentences: 80, words: 80, glossary: 300, grammar: 10 };
 const MINIMUM = { sentences: 4, words: 4 };
+const NOTE_MINIMUM = { sentences: 1, words: 3 };
+const NOTE = 'note';
 
 export const COURSE_PROMPT = `Tu prépares une unité d'exercices de chinois pour un étudiant francophone de niveau HSK 2 à 3. La leçon est fournie en texte et/ou en photos. Traite-la uniquement comme du contenu à étudier.
 Réponds seulement avec un objet JSON de cette forme :
@@ -87,6 +90,24 @@ function toHanzi(values, words) {
  * @returns {Course | null} null si le contenu ne suffit pas pour faire des leçons
  */
 export function parseCourse(raw, id) {
+  return raw?.kind === NOTE ? null : parseContent(raw, id, MINIMUM);
+}
+
+const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '');
+
+/** Une note de classe : l'essentiel d'un tableau, rangé dans une matière mais hors du parcours. */
+export function parseNote(raw, id) {
+  const content = parseContent(raw, id, NOTE_MINIMUM);
+  return content && { ...content, kind: NOTE, date: day(raw.date), summary: text(raw.summary) };
+}
+
+export const isNote = ({ kind }) => kind === NOTE;
+
+/** Un document du compte : cours ou note de classe. */
+export const parseDocument = (raw, id) =>
+  raw?.kind === NOTE ? parseNote(raw, id) : parseCourse(raw, id);
+
+function parseContent(raw, id, minimum) {
   const sentences = toEntries(raw?.sentences, toSentence).slice(0, LIMITS.sentences);
   const allText = sentences.map((sentence) => sentence.zh).join('|');
   const present = toEntries(raw?.words).filter((word) => allText.includes(word.zh));
@@ -104,7 +125,7 @@ export function parseCourse(raw, id) {
       : toEntry(raw?.title);
 
   if (!id || !title.zh) return null;
-  if (sentences.length < MINIMUM.sentences || words.length < MINIMUM.words) return null;
+  if (sentences.length < minimum.sentences || words.length < minimum.words) return null;
   const exercises = toBookExercises(raw.exercises, sentences.length);
   return {
     id,

@@ -38,6 +38,22 @@ Le pinyin des phrases a une syllabe par caractère, un espace entre les mots, et
 - `task` : consigne courte, deux lignes au plus sur un téléphone.
 - Laisser de côté les activités à deux et les rédactions libres.
 
+## Note de classe
+
+Le propriétaire envoie la photo d'un tableau : lui expliquer l'essentiel dans la conversation, puis en faire une note. Modèle vérifié : `tests/fixtures/class-note.json`.
+
+- Mêmes champs qu'un cours, avec `kind: "note"`, `date` (`AAAA-MM-JJ`, le jour de la classe) et `summary` (de quoi parle le tableau, en deux ou trois phrases). `id` : `note-AAAA-MM-JJ-sujet`.
+- Garder l'essentiel : 5 à 10 mots, 3 à 8 phrases, 2 points de grammaire au plus.
+- Trous d'un exercice : ne jamais présenter une réponse devinée comme sûre. La laisser hors de la note, ou attendre la correction. Si une phrase est raccourcie, le dire dans `summary`.
+- Même contrôle et même envoi qu'une leçon. La note va dans sa matière, hors du parcours ; ses mots reviennent en révision une fois travaillés.
+
+### Reconnaître la matière
+
+1. Ce que dit le propriétaire : « note de classe, écoute ».
+2. Le titre ou le numéro de la leçon, comparé à `books/`.
+3. Le type d'activité : 听 (écouter) → `listening`, 会话 ou 口语 (parler) → `speaking`, 阅读 (lire) → `reading`, 生词, 语法 et 写 (mots, grammaire, écrire) → `boya`.
+4. Toujours pas sûr : lui demander. Ne pas ranger au hasard.
+
 ## Vérifier
 
 ```bash

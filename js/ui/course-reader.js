@@ -1,13 +1,15 @@
+import { isNote } from '../core/course.js';
 import { glossOf } from '../core/gloss.js';
 import { canListen, speak, stop } from '../services/audio.js';
 import { findCourse, removeCourse } from '../services/store.js';
 import { annotatedSentence, entry, glossList, listenButton, moreExamples } from './components.js';
 import { html } from './html.js';
 import { hideOverlay, showScreen } from './overlay.js';
+import { noteHeading } from './notes.js';
 import { mountReadingOptions, readingOptions } from './reading-options.js';
 
 const textSection = (course) =>
-  html`<h2 class="section-title">Le texte</h2>
+  html`<h2 class="section-title">${isNote(course) ? 'Les phrases' : 'Le texte'}</h2>
     <div class="reading-bar">
       ${canListen() && html`<button class="listen" data-action="read-all">Tout écouter</button>`}
       ${readingOptions(['pinyin', 'translation', ...(canListen() ? ['slow'] : [])])}
@@ -95,8 +97,11 @@ function mountDelete(root, onConfirmed) {
   });
 }
 
-/** Lire un cours : son texte annoté, ses mots et sa grammaire. */
-export function openCourseReader(courseId, { onClose }) {
+/**
+ * Lire un cours ou une note de classe : textes annotés, mots et grammaire.
+ * @param {{ onClose: () => void, onPractise?: (note: import('../core/course.js').Note) => void }} options
+ */
+export function openCourseReader(courseId, { onClose, onPractise }) {
   const course = findCourse(courseId);
   const close = () => {
     stop();
@@ -104,9 +109,17 @@ export function openCourseReader(courseId, { onClose }) {
     onClose();
   };
   const root = showScreen({
-    content: html`${entry(course.title, 'medium')} ${textSection(course)} ${wordsSection(course)}
-      ${grammarSection(course)}
-      <button class="button-link" data-action="delete">Supprimer ce cours</button>`,
+    content: html`${isNote(course) && noteHeading(course)} ${entry(course.title, 'medium')}
+      ${course.summary && html`<p class="panel note-summary">${course.summary}</p>`}
+      ${textSection(course)} ${wordsSection(course)} ${grammarSection(course)}
+      <button class="button-link" data-action="delete">
+        ${isNote(course) ? 'Supprimer cette note' : 'Supprimer ce cours'}
+      </button>`,
+    action: onPractise ? 'Réviser cette note' : null,
+    onPrimary: () => {
+      stop();
+      onPractise(course);
+    },
     onClose: close,
   });
   mountText(root, course.sentences);

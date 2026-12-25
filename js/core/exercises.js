@@ -28,6 +28,8 @@ const EXTRA_CHIPS = 3;
 const OLD_WORDS_PER_LESSON = 2;
 const REVIEW_LENGTH = 12;
 const BOOK_EXERCISES = 10;
+const NOTE_WORDS = 6;
+const NOTE_SENTENCES = 2;
 export const CHARACTERS_PER_LESSON = 5;
 const LEVEL_WITHOUT_MODEL = 2;
 
@@ -418,6 +420,22 @@ export function writingLesson(words, { courses, progress }, count = CHARACTERS_P
   ]);
   if (chars.length) exercises.push(fromMemory(chars.at(-1)));
   return exercises;
+}
+
+/**
+ * Réviser une note de classe : quelques mots, les nouveaux d'abord, puis des phrases à construire.
+ * Les mots travaillés ici reviennent ensuite dans les révisions.
+ */
+export function buildNoteLesson(note, context) {
+  const isNew = ({ zh }) => !context.progress.words[zh];
+  const chosen = [...note.words.filter(isNew), ...shuffle(note.words.filter((w) => !isNew(w)))];
+  const words = chosen.slice(0, NOTE_WORDS);
+  return [
+    ...wordsLesson(words, [], note, context),
+    ...draw(shortSentences(note.sentences, note), NOTE_SENTENCES).map((sentence) =>
+      orderSentence(sentence, note),
+    ),
+  ];
 }
 
 /* ---------- Révision des mots déjà vus ---------- */

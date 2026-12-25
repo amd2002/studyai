@@ -542,15 +542,29 @@ def test_account(browser, url):
     private = {**lesson, "id": "privee", "title": {**lesson["title"], "fr": "Leçon privée"}, "words": [*lesson["words"], fish]}
     private["sentences"] = [*lesson["sentences"], {"zh": "我喜欢吃鱼。", "py": "Wǒ xǐhuan chī yú.", "fr": "J’aime manger du poisson."}]
     supabase.put("privee", private)
+    # Une note de classe arrive avec elle : rangée dans sa matière, hors du parcours, et révisable.
+    note = json.loads((ROOT / "tests/fixtures/class-note.json").read_text())
+    supabase.put(note["id"], note)
     first.click('[data-tab="add"]')
     with first.expect_response(f"**/strokes/{ord('鱼') % 64}.json"):
         first.click("#primary-action")
         first.wait_for_selector('[data-read="privee"]')
+    assert first.locator("[data-note]").count() == 0, "la note n'est pas dans la bonne matière"
+    first.click('[data-subject="listening"]')
+    shot(first, "notes")
+    assert first.locator("[data-lesson]").count() == 0, "une note n'a pas de parcours"
+    first.click(f'[data-note="{note["id"]}"]')
+    shot(first, "note")
+    first.click("#primary-action")
+    assert first.evaluate(SOLVE, 1) == "ok"
+    first.click('[data-tab="words"]')
+    first.wait_for_selector("text=huòzhě")
 
     first.click('[data-tab="profile"]')
+    earned = first.inner_text("#xp")
     first.click('[data-action="sign-out"]')
     first.wait_for_selector('[data-action="sign-in"]')
-    assert first.inner_text("#xp") == "70", "la déconnexion ne doit rien effacer"
+    assert first.inner_text("#xp") == earned, "la déconnexion ne doit rien effacer"
     assert not first.errors and not second.errors, first.errors + second.errors
 
 

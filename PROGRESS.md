@@ -46,6 +46,7 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
 - Voix chinoise du téléphone : la plus naturelle est choisie (`js/core/voices.js`), et on peut en changer dans l'onglet du profil. Les vieilles voix robotiques d'Apple passent en dernier.
 - Sons originaux, fabriqués par le navigateur (`js/services/effects.js`) : clic sur une carte, carillon qui monte avec les bonnes réponses, série de 5, erreur douce, fin de leçon, coffre. Sur la branche `claude/laughing-rubin-4zb0et`, pas encore en ligne.
+- Notes de classe : la photo d'un tableau, envoyée dans Claude, devient une fiche courte rangée dans sa matière (`parseNote` dans `js/core/course.js`, `js/ui/notes.js`, guide dans `LECONS.md`). Sur la même branche. La première note, `note-2026-12-25-ecoute` (听力), est prête mais pas envoyée : l'envoyer **après** la mise en ligne, sinon l'ancienne version la prend pour un cours.
 - Rappels envoyés par StudyAI (`js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/`) : toucher la notification ouvre l'app, et non Claude. Prêts et testés sur la même branche, mais rien n'est encore installé dans Supabase ni en ligne.
 - L'app installée se met à jour toute seule.
 - Affichage contrôlé de 320 à 1280 px et téléphone couché, avec les marges de l'iPhone simulées. À confirmer sur son iPhone.
@@ -103,7 +104,7 @@ Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app.
 2. Construire la leçon 2 de Boya quand il envoie les pages.
 3. Ajouter le sommaire des trois autres livres dans `books/`, quand il l'envoie.
 4. Lui proposer, après la leçon 1, d'écrire la phrase au clavier au lieu de placer les mots.
-5. En attente de son accord, visuels déjà montrés : mots du quotidien, notes de classe (photo du tableau transformée en fiche), sommaire du livre.
+5. En attente de son accord, visuels déjà montrés : mots du quotidien, sommaire du livre.
 6. En attente : traducteur pour les autres apps. Il a dit d'attendre.
 
 ## Décisions

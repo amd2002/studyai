@@ -6,7 +6,7 @@ import { MAIN_SUBJECT, SUBJECTS } from '../core/subjects.js';
 import { voiceName } from '../services/audio.js';
 import { effectsEnabled } from '../services/effects.js';
 import { getSelectedSubject } from '../services/selected-subject.js';
-import { getCourses, getProgress, getSyncStatus } from '../services/store.js';
+import { getCourses, getNotes, getProgress, getSyncStatus } from '../services/store.js';
 import { entry, speechBubble } from './components.js';
 import { dailyCard } from './daily.js';
 import { html } from './html.js';
@@ -15,6 +15,7 @@ import { TAB_ICONS, bookIcon, chestIcon } from './icons.js';
 import { accountSection } from './account.js';
 import { streakUnit } from './labels.js';
 import { mascot } from './mascot.js';
+import { notesSection } from './notes.js';
 
 /** Écran d'accueil et ses onglets. Affichage seulement : les actions sont dans main.js. */
 const TABS = [
@@ -126,6 +127,10 @@ function pathTab(progress) {
       ${SUBJECTS.map((subject) => subjectButton(subject, subject === selected))}
     </nav>
     ${subjectBook(selected)}
+    ${notesSection(
+      getNotes().filter((note) => note.subject === selected.id),
+      selected.theme,
+    )}
     ${
       courses.length
         ? courses.map((course, i) => coursePath(course, i, selected.theme, progress, nextId))
@@ -153,7 +158,7 @@ function wordRow(word, level) {
 
 function wordsTab(progress) {
   const words = uniqueBy(
-    getCourses().flatMap((course) => course.words),
+    [...getCourses(), ...getNotes()].flatMap((course) => course.words),
     (word) => word.zh,
   );
   const seen = words.filter((word) => progress.words[word.zh]);

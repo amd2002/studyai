@@ -1,4 +1,4 @@
-import { parseCourse } from '../core/course.js';
+import { isNote, parseDocument } from '../core/course.js';
 import { emptyProgress, mergeProgress } from '../core/progress.js';
 import { stableJson } from '../core/stable-json.js';
 import { accountEmail, hasAccounts } from './account.js';
@@ -16,6 +16,7 @@ const KEY = `studyai-zh-${SPACE}`;
 const PROGRESS_DOC = 'progress';
 
 let progress = emptyProgress();
+/** Cours et notes de classe : ils se sauvegardent de la même façon. */
 let courses = [];
 let deletedIds = [];
 
@@ -25,7 +26,9 @@ let syncStatus = 'local';
 const listeners = new Set();
 
 export const getProgress = () => progress;
-export const getCourses = () => courses;
+export const getCourses = () => courses.filter((course) => !isNote(course));
+/** @returns {import('../core/course.js').Note[]} la plus récente d'abord */
+export const getNotes = () => courses.filter(isNote).sort((a, b) => b.date.localeCompare(a.date));
 export const findCourse = (id) => courses.find((course) => course.id === id);
 /** @returns {'local' | 'synced' | 'error'} */
 export const getSyncStatus = () => syncStatus;
@@ -80,7 +83,7 @@ function loadLocal() {
   const saved = readJson(KEY);
   if (!saved) return;
   progress = mergeProgress(emptyProgress(), saved.progress ?? {});
-  courses = (saved.courses ?? []).map((raw) => parseCourse(raw, raw?.id)).filter(Boolean);
+  courses = (saved.courses ?? []).map((raw) => parseDocument(raw, raw?.id)).filter(Boolean);
   deletedIds = saved.deletedIds ?? [];
 }
 
@@ -93,7 +96,7 @@ function mergeRemote(docs) {
   // Un cours a pu être complété sur le compte : sa version remplace celle de l'appareil.
   const byId = new Map(courses.map((course) => [course.id, course]));
   for (const [id, data] of docs) {
-    const course = id !== PROGRESS_DOC && parseCourse(data, id);
+    const course = id !== PROGRESS_DOC && parseDocument(data, id);
     if (course) byId.set(id, course);
   }
   courses = [...byId.values()].filter((course) => !deletedIds.includes(course.id));
