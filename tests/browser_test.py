@@ -428,6 +428,7 @@ class FakeSupabase:
 
     def __init__(self):
         self.documents, self.refresh_tokens, self.clock, self.is_down = {}, {"r0"}, 0, False
+        self.reminders = set()
 
     def put(self, name, data, deleted=False):
         self.clock += 1
@@ -437,7 +438,7 @@ class FakeSupabase:
     def handle(self, route):
         request, url = route.request, urllib.parse.urlparse(route.request.url)
         query = urllib.parse.parse_qs(url.query)
-        headers = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
+        headers = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*"}
         if self.is_down:
             return route.abort()
         if request.method == "OPTIONS":
@@ -458,10 +459,18 @@ class FakeSupabase:
             self.refresh_tokens.add(f"r{self.clock}")
             # Jeton presque périmé : chaque appel doit le renouveler.
             return 200, {"access_token": "a", "refresh_token": f"r{self.clock}", "expires_in": 5, "user": {"email": "moi@exemple.fr"}}
+        if path.endswith("/functions/v1/reminders"):
+            return 200, {"publicKey": "cle"}
         if path.endswith("/logout"):
             return 200, {}
         if request.headers.get("authorization") != "Bearer a":
             return 401, {}
+        if path.endswith("/reminders"):
+            if request.method == "DELETE":
+                self.reminders.discard(query["endpoint"][0].removeprefix("eq."))
+            else:
+                self.reminders.add(body["endpoint"])
+            return 200, []
         if request.method == "POST":
             return 201, [self.put(body["name"], body["data"], body["deleted"])]
         rows = list(self.documents.values())
@@ -543,6 +552,54 @@ def test_account(browser, url):
     first.wait_for_selector('[data-action="sign-in"]')
     assert first.inner_text("#xp") == "70", "la déconnexion ne doit rien effacer"
     assert not first.errors and not second.errors, first.errors + second.errors
+
+
+PUSH = """
+// Notifications simulées : le vrai service d'Apple ou de Google n'est pas appelé.
+window.permission = 'default';
+const subscription = {endpoint: 'https://web.push.apple.com/abc', unsubscribe: async () => { window.current = null; }};
+window.current = null;
+Object.defineProperty(navigator, 'serviceWorker', {value: {register: async () => {}, ready: Promise.resolve({pushManager: {
+  getSubscription: async () => window.current,
+  subscribe: async ({applicationServerKey}) => { if (applicationServerKey !== 'cle') throw new Error('clé'); return window.current = subscription; }}})}});
+window.PushManager = class {};
+window.Notification = {get permission() { return window.permission; }, requestPermission: async () => window.permission = window.nextPermission ?? 'granted'};
+"""
+
+
+def test_reminders(browser, url):
+    """Les rappels : cachés sans compte, activés, coupés, puis bloqués par le téléphone."""
+    supabase = FakeSupabase()
+    page = open_app(browser, url, [PUSH])
+    page.context.route("https://*.supabase.co/**", supabase.handle)
+    page.click('[data-tab="profile"]')
+    assert page.locator('[data-action="reminders"]').count() == 0, "les rappels demandent un compte"
+    page.click('[data-action="sign-in"]')
+    page.fill("#account-email", "moi@exemple.fr")
+    page.fill("#account-password", "bon")
+    page.click("#primary-action")
+    page.wait_for_selector("text=Activer les rappels")
+    shot(page, "reminders-off")
+
+    supabase.is_down = True
+    page.click('[data-action="reminders"]')
+    page.wait_for_selector("text=Pas de réponse")
+    assert page.evaluate("window.current") is None and not supabase.reminders
+    supabase.is_down = False
+
+    page.click('[data-action="reminders"]')
+    page.wait_for_selector("text=Couper les rappels")
+    assert supabase.reminders == {"https://web.push.apple.com/abc"}
+    shot(page, "reminders-on")
+    page.click('[data-action="reminders"]')
+    page.wait_for_selector("text=Activer les rappels")
+    page.wait_for_timeout(200)
+    assert not supabase.reminders and page.evaluate("window.current") is None
+
+    page.evaluate("window.nextPermission = 'denied'")
+    page.click('[data-action="reminders"]')
+    page.wait_for_selector("text=Les notifications sont bloquées")
+    assert not page.errors, page.errors
 
 
 def check_update(page, server):
@@ -652,6 +709,8 @@ if __name__ == "__main__":
         print("OK hors de Claude")
         test_account(chromium, address)
         print("OK compte et sauvegarde")
+        test_reminders(chromium, address)
+        print("OK rappels")
         test_inside_claude(chromium, address, extra)
         print("OK dans Claude")
         if (ROOT / "dist").exists():

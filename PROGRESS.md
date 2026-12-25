@@ -46,6 +46,7 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
 - Voix chinoise du téléphone : la plus naturelle est choisie (`js/core/voices.js`), et on peut en changer dans l'onglet du profil. Les vieilles voix robotiques d'Apple passent en dernier.
 - Sons originaux, fabriqués par le navigateur (`js/services/effects.js`) : clic sur une carte, carillon qui monte avec les bonnes réponses, série de 5, erreur douce, fin de leçon, coffre. Sur la branche `claude/laughing-rubin-4zb0et`, pas encore en ligne.
+- Rappels envoyés par StudyAI (`js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/`) : toucher la notification ouvre l'app, et non Claude. Prêts et testés sur la même branche, mais rien n'est encore installé dans Supabase ni en ligne.
 - L'app installée se met à jour toute seule.
 - Affichage contrôlé de 320 à 1280 px et téléphone couché, avec les marges de l'iPhone simulées. À confirmer sur son iPhone.
 - « Chercher les nouveaux cours » regarde le site et le compte. Les tracés des leçons privées sont gardés pour écrire sans réseau.
@@ -60,6 +61,16 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 - Le bouton « Prendre une photo » dans la page Claude.
 - Que les inscriptions sont bien fermées dans Supabase.
 - Que la tâche « Rappel chinois » arrive bien sur son téléphone.
+
+## Mettre les rappels en service
+
+Chaque étape demande l'accord du propriétaire.
+
+1. Appliquer `supabase/migrations/20261225000000_reminders.sql` (deux tables, l'horaire, l'envoi).
+2. Déployer la fonction `reminders` avec `verify_jwt` à faux : elle vérifie elle-même son jeton. Elle fabrique la clé de signature toute seule.
+3. Fusionner la branche dans `main`.
+4. Il ouvre l'app, Profil, « Activer les rappels ». Envoyer un essai : `select public.send_reminders();`, puis lire `net._http_response`.
+5. Si le rappel arrive et ouvre StudyAI, mettre en pause la tâche « Rappel chinois » de Claude.
 
 ## Compte Supabase
 

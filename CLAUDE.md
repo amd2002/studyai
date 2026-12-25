@@ -28,15 +28,16 @@ L'app tourne à deux endroits : dans une page Claude (`globalThis.claude` existe
 
 Où est quoi :
 
-| Pour changer…                         | Regarder                                                   |
-| ------------------------------------- | ---------------------------------------------------------- |
-| la séance du jour                     | `js/core/daily.js`, `js/ui/daily.js`                       |
-| la fabrication des exercices          | `js/core/exercises.js`                                     |
-| l'affichage d'un exercice             | `js/ui/exercises/`, inscrit dans `js/ui/lesson.js`         |
-| la répétition espacée, la progression | `js/core/progress.js`                                      |
-| le format d'un cours                  | `js/core/course.js`, `js/core/book-exercises.js`           |
-| le parcours et l'ordre des leçons     | `js/core/path.js`                                          |
-| la sauvegarde et le compte            | `js/services/store.js`, `supabase-remote.js`, `account.js` |
+| Pour changer…                         | Regarder                                                             |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| la séance du jour                     | `js/core/daily.js`, `js/ui/daily.js`                                 |
+| la fabrication des exercices          | `js/core/exercises.js`                                               |
+| l'affichage d'un exercice             | `js/ui/exercises/`, inscrit dans `js/ui/lesson.js`                   |
+| la répétition espacée, la progression | `js/core/progress.js`                                                |
+| le format d'un cours                  | `js/core/course.js`, `js/core/book-exercises.js`                     |
+| le parcours et l'ordre des leçons     | `js/core/path.js`                                                    |
+| les rappels                           | `js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/` |
+| la sauvegarde et le compte            | `js/services/store.js`, `supabase-remote.js`, `account.js`           |
 
 ## Règles
 

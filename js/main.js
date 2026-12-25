@@ -5,6 +5,7 @@ import { MAIN_SUBJECT } from './core/subjects.js';
 import { canListen, initAudio, nextVoice, speak } from './services/audio.js';
 import { playEffect, toggleEffects } from './services/effects.js';
 import { read, write } from './services/local-storage.js';
+import { initReminders } from './services/reminders.js';
 import { selectSubject } from './services/selected-subject.js';
 import { preloadStrokes } from './services/strokes.js';
 import { fetchPublishedCourses } from './services/published-courses.js';
@@ -24,6 +25,7 @@ import { openChest } from './ui/chest.js';
 import { openCourseReader } from './ui/course-reader.js';
 import { renderHome } from './ui/home.js';
 import { refreshExercise, resumeLesson, saveSession, startLesson } from './ui/lesson.js';
+import { switchReminders } from './ui/reminders.js';
 import { toast } from './ui/toast.js';
 
 let activeTab = 'path';
@@ -125,6 +127,7 @@ const HOME_ACTIONS = {
     leaveAccount();
     syncAccount().finally(refresh);
   },
+  reminders: () => switchReminders().finally(refresh),
   effects() {
     toggleEffects();
     playEffect('success');
@@ -228,4 +231,7 @@ if (!globalThis.claude) {
     },
   });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  initReminders()
+    .then(refresh)
+    .catch(() => {});
 }

@@ -1,4 +1,5 @@
 import { accountEmail, hasAccounts, signIn, signOut } from '../services/account.js';
+import { forgetReminders } from '../services/reminders.js';
 import { forgetVersions } from '../services/supabase-remote.js';
 import { syncAccount } from '../services/store.js';
 import { html } from './html.js';
@@ -81,6 +82,7 @@ export function openSignIn({ onClose }) {
 }
 
 export function leaveAccount() {
+  forgetReminders().catch(() => {});
   signOut();
   forgetVersions();
   toast('Déconnecté. Ta progression reste sur ce téléphone.');

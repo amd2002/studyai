@@ -53,3 +53,33 @@ self.addEventListener('fetch', (event) => {
     NETWORK_FIRST.some((name) => url.pathname.endsWith(`/${name}`));
   event.respondWith(isNetworkFirst ? fromNetworkFirst(event.request) : fromPhoneFirst(event));
 });
+
+/** Rappel envoyé par `supabase/functions/reminders`, sans contenu : le texte est ici. */
+const REMINDERS = [
+  'Cinq minutes de chinois ?',
+  'Ta leçon t’attend. On s’y met ?',
+  'Une petite séance, et c’est gagné.',
+  'Quelques mots à revoir avec moi ?',
+];
+
+self.addEventListener('push', (event) => {
+  const body = REMINDERS[Math.floor(Math.random() * REMINDERS.length)];
+  event.waitUntil(
+    self.registration.showNotification('C’est l’heure du chinois', {
+      body,
+      icon: 'icon.png',
+      lang: 'fr',
+      tag: 'rappel', // Un nouveau rappel remplace l'ancien.
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      return open ? open.focus() : self.clients.openWindow('./');
+    })(),
+  );
+});

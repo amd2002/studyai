@@ -42,7 +42,9 @@ async function send(path, { token, headers, body, ...options }) {
       status: response.status,
     });
   }
-  return response.status === 204 ? null : response.json();
+  // Une suppression répond parfois sans contenu.
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
 async function requestSession(grant, body) {
@@ -82,3 +84,6 @@ export async function request(path, options = {}) {
   if (Date.now() > session.expiresAt - MARGIN_MS) await renew();
   return send(`/rest/v1/${path}`, { ...options, token: session.accessToken });
 }
+
+/** Appel public à une fonction du serveur, sans compte. */
+export const callFunction = (name) => send(`/functions/v1/${name}`, { method: 'GET' });

@@ -7,8 +7,8 @@
     "start": "python3 -m http.server 8080",
     "build": "node scripts/build.js",
     "test": "node --test tests/*.test.js",
-    "lint": "eslint js tests scripts sw.js",
-    "format": "prettier --write \"js/**/*.js\" \"tests/**/*.js\" \"css/**/*.css\" \"*.{js,json,md}\" index.html"
+    "lint": "eslint js tests scripts supabase/functions sw.js",
+    "format": "prettier --write \"js/**/*.js\" \"tests/**/*.js\" \"supabase/functions/**/*.js\" \"css/**/*.css\" \"*.{js,json,md}\" index.html"
   },
   "prettier": {
     "singleQuote": true,

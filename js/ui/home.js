@@ -10,6 +10,7 @@ import { getCourses, getProgress, getSyncStatus } from '../services/store.js';
 import { entry, speechBubble } from './components.js';
 import { dailyCard } from './daily.js';
 import { html } from './html.js';
+import { remindersSection } from './reminders.js';
 import { TAB_ICONS, bookIcon, chestIcon } from './icons.js';
 import { accountSection } from './account.js';
 import { streakUnit } from './labels.js';
@@ -194,7 +195,7 @@ function profileTab(progress) {
       <div><b>${lessonsDone}</b>${lessonsDone > 1 ? 'leçons finies' : 'leçon finie'}</div>
     </div>
     <h2 class="section-title">Cette semaine</h2>
-    ${weekRow(progress)} ${accountSection()}
+    ${weekRow(progress)} ${accountSection()} ${remindersSection()}
     <button class="button-outline is-wide" data-action="effects">
       Effets sonores : ${effectsEnabled() ? 'activés' : 'coupés'}
     </button>
