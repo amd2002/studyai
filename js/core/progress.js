@@ -13,6 +13,7 @@ import { dayKey } from './dates.js';
  * @property {Record<string, Memory>} phrases  phrases comprises à la lecture ou à l'écoute
  * @property {Record<string, number>} learnt  par cours, nombre de portions apprises (`daily.js`)
  * @property {Record<string, number>} daily   par jour, nombre d'étapes de la séance finies
+ * @property {{ id: string, t: number } | null} studied  dernier cours appris dans la séance, et quand (ms)
  */
 
 /** Jours avant la prochaine révision, selon le niveau. */
@@ -31,6 +32,7 @@ export const emptyProgress = () => ({
   phrases: {},
   learnt: {},
   daily: {},
+  studied: null,
 });
 
 /**
@@ -99,4 +101,5 @@ export const mergeProgress = (a, b) => ({
   phrases: mergeLatest(a.phrases, b.phrases),
   learnt: mergeMax(a.learnt, b.learnt),
   daily: mergeMax(a.daily, b.daily),
+  studied: (b.studied?.t ?? 0) > (a.studied?.t ?? 0) ? b.studied : (a.studied ?? null),
 });

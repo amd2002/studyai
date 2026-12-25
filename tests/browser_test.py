@@ -542,6 +542,9 @@ def test_account(browser, url):
     private = {**lesson, "id": "privee", "title": {**lesson["title"], "fr": "Leçon privée"}, "words": [*lesson["words"], fish]}
     private["sentences"] = [*lesson["sentences"], {"zh": "我喜欢吃鱼。", "py": "Wǒ xǐhuan chī yú.", "fr": "J’aime manger du poisson."}]
     supabase.put("privee", private)
+    # Des leçons ajoutées dans le désordre se rangent par numéro.
+    for number in ("15", "02", "10"):
+        supabase.put(f"boya-{number}", {**lesson, "id": f"boya-{number}"})
     # Une note de classe arrive avec elle : rangée dans sa matière, hors du parcours, et révisable.
     note = json.loads((ROOT / "tests/fixtures/class-note.json").read_text())
     supabase.put(note["id"], note)
@@ -549,6 +552,14 @@ def test_account(browser, url):
     with first.expect_response(f"**/strokes/{ord('鱼') % 64}.json"):
         first.click("#primary-action")
         first.wait_for_selector('[data-read="privee"]')
+    numbers = first.locator(".lesson-number").all_inner_texts()
+    assert numbers == ["Leçon 2", "Leçon 10", "Leçon 15"], numbers
+    shot(first, "lesson-order")
+    first.click('[data-goto="boya-10"]')
+    first.wait_for_timeout(300)
+    top = first.locator("#course-boya-10 .course-banner").bounding_box()["y"]
+    assert 0 <= top < 200, f"la leçon choisie n'est pas en haut : {top}"
+    shot(first, "lesson-goto")
     assert first.locator("[data-note]").count() == 0, "la note n'est pas dans la bonne matière"
     first.click('[data-subject="listening"]')
     shot(first, "notes")

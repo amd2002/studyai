@@ -1,5 +1,6 @@
 import { dayKey } from '../core/dates.js';
 import { LESSON_INFO, isChestReady, nextLessonId, pathOf, stepId } from '../core/path.js';
+import { lessonNumber } from '../core/lesson-order.js';
 import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
 import { uniqueBy } from '../core/random.js';
 import { MAIN_SUBJECT, SUBJECTS } from '../core/subjects.js';
@@ -62,6 +63,7 @@ function chestStep(id, step, courseId, progress) {
 
 function coursePath(course, courseIndex, theme, progress, nextId) {
   const isMirrored = courseIndex % 2 === 1;
+  const number = lessonNumber(course);
   const path = pathOf(course);
   const steps = path.map((step, i) => {
     const isLesson = step.type === 'lesson';
@@ -78,6 +80,7 @@ function coursePath(course, courseIndex, theme, progress, nextId) {
   return html`<section id="course-${course.id}" class="theme-${theme}">
     <div class="course-banner">
       <div>
+        ${number !== null && html`<p class="lesson-number">Leçon ${number}</p>`}
         <h2>${course.title.fr}</h2>
         <p lang="zh">${course.title.zh}</p>
         <p class="pinyin">${course.title.py}</p>
@@ -109,6 +112,18 @@ const subjectBook = ({ theme, book }) =>
     <p>${book.fr}</p>
   </div>`;
 
+/** Accès direct à chaque leçon, sans faire défiler tout le parcours. */
+const lessonLinks = (courses, theme) =>
+  courses.length > 1 &&
+  html`<nav class="lesson-links theme-${theme}" aria-label="Aller à une leçon">
+    ${courses.map((course) => {
+      const number = lessonNumber(course);
+      return html`<button data-goto="${course.id}">
+        <b>${number === null ? 'Cours' : `Leçon ${number}`}</b><span>${course.title.fr}</span>
+      </button>`;
+    })}
+  </nav>`;
+
 const emptyPath = () =>
   html`<div class="empty">
     ${mascot('happy')}
@@ -122,10 +137,10 @@ function pathTab(progress) {
   const courses = getCourses().filter((course) => course.subject === selected.id);
   const nextId = nextLessonId(progress, courses);
   const book = getCourses().filter((course) => course.subject === MAIN_SUBJECT);
-  return html`${dailyCard({ courses: book, progress })}
-    <nav class="subjects" aria-label="Matières">
+  return html`<nav class="subjects" aria-label="Matières">
       ${SUBJECTS.map((subject) => subjectButton(subject, subject === selected))}
     </nav>
+    ${lessonLinks(courses, selected.theme)} ${dailyCard({ courses: book, progress })}
     ${subjectBook(selected)}
     ${notesSection(
       getNotes().filter((note) => note.subject === selected.id),

@@ -47,3 +47,11 @@ test('fusionner deux sauvegardes ne perd rien', () => {
   assert.equal(merged.words.山.l, 2);
   assert.deepEqual(merged.hz, {});
 });
+
+test('réunir deux sauvegardes garde le dernier cours étudié', () => {
+  const old = { ...emptyProgress(), studied: { id: 'boya-10', t: 1 } };
+  const recent = { ...emptyProgress(), studied: { id: 'boya-02', t: 2 } };
+  assert.equal(mergeProgress(old, recent).studied.id, 'boya-02');
+  assert.equal(mergeProgress(recent, old).studied.id, 'boya-02');
+  assert.equal(mergeProgress(recent, {}).studied.id, 'boya-02');
+});

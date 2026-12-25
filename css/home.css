@@ -181,7 +181,7 @@ main {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-bottom: 26px;
+  margin-bottom: 16px;
 }
 .subjects button {
   display: grid;
@@ -211,6 +211,39 @@ main {
 }
 .subjects [aria-current] small {
   color: inherit;
+}
+.lesson-links {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px 18px;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lesson-links button {
+  flex: none;
+  width: 138px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-bottom: 5px solid var(--theme);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: left;
+  line-height: 1.25;
+}
+.lesson-links b,
+.lesson-links span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lesson-links b {
+  font-weight: 900;
+}
+.lesson-links span {
+  color: var(--soft);
+  font-size: 14px;
 }
 .subject-book {
   margin: 0 2px 16px;
@@ -249,6 +282,10 @@ main {
 .course-banner p {
   font-size: 18px;
   line-height: 1.3;
+}
+.course-banner .lesson-number {
+  font-size: 15px;
+  font-weight: 800;
 }
 .course-banner .pinyin {
   color: inherit;

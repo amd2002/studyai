@@ -1,4 +1,5 @@
 import { isNote, parseDocument } from '../core/course.js';
+import { sortLessons } from '../core/lesson-order.js';
 import { emptyProgress, mergeProgress } from '../core/progress.js';
 import { stableJson } from '../core/stable-json.js';
 import { accountEmail, hasAccounts } from './account.js';
@@ -26,7 +27,8 @@ let syncStatus = 'local';
 const listeners = new Set();
 
 export const getProgress = () => progress;
-export const getCourses = () => courses.filter((course) => !isNote(course));
+/** Rangés par numéro de leçon, et non par date d'ajout. */
+export const getCourses = () => sortLessons(courses.filter((course) => !isNote(course)));
 /** @returns {import('../core/course.js').Note[]} la plus récente d'abord */
 export const getNotes = () => courses.filter(isNote).sort((a, b) => b.date.localeCompare(a.date));
 export const findCourse = (id) => courses.find((course) => course.id === id);

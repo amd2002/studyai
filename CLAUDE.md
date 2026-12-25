@@ -58,6 +58,7 @@ Où est quoi :
 - `glossary` explique tous les mots des phrases absents de `words` : un test le vérifie.
 - Ne pas changer les numéros de `LESSON` (`js/core/path.js`), la valeur `SPACE` (`js/services/store.js`) ni les champs `l`, `d`, `t` : la progression enregistrée en dépend. Sinon, prévoir une migration.
 - Chaque cours de `courses.json` a un `subject` : `boya` (读写), `speaking` (口语), `reading` (阅读) ou `listening` (听力) (`js/core/subjects.js`, un livre par matière). Ne jamais changer ces `id`.
+- L'`id` d'une leçon de livre est `matière-numéro` (`boya-10`) : c'est lui qui la range (`js/core/lesson-order.js`).
 - `books/` contient le sommaire des livres : reprendre le titre exact de la leçon quand un cours en vient. Ces fichiers ne sont pas envoyés dans l'app.
 - Une leçon entière d'un livre ne va jamais dans `courses.json`, qui est public : elle s'écrit dans `private/` (ignoré par Git) et va dans la table privée `documents` de Supabase. Marche à suivre et format : `LECONS.md`.
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).

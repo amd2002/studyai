@@ -168,3 +168,36 @@ test('un exercice du livre incomplet est écarté', () => {
   ]);
   assert.equal('exercises' in parseCourse({ ...course, exercises: wrong }, 'c1'), false);
 });
+
+/** Fait des séances, un jour après l'autre, jusqu'à ce que la leçon soit apprise en entier. */
+function learnWhole(target, context) {
+  const parts = [];
+  while (learntPortions(context.progress, target) < portionCount(target)) {
+    parts.push(dailyPlan(context, TODAY).course.id);
+    finishPart(context);
+    for (const { zh } of context.courses.flatMap(({ words }) => words)) {
+      for (const char of zh) context.progress.hz[char] = { l: 3, d: '2099-01-01', t: 1 };
+    }
+  }
+  return parts;
+}
+
+test('une leçon plus petite ajoutée après attend la fin de celle qui est commencée', () => {
+  const [small, big] = SAMPLE_COURSES;
+  const progress = emptyProgress();
+  finishPart(contextFor(progress, [big]));
+  const both = contextFor(progress, [small, big]);
+  assert.ok(learnWhole(big, both).every((id) => id === big.id));
+});
+
+test('« Comprendre » porte sur la leçon apprise, même si une plus grande est finie', () => {
+  const [small, big] = SAMPLE_COURSES;
+  const progress = emptyProgress();
+  learnWhole(big, contextFor(progress, [big]));
+  progress.daily = {};
+  const both = contextFor(progress, [small, big]);
+  assert.equal(dailyPlan(both, TODAY).course.id, small.id);
+  learnWhole(small, both);
+  assert.equal(dailyPlan(both, TODAY).next.part, 'understand');
+  assert.equal(dailyPlan(both, TODAY).course.id, small.id);
+});

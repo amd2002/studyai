@@ -16,6 +16,8 @@ Guide pour transformer les pages d'un livre en leçon de l'app. Modèle complet 
 - `title` : le titre exact du livre (`books/boya.json`).
 - L'app découpe ensuite toute seule en séances d'environ 3 phrases (`js/core/daily.js`).
 
+- L'`id` donne la place de la leçon : matière, puis numéro sur deux chiffres (`boya-10`, `speaking-03`, `reading-05`, `listening-12`). Les leçons peuvent arriver dans le désordre : l'app les range par numéro (`js/core/lesson-order.js`). Vérifier le numéro sur la page du livre ; s'il n'est pas visible, le demander.
+
 ## Les champs
 
 | Champ       | Contenu                                                                                                                                                                                                            |

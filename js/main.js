@@ -155,11 +155,12 @@ const HOME_ACTIONS = {
 function handleHomeClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
-  const { lesson, chest, course, read, note, subject, action } = button.dataset;
+  const { lesson, chest, course, read, note, goto, subject, action } = button.dataset;
   if (lesson) openLesson(lesson);
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
   else if (note) openNote(note);
+  else if (goto) showCourse(goto);
   else if (subject) openSubject(subject);
   else HOME_ACTIONS[action]?.();
 }

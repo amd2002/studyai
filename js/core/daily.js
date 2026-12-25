@@ -206,13 +206,22 @@ function rereadPart(context) {
 
 const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;
 
+const isStarted = (progress) => (course) => learntPortions(progress, course) > 0;
+
+/** Le cours appris en dernier. Ce n'est pas toujours le plus grand numéro : on peut revenir en arrière. */
+const latestCourse = ({ courses, progress }) =>
+  courses.find(({ id }) => id === progress.studied?.id) ?? courses.findLast(isStarted(progress));
+
 /**
- * Le cours qui apporte du nouveau aujourd'hui. Une leçon ne commence que si tous les
+ * Le cours qui apporte du nouveau aujourd'hui. On finit d'abord celui qui est commencé, même si
+ * une leçon plus petite vient d'être ajoutée. Ensuite, la plus petite pas encore faite. Une leçon ne commence que si tous les
  * caractères des précédentes ont été écrits au moins une fois : sinon, on consolide.
  */
 function courseToLearn({ courses, progress }) {
-  const course = courses.find((c) => learntPortions(progress, c) < portionCount(c));
-  if (!course || learntPortions(progress, course) > 0) return course;
+  const unfinished = courses.filter((c) => learntPortions(progress, c) < portionCount(c));
+  const started = unfinished.filter(isStarted(progress));
+  if (started.length) return started.find(({ id }) => id === progress.studied?.id) ?? started[0];
+  const [course] = unfinished;
   const words = known({ courses, progress }).flatMap((c) => c.words);
   const isWritten = (char) => Boolean(progress.hz[char]);
   return [...charactersOf(words).keys()].every(isWritten) ? course : undefined;
@@ -237,7 +246,7 @@ export function dailyPlan(context, today = dayKey()) {
   const isLearning = index <= 1;
 
   const unfinished = courseToLearn(context);
-  const latest = courses.findLast((c) => learntPortions(progress, c) > 0);
+  const latest = latestCourse(context);
   const isNew = isLearning ? Boolean(unfinished) : true;
   const course = (isLearning && unfinished) || latest;
   const learnt = learntPortions(progress, course);
@@ -304,6 +313,7 @@ export function completeDailyPart(progress, { part, courseId, learnt, day, count
   progress.daily[day] = Math.max(progress.daily[day] ?? 0, count);
   if (part !== 'learn') return;
   progress.learnt[courseId] = Math.max(progress.learnt[courseId] ?? 0, learnt);
+  progress.studied = { id: courseId, t: Date.now() };
   const course = courses.find(({ id }) => id === courseId);
   if (!course || learnt < portionCount(course)) return;
   for (const number of [LESSON.DISCOVER, LESSON.WORDS_1, LESSON.WORDS_2]) {
