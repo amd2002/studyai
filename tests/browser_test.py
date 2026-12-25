@@ -3,6 +3,7 @@
 Options : un dossier pour les captures, puis des cours JSON à jouer en plus.
 """
 
+import concurrent.futures
 import functools
 import http.server
 import json
@@ -97,9 +98,8 @@ MEET_CHARACTER = """async () => {
 }"""
 
 
-def draw(page, shot=None):
-    """Passe l'histoire et le puzzle, puis trace le caractère à la souris, trait par trait."""
-    page.evaluate(MEET_CHARACTER)
+def trace(page, shot=None):
+    """Trace le caractère à la souris, trait par trait."""
     char = page.evaluate("async()=>(await import('/js/ui/lesson.js')).currentSession().current.char")
     page.wait_for_selector(".writing-pad svg path", state="attached")
     if page.locator(".write-actions.is-waiting").count():
@@ -120,6 +120,13 @@ def draw(page, shot=None):
             shot()
         page.mouse.up()
         page.wait_for_timeout(120)
+    return char
+
+
+def draw(page, shot=None):
+    """Passe l'histoire et le puzzle, puis écrit le caractère."""
+    page.evaluate(MEET_CHARACTER)
+    char = trace(page, shot)
     page.wait_for_selector("#feedback:not([hidden])")
     assert page.locator(".overlay-footer.is-correct").count() == 1, f"tracé refusé : {char}"
     page.evaluate("skip(500)")
@@ -194,6 +201,38 @@ def play_writing(page, course, shot=lambda: None):
     while page.locator(".celebration").count() == 0:
         draw(page)
     page.click("#primary-action")
+
+
+def test_copy(browser, url):
+    """Recopie : trois fois au doigt, puis la synthèse pour le cahier."""
+    lesson = json.loads((ROOT / "tests/fixtures/complete-course.json").read_text())
+    course = "boya-01"
+    saved = json.dumps({"progress": {}, "courses": [{**lesson, "id": course, "subject": "boya"}], "deletedIds": []})
+    page = open_app(browser, url, ["window.skip = () => {};", f"localStorage['studyai-zh-v2'] ??= {json.dumps(saved)}"])
+    index = "async()=>(await import('/js/ui/lesson.js')).currentSession().index"
+    page.click(f'[data-copy="{course}"]')
+    chars = []
+    while page.locator(".celebration").count() == 0:
+        for copy in (1, 2, 3):
+            char = trace(page, lambda: shot(page, f"copy-{copy}") if not chars else None)
+            if copy < 3:
+                page.wait_for_function(f"async(before)=>await ({index})()>before", arg=len(chars) * 3 + copy - 1)
+        page.wait_for_selector(".overlay-footer.is-correct")
+        page.wait_for_timeout(500)
+        page.click("#primary-action")
+        chars.append(char)
+    assert len(set(chars)) == 4, chars
+    homework = page.locator(".homework-word").first
+    assert "fois" in homework.inner_text()
+    homework.locator("summary").click()
+    homework.locator("li").first.wait_for()
+    written = homework.get_attribute("data-strokes")
+    strokes = [json.loads((ROOT / f"strokes/{ord(c) % 64}.json").read_text())[c]["strokes"] for c in written]
+    assert homework.locator("li").count() == sum(map(len, strokes)), "une case par trait"
+    assert page.evaluate("document.querySelector('#overlay-body').scrollWidth <= innerWidth")
+    shot(page, "homework")
+    page.click("#primary-action")
+    assert "4 sur" in page.inner_text(f'[data-copy="{course}"]')
 
 
 def open_app(browser, url, scripts=()):
@@ -723,22 +762,45 @@ def serve(directory):
     return server
 
 
-if __name__ == "__main__":
-    source = serve(ROOT)
-    source.courses = "[]"  # Les vrais cours ne doivent pas changer le test.
-    address = source.url + "index.html"
+def on_source(test, *arguments):
+    """Joue un test sur les modules du dépôt."""
+    server = serve(ROOT)
+    server.courses = "[]"  # Les vrais cours ne doivent pas changer le test.
+    in_browser(test, server.url + "index.html", *arguments)
+
+
+def in_browser(test, *arguments):
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        extra = [json.loads(pathlib.Path(path).read_text()) for path in sys.argv[2:]]
-        test_outside_claude(chromium, address)
-        print("OK hors de Claude")
-        test_account(chromium, address)
-        print("OK compte et sauvegarde")
-        test_reminders(chromium, address)
-        print("OK rappels")
-        test_inside_claude(chromium, address, extra)
-        print("OK dans Claude")
-        if (ROOT / "dist").exists():
-            test_built_site_offline(chromium, serve(ROOT / "dist"), extra)
-            print("OK site construit, sans réseau")
+        test(chromium, *arguments)
         chromium.close()
+
+
+def on_built_site(extra):
+    in_browser(test_built_site_offline, serve(ROOT / "dist"), extra)
+
+
+def run_all(extra):
+    """Chaque partie a son navigateur et son serveur : elles se jouent en même temps."""
+    parts = {
+        "hors de Claude": (on_source, test_outside_claude),
+        "compte et sauvegarde": (on_source, test_account),
+        "rappels": (on_source, test_reminders),
+        "recopier": (on_source, test_copy),
+        "dans Claude": (on_source, test_inside_claude, extra),
+    }
+    if (ROOT / "dist").exists():
+        parts["site construit, sans réseau"] = (on_built_site, extra)
+    failures = 0
+    # Les tests attendent plus qu'ils ne calculent : un processus par partie suffit largement.
+    with concurrent.futures.ProcessPoolExecutor(max_workers=len(parts)) as pool:
+        names = {pool.submit(*part): name for name, part in parts.items()}
+        for future in concurrent.futures.as_completed(names):
+            error = future.exception()
+            failures += error is not None
+            print(f"ÉCHEC {names[future]}\n{error.__cause__ or error}" if error else f"OK {names[future]}", flush=True)
+    return failures
+
+
+if __name__ == "__main__":
+    sys.exit(run_all([json.loads(pathlib.Path(path).read_text()) for path in sys.argv[2:]]))

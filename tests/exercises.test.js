@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildLesson, buildReview, orderSentence, shortSentences } from '../js/core/exercises.js';
+import {
+  LAST_COPY,
+  buildCopyLesson,
+  buildLesson,
+  buildReview,
+  copyCount,
+  orderSentence,
+  shortSentences,
+} from '../js/core/exercises.js';
 import {
   LESSON,
   PATH,
@@ -196,4 +204,21 @@ test('peu de mots à placer, et ils redonnent toujours la phrase', () => {
       assert.equal(blocks.join(''), answer);
     }
   }
+});
+
+test('recopier : trois copies par caractère, toujours avec le modèle, les moins recopiés d’abord', () => {
+  const words = [
+    { zh: '你好', py: 'nǐ hǎo', fr: 'bonjour' },
+    { zh: '好吃', py: 'hǎochī', fr: 'bon' },
+    { zh: '水果', py: 'shuǐguǒ', fr: 'fruit' },
+  ];
+  const copied = { 你: 2 };
+  const exercises = buildCopyLesson({ words }, { copied });
+  assert.deepEqual([...new Set(exercises.map(({ char }) => char))], ['好', '吃', '水', '果']);
+  assert.deepEqual(
+    exercises.slice(0, 3).map(({ copy }) => copy),
+    [1, 2, LAST_COPY],
+  );
+  assert.ok(exercises.every(({ withModel }) => withModel));
+  assert.deepEqual(copyCount({ words }, { copied }), { done: 1, total: 5 });
 });

@@ -1,3 +1,4 @@
+import { LAST_COPY } from '../../core/exercises.js';
 import { syllablesOf } from '../../core/tokenizer.js';
 import { loadStrokes } from '../../services/strokes.js';
 import { listenButton } from '../components.js';
@@ -6,6 +7,8 @@ import { html } from '../html.js';
 /** Au-delà, le caractère n'est pas encore su. Un indice compte comme une erreur. */
 const MAX_MISTAKES_FROM_MEMORY = 2;
 const PADDING = 16;
+/** Le temps de voir le caractère fini avant la copie suivante. */
+const BETWEEN_COPIES_MS = 700;
 
 /** Hanzi Writer veut des couleurs calculées, pas des variables CSS. */
 function cssColor(element, variable) {
@@ -64,6 +67,8 @@ export const write = {
     let strokeIndex = 0;
     let hints = 0;
 
+    const isLastCopy = exercise.copy === LAST_COPY;
+    const showsOutline = exercise.withModel && !isLastCopy;
     const remaining = () => strokeCount - exercise.startAt;
     const showStroke = (note = '') => {
       status.textContent = `Trait ${strokeIndex + 1} sur ${strokeCount}${note}`;
@@ -74,7 +79,8 @@ export const write = {
       status.textContent = correct
         ? `${remaining()} traits, dans le bon ordre`
         : 'Regarde l’ordre des traits. On le réécrira ensemble.';
-      controls.resolve(correct);
+      if (exercise.copy && !isLastCopy) setTimeout(() => controls.grade(true), BETWEEN_COPIES_MS);
+      else controls.resolve(correct);
     };
 
     const size = pad.clientWidth;
@@ -83,7 +89,7 @@ export const write = {
       height: size,
       padding: PADDING,
       showCharacter: false,
-      showOutline: exercise.withModel,
+      showOutline: showsOutline,
       strokeColor: cssColor(pad, '--ink'),
       outlineColor: cssColor(pad, '--model'),
       drawingColor: cssColor(pad, '--red'),
@@ -127,7 +133,7 @@ export const write = {
         pad.removeEventListener('pointerdown', startWriting);
         actions.classList.remove('is-waiting');
         writer.hideCharacter({ duration: 0 });
-        writer.showOutline({ duration: 0 });
+        if (showsOutline) writer.showOutline({ duration: 0 });
         startQuiz();
       };
       actions.classList.add('is-waiting');
@@ -146,7 +152,8 @@ export const write = {
       writer.animateCharacter();
       return finish(false);
     });
-    // Pour finir un caractère commencé, pas de démonstration : l'histoire vient d'être vue.
-    return exercise.withModel && !exercise.startAt ? demonstrate() : startQuiz();
+    // Pas de démonstration si elle vient d'être vue : caractère commencé, deuxième copie.
+    const isFirstLook = exercise.withModel && !exercise.startAt && !(exercise.copy > 1);
+    return isFirstLook ? demonstrate() : startQuiz();
   },
 };

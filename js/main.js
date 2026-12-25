@@ -1,5 +1,5 @@
 import { buildDailyPart, dailyPlan } from './core/daily.js';
-import { buildLesson, buildNoteLesson, buildReview } from './core/exercises.js';
+import { buildCopyLesson, buildLesson, buildNoteLesson, buildReview } from './core/exercises.js';
 import { LESSON_INFO, missingLesson } from './core/path.js';
 import { MAIN_SUBJECT } from './core/subjects.js';
 import { canListen, initAudio, nextVoice, speak } from './services/audio.js';
@@ -89,9 +89,16 @@ function openLesson(lessonId) {
   });
 }
 
+function openCopy(courseId) {
+  const exercises = buildCopyLesson(findCourse(courseId), getProgress());
+  preloadCharacters(exercises);
+  startLesson({ exercises, lessonId: null, onClose: refresh });
+}
+
 const openNote = (noteId) =>
   openCourseReader(noteId, {
     onClose: refresh,
+    onCopy: () => openCopy(noteId),
     onPractise: (note) =>
       startLesson({
         exercises: buildNoteLesson(note, context()),
@@ -155,12 +162,13 @@ const HOME_ACTIONS = {
 function handleHomeClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
-  const { lesson, chest, course, read, note, goto, subject, action } = button.dataset;
+  const { lesson, chest, course, read, note, goto, copy, subject, action } = button.dataset;
   if (lesson) openLesson(lesson);
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
   else if (note) openNote(note);
   else if (goto) showCourse(goto);
+  else if (copy) openCopy(copy);
   else if (subject) openSubject(subject);
   else HOME_ACTIONS[action]?.();
 }
@@ -180,7 +188,7 @@ function handleCardClick(event) {
 
 /** Garde les tracés de tous les cours, publics ou privés, pour écrire sans réseau. */
 const preloadCourseStrokes = () =>
-  preloadStrokes(getCourses().flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
+  preloadStrokes(context().courses.flatMap(({ words }) => words.flatMap(({ zh }) => [...zh])));
 
 /** Cherche partout : sur le site et sur le compte. @returns {Promise<number>} nouveaux cours et notes */
 async function searchCourses() {

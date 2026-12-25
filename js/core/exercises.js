@@ -28,9 +28,12 @@ const EXTRA_CHIPS = 3;
 const OLD_WORDS_PER_LESSON = 2;
 const REVIEW_LENGTH = 12;
 const BOOK_EXERCISES = 10;
+const COPIED_TOGETHER = 4;
 const NOTE_WORDS = 6;
 const NOTE_SENTENCES = 2;
 export const CHARACTERS_PER_LESSON = 5;
+/** La dernière copie se fait dans une case vide, le modèle à côté. */
+export const LAST_COPY = 3;
 const LEVEL_WITHOUT_MODEL = 2;
 
 /* ---------- Briques ----------
@@ -436,6 +439,31 @@ export function buildNoteLesson(note, context) {
       orderSentence(sentence, note),
     ),
   ];
+}
+
+/* ---------- Recopier ---------- */
+
+/** De moins en moins d'aide. `copy` : numéro de la copie, lu par `ui/exercises/write.js`. */
+const COPIES = [
+  { copy: 1, prompt: 'Regarde, puis repasse sur le modèle' },
+  { copy: 2, prompt: 'Encore une fois sur le modèle' },
+  { copy: LAST_COPY, prompt: 'Recopie-le dans la case vide' },
+];
+
+/** Recopier au doigt n'interroge pas : le modèle reste toujours visible. Les moins recopiés d'abord. */
+export function buildCopyLesson({ words }, { copied }) {
+  return [...charactersOf(words)]
+    .sort(([a], [b]) => (copied[a] ?? 0) - (copied[b] ?? 0))
+    .slice(0, COPIED_TOGETHER)
+    .flatMap(([char, word]) =>
+      COPIES.map((copy) => ({ ...writeCharacter(char, word, true), ...copy })),
+    );
+}
+
+/** @returns {{ done: number, total: number }} caractères du cours recopiés au moins une fois */
+export function copyCount({ words }, { copied }) {
+  const chars = [...charactersOf(words).keys()];
+  return { done: chars.filter((char) => copied[char]).length, total: chars.length };
 }
 
 /* ---------- Révision des mots déjà vus ---------- */

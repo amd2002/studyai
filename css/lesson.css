@@ -779,3 +779,78 @@
     font-size: 21px;
   }
 }
+
+/* À écrire sur le cahier, en fin de leçon */
+.celebration.has-homework {
+  padding-top: 0;
+}
+.celebration.has-homework .mascot {
+  width: 104px;
+}
+.celebration.has-homework h2 {
+  margin-top: 8px;
+  font-size: 28px;
+}
+.homework {
+  margin-top: 20px;
+}
+.homework h3 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 900;
+}
+.homework-word {
+  margin-top: 10px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.homework-word summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.homework-word summary::-webkit-details-marker {
+  display: none;
+}
+.homework-word summary b {
+  margin-right: 10px;
+  font-size: 30px;
+}
+.homework-word summary small {
+  margin-right: 10px;
+  font-size: 17px;
+}
+.homework-word strong {
+  flex: none;
+  color: var(--wrong);
+  font-size: 20px;
+  font-weight: 900;
+}
+.homework-strokes {
+  padding: 0 12px 12px;
+}
+.homework-strokes ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.homework-strokes li {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+.homework-strokes svg {
+  display: block;
+  width: 100%;
+  fill: var(--ink);
+}
+.homework-strokes .is-new {
+  fill: var(--red);
+}

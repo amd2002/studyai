@@ -99,9 +99,9 @@ function mountDelete(root, onConfirmed) {
 
 /**
  * Lire un cours ou une note de classe : textes annotés, mots et grammaire.
- * @param {{ onClose: () => void, onPractise?: (note: import('../core/course.js').Note) => void }} options
+ * @param {{ onClose: () => void, onPractise?: (note: import('../core/course.js').Note) => void, onCopy?: () => void }} options
  */
-export function openCourseReader(courseId, { onClose, onPractise }) {
+export function openCourseReader(courseId, { onClose, onPractise, onCopy }) {
   const course = findCourse(courseId);
   const close = () => {
     stop();
@@ -112,6 +112,10 @@ export function openCourseReader(courseId, { onClose, onPractise }) {
     content: html`${isNote(course) && noteHeading(course)} ${entry(course.title, 'medium')}
       ${course.summary && html`<p class="panel note-summary">${course.summary}</p>`}
       ${textSection(course)} ${wordsSection(course)} ${grammarSection(course)}
+      ${
+        onCopy &&
+        html`<button class="button-outline is-wide" data-action="copy">Tracer au doigt</button>`
+      }
       <button class="button-link" data-action="delete">
         ${isNote(course) ? 'Supprimer cette note' : 'Supprimer ce cours'}
       </button>`,
@@ -121,6 +125,10 @@ export function openCourseReader(courseId, { onClose, onPractise }) {
       onPractise(course);
     },
     onClose: close,
+  });
+  root.querySelector('[data-action="copy"]')?.addEventListener('click', () => {
+    stop();
+    onCopy();
   });
   mountText(root, course.sentences);
   mountDelete(root, () => {

@@ -1,6 +1,7 @@
 import { dayKey } from '../core/dates.js';
 import { LESSON_INFO, isChestReady, nextLessonId, pathOf, stepId } from '../core/path.js';
 import { lessonNumber } from '../core/lesson-order.js';
+import { copyCount } from '../core/exercises.js';
 import { DAILY_GOAL, countAcquired, isDue, streak } from '../core/progress.js';
 import { uniqueBy } from '../core/random.js';
 import { MAIN_SUBJECT, SUBJECTS } from '../core/subjects.js';
@@ -64,6 +65,7 @@ function chestStep(id, step, courseId, progress) {
 function coursePath(course, courseIndex, theme, progress, nextId) {
   const isMirrored = courseIndex % 2 === 1;
   const number = lessonNumber(course);
+  const copies = copyCount(course, progress);
   const path = pathOf(course);
   const steps = path.map((step, i) => {
     const isLesson = step.type === 'lesson';
@@ -87,6 +89,9 @@ function coursePath(course, courseIndex, theme, progress, nextId) {
       </div>
       <button data-read="${course.id}" aria-label="Relire le cours">${bookIcon}</button>
     </div>
+    <button class="button-outline is-wide" data-copy="${course.id}">
+      Tracer au doigt · ${copies.done} sur ${copies.total}
+    </button>
     <div class="path" style="height:${path.length * STEP_HEIGHT}px">
       ${steps}
       <div class="path-mascot ${isMirrored ? 'is-right' : ''}">

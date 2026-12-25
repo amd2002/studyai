@@ -1,4 +1,6 @@
+import { LAST_COPY } from '../core/exercises.js';
 import { completeDailyPart } from '../core/daily.js';
+import { paperHomework } from '../core/homework.js';
 import { addXp, completeStep, review } from '../core/progress.js';
 import { Session } from '../core/session.js';
 import {
@@ -11,7 +13,7 @@ import {
   unmute,
 } from '../services/audio.js';
 import { playEffect } from '../services/effects.js';
-import { getCourses, getProgress, saveLocally, saveProgress } from '../services/store.js';
+import { getCourses, getNotes, getProgress, saveLocally, saveProgress } from '../services/store.js';
 import { confetti, entry, listenButton } from './components.js';
 import { assemble } from './exercises/assemble.js';
 import { choice } from './exercises/choice.js';
@@ -22,6 +24,7 @@ import { pairs } from './exercises/pairs.js';
 import { recall } from './exercises/recall.js';
 import { story } from './exercises/story.js';
 import { write } from './exercises/write.js';
+import { homeworkSection, mountHomework } from './homework.js';
 import { html } from './html.js';
 import { mascot } from './mascot.js';
 import { hideOverlay, setPrimary, showFeedback, showScreen } from './overlay.js';
@@ -114,12 +117,18 @@ function recordAnswer(collection, key, correct) {
   memories[key] = review(memories[key], correct);
 }
 
+function countCopy(char) {
+  const { copied } = getProgress();
+  copied[char] = (copied[char] ?? 0) + 1;
+}
+
 /** Seule la première tentative compte : la reprise vient juste après la correction. */
 function recordResult(exercise, correct) {
   if (exercise.isRetry) return;
   if (exercise.practises) recordAnswer('words', exercise.practises, correct);
   if (exercise.understands) recordAnswer('phrases', exercise.understands, correct);
   if (exercise.kind === 'write' && !exercise.withModel) recordAnswer('hz', exercise.char, correct);
+  if (exercise.copy === LAST_COPY) countCopy(exercise.char);
 }
 
 /** La bonne réponse, à réécouter. Après une erreur, on explique aussi pourquoi. */
@@ -221,6 +230,13 @@ function resultLabel({ mistakes, hasQuestions }) {
   return `${mistakes} ${mistakes > 1 ? 'erreurs corrigées' : 'erreur corrigée'}`;
 }
 
+/** Une fois par séance du jour, à la dernière étape. Après chaque leçon sinon. */
+function homeworkOf({ exercises, dailyStep }) {
+  if (dailyStep && dailyStep.part !== 'write') return [];
+  const words = [...getCourses(), ...getNotes()].flatMap((course) => course.words);
+  return paperHomework(exercises, words, getProgress());
+}
+
 function showSummary() {
   const { xp, lessonId, dailyStep } = session;
   const progress = getProgress();
@@ -229,18 +245,21 @@ function showSummary() {
   if (dailyStep) completeDailyPart(progress, dailyStep, getCourses());
   saveProgress();
   playEffect('finish');
+  const homework = homeworkOf(session);
 
-  showScreen({
+  const root = showScreen({
     content: html`${confetti()}
-      <div class="celebration">
+      <div class="celebration ${homework.length ? 'has-homework' : ''}">
         ${mascot('happy')}
         <h2>${dailyStep ? 'Étape terminée' : 'Leçon terminée'}</h2>
         <p>+${xp} XP · ${resultLabel(session)}</p>
         <p>${streakLabel(progress)}</p>
-      </div>`,
+      </div>
+      ${homeworkSection(homework)}`,
     progress: 1,
     action: 'Continuer',
     onPrimary: exit,
     onClose: exit,
   });
+  mountHomework(root);
 }

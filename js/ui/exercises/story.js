@@ -2,17 +2,11 @@ import { loadStrokes } from '../../services/strokes.js';
 import { speak } from '../../services/audio.js';
 import { listenButton } from '../components.js';
 import { html } from '../html.js';
+import { strokeDrawing } from '../stroke-drawing.js';
 
 /** Le caractère dessiné trait par trait, chaque morceau dans sa couleur. */
 const drawing = ({ strokes }, parts) =>
-  html`<svg viewBox="0 0 1024 1024" aria-hidden="true">
-    <g transform="scale(1, -1) translate(0, -900)">
-      ${strokes.map((path, i) => {
-        const part = parts.findIndex((candidate) => candidate.strokes.includes(i));
-        return html`<path d="${path}" class="part-${part}" />`;
-      })}
-    </g>
-  </svg>`;
+  strokeDrawing(strokes, (i) => `part-${parts.findIndex((part) => part.strokes.includes(i))}`);
 
 /** De quoi un caractère est fait, et une histoire pour le retenir. */
 export const story = {
