@@ -854,3 +854,56 @@
 .homework-strokes .is-new {
   fill: var(--red);
 }
+
+/* Parties du résumé du prof */
+#overlay.theme-violet .button-primary:enabled {
+  background: var(--theme);
+  box-shadow: 0 4px 0 var(--theme-dark);
+}
+#overlay.theme-violet .is-correct .button-primary {
+  background: var(--teal);
+  box-shadow: 0 4px 0 var(--teal-dark);
+}
+#overlay.theme-violet .overlay-top .progress i,
+#overlay.theme-violet .listen,
+#overlay.theme-violet .listen-round {
+  background-color: var(--theme);
+}
+#overlay.theme-violet .listen {
+  box-shadow: 0 4px 0 var(--theme-dark);
+}
+#overlay.theme-violet .listen-round {
+  box-shadow: 0 7px 0 var(--theme-dark);
+}
+.word-rows button {
+  display: grid;
+  grid-template-columns: minmax(104px, auto) 1fr;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  line-height: 1.35;
+}
+.word-rows b {
+  font-size: 28px;
+}
+.word-rows small {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+}
+.word-rows .is-playing b {
+  color: light-dark(#7a4fc4, #c3a6f5);
+}
+.centered-stage {
+  display: grid;
+  justify-items: center;
+  margin: 18px 0 26px;
+  text-align: center;
+}
+.centered-stage .sentence {
+  justify-content: center;
+}

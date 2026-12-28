@@ -1,4 +1,5 @@
 import { isNote, parseDocument } from '../core/course.js';
+import { isDigest } from '../core/digest.js';
 import { sortLessons } from '../core/lesson-order.js';
 import { emptyProgress, mergeProgress } from '../core/progress.js';
 import { stableJson } from '../core/stable-json.js';
@@ -17,7 +18,7 @@ const KEY = `studyai-zh-${SPACE}`;
 const PROGRESS_DOC = 'progress';
 
 let progress = emptyProgress();
-/** Cours et notes de classe : ils se sauvegardent de la même façon. */
+/** Cours, notes de classe et résumés du prof : ils se sauvegardent de la même façon. */
 let courses = [];
 let deletedIds = [];
 
@@ -28,9 +29,12 @@ const listeners = new Set();
 
 export const getProgress = () => progress;
 /** Rangés par numéro de leçon, et non par date d'ajout. */
-export const getCourses = () => sortLessons(courses.filter((course) => !isNote(course)));
+export const getCourses = () =>
+  sortLessons(courses.filter((course) => !isNote(course) && !isDigest(course)));
 /** @returns {import('../core/course.js').Note[]} la plus récente d'abord */
 export const getNotes = () => courses.filter(isNote).sort((a, b) => b.date.localeCompare(a.date));
+/** @returns {import('../core/digest.js').Digest[]} */
+export const getDigests = () => courses.filter(isDigest);
 export const findCourse = (id) => courses.find((course) => course.id === id);
 /** @returns {'local' | 'synced' | 'error'} */
 export const getSyncStatus = () => syncStatus;

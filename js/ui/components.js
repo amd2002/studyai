@@ -62,3 +62,14 @@ export const confetti = () =>
       ></i>`;
     })}
   </div>`;
+
+/** Un mot par ligne, chinois en grand à gauche. Toucher une ligne fait entendre le mot. */
+export const wordRows = (words) =>
+  html`<div class="word-rows">
+    ${words.map(
+      ({ zh, py, fr }) =>
+        html`<button data-speak="${zh}">
+          <b lang="zh">${zh}</b><span><small>${py}</small>${fr}</span>
+        </button>`,
+    )}
+  </div>`;

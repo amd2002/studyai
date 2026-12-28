@@ -1,0 +1,113 @@
+{
+  "kind": "digest",
+  "id": "digest-boya",
+  "subject": "boya",
+  "lessons": [
+    {
+      "number": 1,
+      "title": {
+        "zh": "我的一天",
+        "py": "Wǒ de yì tiān",
+        "fr": "Ma journée"
+      },
+      "words": [
+        {
+          "zh": "早饭",
+          "py": "zǎofàn",
+          "fr": "petit déjeuner"
+        },
+        {
+          "zh": "牛奶",
+          "py": "niúnǎi",
+          "fr": "lait"
+        },
+        {
+          "zh": "面包",
+          "py": "miànbāo",
+          "fr": "pain"
+        },
+        {
+          "zh": "地铁",
+          "py": "dìtiě",
+          "fr": "métro"
+        },
+        {
+          "zh": "同事",
+          "py": "tóngshì",
+          "fr": "collègue"
+        },
+        {
+          "zh": "下雨",
+          "py": "xià yǔ",
+          "fr": "pleuvoir"
+        },
+        {
+          "zh": "一起",
+          "py": "yìqǐ",
+          "fr": "ensemble"
+        }
+      ],
+      "grammar": [
+        {
+          "pattern": "A 比 B + adjectif",
+          "py": "A bǐ B + adjectif",
+          "fr": "A est plus… que B. Jamais 很 (hěn, très) devant l’adjectif.",
+          "examples": [
+            {
+              "zh": "地铁比公共汽车快。",
+              "py": "Dìtiě bǐ gōnggòng qìchē kuài.",
+              "fr": "Le métro est plus rapide que le bus.",
+              "gap": "比",
+              "wrong": [
+                {
+                  "zh": "在",
+                  "py": "zài"
+                },
+                {
+                  "zh": "到",
+                  "py": "dào"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": {
+        "zh": "在图书馆",
+        "py": "Zài túshūguǎn",
+        "fr": "À la bibliothèque"
+      },
+      "words": [
+        {
+          "zh": "图书馆",
+          "py": "túshūguǎn",
+          "fr": "bibliothèque"
+        },
+        {
+          "zh": "词典",
+          "py": "cídiǎn",
+          "fr": "dictionnaire"
+        },
+        {
+          "zh": "桌子",
+          "py": "zhuōzi",
+          "fr": "table"
+        },
+        {
+          "zh": "安静",
+          "py": "ānjìng",
+          "fr": "calme"
+        },
+        {
+          "zh": "借",
+          "py": "jiè",
+          "fr": "emprunter"
+        }
+      ],
+      "grammar": []
+    }
+  ]
+}

@@ -28,7 +28,18 @@ const bookLines = (lines) =>
     ${lines.map((line) => html`<div>${entry(line, 'small')}</div>`)}
   </div>`;
 
-export function renderStimulus({ word, sentence, gap, fr, listen, pinyin, hidesPinyin, lines }) {
+/** Au milieu de l'écran, sans la mascotte : un mot dont on cherche le pinyin, ou une phrase à trou. */
+const centeredStage = ({ zh, sentence, gap, fr }) =>
+  html`<div class="centered-stage">
+    ${zh && html`<p class="zh zh-huge" lang="zh">${zh}</p>`}
+    ${sentence && annotatedSentence(sentence, gap)}
+    <p>${fr}</p>
+  </div>`;
+
+export const renderStimulus = (stimulus) =>
+  stimulus.centered ? centeredStage(stimulus.centered) : spokenStimulus(stimulus);
+
+function spokenStimulus({ word, sentence, gap, fr, listen, pinyin, hidesPinyin, lines }) {
   if (listen) return listenStage(listen);
   if (lines) return bookLines(lines);
   if (!word && !sentence && !fr && !pinyin) return null;

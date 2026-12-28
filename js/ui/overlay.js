@@ -26,11 +26,20 @@ byId('overlay-close').addEventListener('click', () => handlers.onClose());
  * @param {object} screen
  * @param {number | null} [screen.progress]  de 0 à 1 ; null cache la barre
  * @param {string | null} [screen.action]    texte du bouton ; null cache le bas de l'écran
+ * @param {string} [screen.theme]  couleur de l'écran, par exemple « violet »
  * @returns {HTMLElement} le conteneur du contenu
  */
-export function showScreen({ content, progress: ratio = null, action = null, onPrimary, onClose }) {
+export function showScreen({
+  content,
+  progress: ratio = null,
+  action = null,
+  theme,
+  onPrimary,
+  onClose,
+}) {
   handlers = { onPrimary: onPrimary ?? (() => {}), onClose };
   overlay.hidden = false;
+  overlay.className = theme ? `theme-${theme}` : '';
   document.body.classList.add('is-locked');
 
   progress.classList.toggle('is-invisible', ratio === null);

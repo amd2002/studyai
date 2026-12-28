@@ -235,6 +235,38 @@ def test_copy(browser, url):
     assert "4 sur" in page.inner_text(f'[data-copy="{course}"]')
 
 
+def test_digest(browser, url):
+    """Le résumé du prof : des parties de 5 mots, à part du parcours."""
+    digest = json.loads((ROOT / "tests/fixtures/digest.json").read_text())
+    page = open_app(browser, url, [f"localStorage['studyai-zh-v2'] ??= {json.dumps(json.dumps({'progress': {}, 'courses': [digest], 'deletedIds': []}))}"])
+    assert page.locator(".course-banner").count() == 0, "le résumé ne doit pas entrer dans le parcours"
+    page.click('[data-tab="digest"]')
+    fits = "document.documentElement.scrollWidth <= innerWidth && document.querySelector('#overlay-body').scrollWidth <= innerWidth"
+    for width in (320, 390, 844):
+        page.set_viewport_size({"width": width, "height": 780 if width < 800 else 390})
+        assert page.evaluate(fits), width
+    page.set_viewport_size({"width": 390, "height": 780})
+    shot(page, "digest")
+
+    page.click('[data-rules="1"]')
+    assert "比" in page.inner_text("#overlay-body")
+    shot(page, "digest-read")
+    page.click("#primary-action")
+    assert page.locator(".word-rows button").count() == 5
+    shot(page, "digest-preview")
+    assert page.evaluate(SOLVE, 1) == "ok"
+
+    # « Partie suivante » : le mot raté revient, avec les mots pas encore vus.
+    current = "import('/js/ui/lesson.js').then(({currentSession}) => currentSession().current)"
+    known = module(page, "services/store.js", "m.getProgress().words")
+    shown = [word["zh"] for word in page.evaluate(current)["words"]]
+    missed = [zh for zh, memory in known.items() if memory["l"] == 0]
+    assert shown[0] == missed[0] and len([zh for zh in shown if zh not in known]) == 2, shown
+    page.click("#overlay-close")
+    assert "4 sur 7" in page.inner_text('[data-play="1"]')
+    assert not page.errors, page.errors
+
+
 def open_app(browser, url, scripts=()):
     context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=1.5, has_touch=True, service_workers="block")
     page = context.new_page()
@@ -787,6 +819,7 @@ def run_all(extra):
         "compte et sauvegarde": (on_source, test_account),
         "rappels": (on_source, test_reminders),
         "recopier": (on_source, test_copy),
+        "résumé du prof": (on_source, test_digest),
         "dans Claude": (on_source, test_inside_claude, extra),
     }
     if (ROOT / "dist").exists():

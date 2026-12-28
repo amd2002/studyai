@@ -56,6 +56,16 @@ Le propriétaire envoie la photo d'un tableau : lui expliquer l'essentiel dans l
 3. Le type d'activité : 听 (écouter) → `listening`, 会话 ou 口语 (parler) → `speaking`, 阅读 (lire) → `reading`, 生词, 语法 et 写 (mots, grammaire, écrire) → `boya`.
 4. Toujours pas sûr : lui demander. Ne pas ranger au hasard.
 
+## Résumé du prof
+
+Le prof donne un fichier Excel : les mots et la grammaire de plusieurs leçons, sans les textes. Un seul document par livre, `digest-boya`, joué dans l'onglet **Résumé**. Modèle vérifié : `tests/fixtures/digest.json`.
+
+- `kind: "digest"`, `subject`, puis `lessons` : `number`, `title` (le titre exact du livre), `words` et `grammar`.
+- `words` : deux mots d'une même leçon n'ont jamais un sens français en commun. Pas de chinois dans `fr`.
+- `grammar` : `pattern`, `py`, `fr` et `examples`. Dans `fr`, chaque mot chinois est suivi de son pinyin entre parenthèses.
+- Chaque exemple a `gap`, le mot à retrouver, et `wrong`, deux mots vraiment faux dans cette phrase.
+- Pour ajouter une leçon au résumé : relire le document dans Supabase, l'ajouter à `lessons`, contrôler, renvoyer.
+
 ## Vérifier
 
 ```bash

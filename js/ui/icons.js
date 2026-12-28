@@ -5,6 +5,10 @@ export const TAB_ICONS = {
       d="M11 25v-8h6v8"
       fill="#7d1a06"
     />`,
+  digest: html`<rect x="5" y="3" width="18" height="22" rx="4" fill="#7a4fc4" /><path
+      d="M15.5 6.5L9.5 15h4l-1 6.5 6-8.5h-4z"
+      fill="#fff"
+    />`,
   words: html`<rect x="6" y="3" width="18" height="20" rx="4" fill="#0a7d78" /><rect
       x="3"
       y="6"

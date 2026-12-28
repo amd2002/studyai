@@ -1,4 +1,5 @@
 import { toBookExercises } from './book-exercises.js';
+import { isDigest, parseDigest } from './digest.js';
 import { text, toEntries, toEntry, toSentence } from './entries.js';
 import { uniqueBy } from './random.js';
 import { findSubject } from './subjects.js';
@@ -90,7 +91,7 @@ function toHanzi(values, words) {
  * @returns {Course | null} null si le contenu ne suffit pas pour faire des leçons
  */
 export function parseCourse(raw, id) {
-  return raw?.kind === NOTE ? null : parseContent(raw, id, MINIMUM);
+  return raw?.kind ? null : parseContent(raw, id, MINIMUM);
 }
 
 const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '');
@@ -103,9 +104,11 @@ export function parseNote(raw, id) {
 
 export const isNote = ({ kind }) => kind === NOTE;
 
-/** Un document du compte : cours ou note de classe. */
-export const parseDocument = (raw, id) =>
-  raw?.kind === NOTE ? parseNote(raw, id) : parseCourse(raw, id);
+/** Un document du compte : cours, note de classe ou résumé du prof. */
+export function parseDocument(raw, id) {
+  if (isDigest(raw)) return parseDigest(raw, id);
+  return raw?.kind === NOTE ? parseNote(raw, id) : parseCourse(raw, id);
+}
 
 function parseContent(raw, id, minimum) {
   const sentences = toEntries(raw?.sentences, toSentence).slice(0, LIMITS.sentences);

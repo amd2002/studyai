@@ -9,15 +9,21 @@ export class Session {
     exercises,
     lessonId = null,
     dailyStep = null,
+    round = null,
     index = 0,
     mistakes = 0,
+    missed = 0,
     streak = 0,
   }) {
     this.exercises = [...exercises];
     this.lessonId = lessonId;
     this.dailyStep = dailyStep;
+    /** Partie du résumé : { digestId, number }. */
+    this.round = round;
     this.index = index;
     this.mistakes = mistakes;
+    /** Questions ratées du premier coup. */
+    this.missed = missed;
     /** Bonnes réponses de suite. */
     this.streak = streak;
     /** @type {boolean | null} null tant que l'exercice n'est pas corrigé */
@@ -44,6 +50,14 @@ export class Session {
     return BASE_XP + (this.mistakes || !this.hasQuestions ? 0 : PERFECT_BONUS);
   }
 
+  /** Réponses justes du premier coup, sur le nombre de questions à choix. */
+  get score() {
+    const total = this.exercises.filter(
+      ({ kind, isRetry }) => kind === 'choice' && !isRetry,
+    ).length;
+    return { right: total - this.missed, total };
+  }
+
   answer(correct) {
     this.result = correct;
     this.streak = correct ? this.streak + 1 : 0;
@@ -56,6 +70,7 @@ export class Session {
   advance() {
     if (this.result === false) {
       this.mistakes++;
+      if (!this.current.isRetry) this.missed++;
       const { refresher } = this.current;
       this.exercises.push(...(refresher ? [refresher] : []), Session.retryOf(this.current));
     }
@@ -71,7 +86,7 @@ export class Session {
   }
 
   toJSON() {
-    const { exercises, lessonId, dailyStep, index, mistakes, streak } = this;
-    return { exercises, lessonId, dailyStep, index, mistakes, streak };
+    const { exercises, lessonId, dailyStep, round, index, mistakes, missed, streak } = this;
+    return { exercises, lessonId, dailyStep, round, index, mistakes, missed, streak };
   }
 }

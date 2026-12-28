@@ -1,4 +1,5 @@
 import { buildDailyPart, dailyPlan } from './core/daily.js';
+import { buildRound, findLesson } from './core/digest.js';
 import { buildCopyLesson, buildLesson, buildNoteLesson, buildReview } from './core/exercises.js';
 import { LESSON_INFO, missingLesson } from './core/path.js';
 import { MAIN_SUBJECT } from './core/subjects.js';
@@ -13,6 +14,7 @@ import { watchUpdates } from './services/updates.js';
 import {
   findCourse,
   getCourses,
+  getDigests,
   getNotes,
   getProgress,
   initStore,
@@ -24,6 +26,7 @@ import { leaveAccount, openSignIn } from './ui/account.js';
 import { openAddCourse } from './ui/add-course.js';
 import { openChest } from './ui/chest.js';
 import { openCourseReader } from './ui/course-reader.js';
+import { openDigestReader } from './ui/digest.js';
 import { renderHome } from './ui/home.js';
 import { refreshExercise, resumeLesson, saveSession, startLesson } from './ui/lesson.js';
 import { switchReminders } from './ui/reminders.js';
@@ -95,6 +98,17 @@ function openCopy(courseId) {
   startLesson({ exercises, lessonId: null, onClose: refresh });
 }
 
+/** Une partie du résumé du prof. `round` : { digestId, number }. */
+function playRound(round) {
+  const lesson = findLesson(findCourse(round.digestId), round.number);
+  startLesson({
+    exercises: buildRound(lesson, context()),
+    round,
+    onClose: refresh,
+    onNext: () => playRound(round),
+  });
+}
+
 const openNote = (noteId) =>
   openCourseReader(noteId, {
     onClose: refresh,
@@ -105,6 +119,12 @@ const openNote = (noteId) =>
         lessonId: null,
         onClose: refresh,
       }),
+  });
+
+const openDigestLesson = (round) =>
+  openDigestReader(findLesson(findCourse(round.digestId), round.number), {
+    onClose: refresh,
+    onPlay: () => playRound(round),
   });
 
 function showCourse(courseId) {
@@ -163,10 +183,13 @@ function handleHomeClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
   const { lesson, chest, course, read, note, goto, copy, subject, action } = button.dataset;
+  const { digest, play, rules } = button.dataset;
   if (lesson) openLesson(lesson);
   else if (chest) openChest(course, chest, { onClose: refresh });
   else if (read) openCourseReader(read, { onClose: refresh });
   else if (note) openNote(note);
+  else if (play) playRound({ digestId: digest, number: Number(play) });
+  else if (rules) openDigestLesson({ digestId: digest, number: Number(rules) });
   else if (goto) showCourse(goto);
   else if (copy) openCopy(copy);
   else if (subject) openSubject(subject);
@@ -192,9 +215,10 @@ const preloadCourseStrokes = () =>
 
 /** Cherche partout : sur le site et sur le compte. @returns {Promise<number>} nouveaux cours et notes */
 async function searchCourses() {
-  const known = new Set(context().courses.map(({ id }) => id));
+  const all = () => [...context().courses, ...getDigests()];
+  const known = new Set(all().map(({ id }) => id));
   await Promise.all([receivePublishedCourses(), syncAccount()]);
-  const received = context().courses.filter(({ id }) => !known.has(id));
+  const received = all().filter(({ id }) => !known.has(id));
   if (received.length) toast(receivedMessage(received.length));
   return received.length;
 }
@@ -230,7 +254,10 @@ function start(saved) {
     onLost: refreshExercise,
   });
   refresh();
-  if (saved?.session) resumeLesson(saved.session, refresh);
+  if (saved?.session) {
+    const { session } = saved;
+    resumeLesson(session, { onClose: refresh, onNext: () => playRound(session.round) });
+  }
 }
 
 /** Dans Claude, une mise à jour recharge la page : on garde la leçon en cours. */

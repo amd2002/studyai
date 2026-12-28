@@ -11,6 +11,7 @@ import { getSelectedSubject } from '../services/selected-subject.js';
 import { getCourses, getNotes, getProgress, getSyncStatus } from '../services/store.js';
 import { entry, speechBubble } from './components.js';
 import { dailyCard } from './daily.js';
+import { digestTab } from './digest.js';
 import { html } from './html.js';
 import { remindersSection } from './reminders.js';
 import { TAB_ICONS, bookIcon, chestIcon } from './icons.js';
@@ -22,6 +23,7 @@ import { notesSection } from './notes.js';
 /** Écran d'accueil et ses onglets. Affichage seulement : les actions sont dans main.js. */
 const TABS = [
   { id: 'path', name: 'Parcours' },
+  { id: 'digest', name: 'Résumé' },
   { id: 'words', name: 'Mots' },
   { id: 'add', name: 'Ajouter' },
   { id: 'profile', name: 'Profil' },
@@ -237,7 +239,7 @@ function profileTab(progress) {
 
 /* ---------- Ensemble ---------- */
 
-const TAB_CONTENT = { path: pathTab, words: wordsTab, profile: profileTab };
+const TAB_CONTENT = { path: pathTab, digest: digestTab, words: wordsTab, profile: profileTab };
 
 export function renderHome(activeTab) {
   const progress = getProgress();

@@ -21,9 +21,11 @@ import { grammar } from './exercises/grammar.js';
 import { learn } from './exercises/learn.js';
 import { order } from './exercises/order.js';
 import { pairs } from './exercises/pairs.js';
+import { preview } from './exercises/preview.js';
 import { recall } from './exercises/recall.js';
 import { story } from './exercises/story.js';
 import { write } from './exercises/write.js';
+import { roundSummary } from './digest.js';
 import { homeworkSection, mountHomework } from './homework.js';
 import { html } from './html.js';
 import { mascot } from './mascot.js';
@@ -35,7 +37,7 @@ import { toast } from './toast.js';
  * Déroulé d'une leçon. Chaque type d'exercice a son module { action, render, mount }.
  * Pour en ajouter un : créer le module, puis l'inscrire ici.
  */
-const VIEWS = { story, assemble, learn, choice, order, pairs, grammar, write, recall };
+const VIEWS = { preview, story, assemble, learn, choice, order, pairs, grammar, write, recall };
 const PRAISE = ['Bien joué', 'Exact', 'C’est ça'];
 const CONFIRM_CLOSE_MS = 4000;
 /** La voix attend la fin du carillon, pour que les deux restent clairs. */
@@ -44,6 +46,7 @@ const VOICE_DELAY_MS = 450;
 /** @type {Session | null} */
 let session = null;
 let onExit = () => {};
+let onNextRound = () => {};
 let closeRequestedAt = 0;
 
 export const currentSession = () => session;
@@ -56,19 +59,23 @@ export function refreshExercise() {
   if (session && !session.isFinished && session.result === null) showExercise();
 }
 
-/** `lessonId` : leçon du parcours. `dailyStep` : étape de la séance du jour. */
-export function startLesson({ exercises, lessonId, dailyStep, onClose }) {
+/**
+ * `lessonId` : leçon du parcours. `dailyStep` : étape de la séance du jour.
+ * `round` : partie du résumé, { digestId, number } ; `onNext` lance la suivante.
+ */
+export function startLesson({ exercises, lessonId, dailyStep, round, onClose, onNext }) {
   if (isSoundWaiting()) toast('Pour écouter le chinois, active le son en haut à droite.');
-  runSession(new Session({ exercises, lessonId, dailyStep }), onClose);
+  runSession(new Session({ exercises, lessonId, dailyStep, round }), { onClose, onNext });
 }
 
-export function resumeLesson(saved, onClose) {
-  runSession(new Session(saved), onClose);
+export function resumeLesson(saved, { onClose, onNext }) {
+  runSession(new Session(saved), { onClose, onNext });
 }
 
-function runSession(newSession, onClose) {
+function runSession(newSession, { onClose, onNext }) {
   session = newSession;
   onExit = onClose;
+  onNextRound = onNext;
   closeRequestedAt = 0;
   unmute(); // « Je ne peux pas écouter » vaut pour une leçon, pas pour toujours.
   showExercise();
@@ -88,6 +95,8 @@ function requestClose() {
   closeRequestedAt = Date.now();
   return toast('Appuie encore sur × pour quitter la leçon.');
 }
+
+const themeOf = ({ round }) => (round ? 'violet' : undefined);
 
 const heading = ({ label, prompt = 'Point de grammaire' }) =>
   label ? html`<p class="tag">${label}</p>` : html`<p class="prompt">${prompt}</p>`;
@@ -196,6 +205,7 @@ function showExercise() {
     ${exercise.withoutSound && soundSwitch()}`,
     progress: running.ratio,
     action: view.action,
+    theme: themeOf(running),
     onPrimary: () => {
       if (!check || running.result !== null) return advance();
       const correct = check();
@@ -237,6 +247,17 @@ function homeworkOf({ exercises, dailyStep }) {
   return paperHomework(exercises, words, getProgress());
 }
 
+function showRoundSummary() {
+  showScreen({
+    content: html`${confetti()} ${roundSummary(session, getProgress())}`,
+    progress: 1,
+    action: 'Partie suivante',
+    theme: themeOf(session),
+    onPrimary: onNextRound,
+    onClose: exit,
+  });
+}
+
 function showSummary() {
   const { xp, lessonId, dailyStep } = session;
   const progress = getProgress();
@@ -245,6 +266,7 @@ function showSummary() {
   if (dailyStep) completeDailyPart(progress, dailyStep, getCourses());
   saveProgress();
   playEffect('finish');
+  if (session.round) return showRoundSummary();
   const homework = homeworkOf(session);
 
   const root = showScreen({

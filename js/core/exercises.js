@@ -77,7 +77,7 @@ const teachWord = (word, course, label = 'On revoit ce mot') => ({
 
 const choice = (fields) => ({ kind: 'choice', ...fields });
 
-const wordToFrench = (word, course, context) =>
+export const wordToFrench = (word, course, context) =>
   choice({
     prompt: 'Que veut dire ce mot ?',
     stimulus: { word },
@@ -197,7 +197,7 @@ function fillWord(word, course, context) {
   return null;
 }
 
-function matchPairs(words) {
+export function matchPairs(words) {
   const chosen = uniqueBy(shuffle(words), (word) => word.fr).slice(0, PAIRS);
   return {
     kind: 'pairs',
@@ -323,18 +323,23 @@ function sentencesLesson(course) {
   ]);
 }
 
-/** Le mot-clé d'un point de grammaire, avec le pinyin qu'il a dans la phrase d'exemple. */
-function keywordOption(point, course) {
-  const tokens = tokenize(course.sentences[point.sentence]);
-  const first = Math.min(...findTokens(tokens, point.keyword));
-  let zh = '';
+/** Un mot avec le pinyin qu'il a dans cette phrase. */
+export function wordIn(sentence, zh) {
+  const tokens = tokenize(sentence);
+  const first = Math.min(...findTokens(tokens, zh));
+  let found = '';
   const syllables = [];
-  for (let i = first; i < tokens.length && zh.length < point.keyword.length; i++) {
-    zh += tokens[i].zh;
+  for (let i = first; i < tokens.length && found.length < zh.length; i++) {
+    found += tokens[i].zh;
     syllables.push(tokens[i].py);
   }
-  return { zh: point.keyword, py: syllables.join(' '), fr: point.fr };
+  return { zh, py: syllables.join(' ') };
 }
+
+const keywordOption = ({ keyword, sentence, fr }, course) => ({
+  ...wordIn(course.sentences[sentence], keyword),
+  fr,
+});
 
 /** La règle avec un exemple, puis deux exercices sur cet exemple. */
 export function grammarPoint(point, course, { courses }) {

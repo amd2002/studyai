@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseDocument } from '../js/core/course.js';
+import { isDigest } from '../js/core/digest.js';
 import { glossOf } from '../js/core/gloss.js';
-import { isHan, wordsOf } from '../js/core/tokenizer.js';
+import { findTokens, isHan, tokenize, wordsOf } from '../js/core/tokenizer.js';
 
 /** Ce qu'un cours doit respecter avant d'aller dans l'app, qu'il soit public ou privé. */
 
@@ -51,7 +52,45 @@ function checkPinyin(entry) {
   );
 }
 
+/** Les sens d'un mot. Une virgule entre parenthèses ne sépare pas deux sens. */
+const meaningsOf = ({ fr }) => fr.split(/[;,](?![^(]*\))/).map((meaning) => meaning.trim());
+
+function checkDistinctMeanings(words) {
+  const owner = new Map();
+  for (const word of words) {
+    for (const meaning of meaningsOf(word)) {
+      assert.ok(!owner.has(meaning), `${word.zh} et ${owner.get(meaning)} : même sens`);
+      owner.set(meaning, word.zh);
+    }
+  }
+}
+
+/** Un mot chinois cité dans une explication est suivi de son pinyin entre parenthèses. */
+const QUOTED_WITHOUT_PINYIN = /[\u3400-\u9fff](?![\u3400-\u9fff…]| \()/u;
+
+function checkExample(example) {
+  checkPinyin(example);
+  assert.ok(findTokens(tokenize(example), example.gap).size, `trou mal placé : ${example.zh}`);
+  assert.equal(new Set(example.wrong.map(({ zh }) => zh)).size, example.wrong.length, example.zh);
+}
+
+/** Le résumé du prof : `js/core/digest.js`. */
+export function checkDigest(digest) {
+  assert.deepEqual(parseDocument(digest, digest.id), digest, digest.id);
+  for (const { number, title, words, grammar } of digest.lessons) {
+    checkPinyin(title);
+    checkDistinctMeanings(words);
+    assert.equal(new Set(words.map(({ zh }) => zh)).size, words.length, `leçon ${number}`);
+    for (const { fr } of words) assert.ok(![...fr].some(isHan), `chinois sans pinyin : ${fr}`);
+    for (const { fr, examples } of grammar) {
+      assert.doesNotMatch(fr, QUOTED_WITHOUT_PINYIN, 'chinois sans pinyin');
+      examples.forEach(checkExample);
+    }
+  }
+}
+
 export function checkCourse(course) {
+  if (isDigest(course)) return checkDigest(course);
   assert.deepEqual(parseDocument(course, course.id), course, course.id);
   course.sentences.forEach((sentence) => checkSentence(sentence, course));
   [...course.words, ...course.glossary, ...course.grammar.flatMap((g) => g.examples ?? [])].forEach(

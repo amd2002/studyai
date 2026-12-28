@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 24 décembre 2026.
+Dernière mise à jour : 28 décembre 2026.
 
 ## Pour reprendre
 
@@ -18,10 +18,13 @@ Dernière mise à jour : 24 décembre 2026.
 - Compte Supabase créé et connecté le 24 décembre 2026. La progression y arrive.
 - Leçon 1 de Boya complète et reçue sur son iPhone le 24 décembre 2026. Il commence la partie 1 sur 11.
 
-| Cours en privé    | Contenu                                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `boya-01`         | Pages 1 à 7 : dialogue, journal, 25 mots, 3 points de grammaire avec leurs exemples, 25 caractères par morceaux, 30 exercices |
-| `boya-01-lecture` | Pages 7 et 8 : texte « 第一次坐飞机 » (Dì yī cì zuò fēijī, Mon premier vol), 7 mots, 7 caractères par morceaux, 9 questions   |
+| Cours en privé    | Contenu                                                                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `boya-01`         | Pages 1 à 7 : dialogue, journal, 25 mots, 3 points de grammaire avec leurs exemples, 25 caractères par morceaux, 30 exercices             |
+| `boya-01-lecture` | Pages 7 et 8 : texte « 第一次坐飞机 » (Dì yī cì zuò fēijī, Mon premier vol), 7 mots, 7 caractères par morceaux, 9 questions               |
+| `boya-24`         | Pages 163 à 167 : texte « 人生 » (Rénshēng, La vie), 15 phrases, 28 mots, 4 points de grammaire, 28 caractères par morceaux, 15 exercices |
+| `boya-24-lecture` | Page 168 : texte « 万幸 » (Wànxìng, Quelle chance !), 20 phrases, 11 mots, 9 caractères par morceaux                                      |
+| `digest-boya`     | Résumé du prof, leçons 1 à 20 : 620 mots, 59 points de grammaire. Visible seulement avec l'onglet Résumé, pas encore en ligne             |
 
 Le cours d'essai `cours-2026-12-24-avion-en-retard` est retiré de son compte (`deleted`) mais reste dans `courses.json`, dont on ne retire rien. La tâche programmée « Rappel chinois » ne lit plus ce fichier : elle envoie une phrase courte et le lien de l'app.
 
@@ -50,6 +53,7 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 - Synthèse pour le cahier, à la fin de chaque leçon et de la séance du jour : 4 mots au plus à écrire sur papier, 5 fois si raté, 3 fois si fragile, 1 fois si su, avec l'ordre des traits à déplier (`js/core/homework.js`). Le propriétaire ne veut pas de papier pendant les exercices. Sur la même branche.
 - « Tracer au doigt » : dans chaque leçon et chaque note, 4 caractères à la fois, 3 copies chacun au doigt (modèle montré, modèle repassé, case vide avec le modèle au-dessus). Les moins recopiés passent d'abord (`buildCopyLesson`, `progress.copied`). Ne compte pas comme écrit de mémoire. Sur la même branche.
 - Notes de classe : la photo d'un tableau, envoyée dans Claude, devient une fiche courte rangée dans sa matière (`parseNote` dans `js/core/course.js`, `js/ui/notes.js`, guide dans `LECONS.md`). Sur la même branche. La première note, `note-2026-12-25-ecoute` (听力), est prête mais pas envoyée : l'envoyer **après** la mise en ligne, sinon l'ancienne version la prend pour un cours.
+- Onglet « Résumé » (`js/core/digest.js`, `js/ui/digest.js`) : le résumé du prof, à part du parcours long, en jeu. Une partie : 5 mots montrés, paires, sens lu ou entendu, bons tons, une règle puis le mot qui manque. Les mots ratés reviennent, et « Partie suivante » enchaîne. Un mot su dans le parcours compte aussi ici. Leçons 15 et 20 sans grammaire dans le fichier du prof. Visuel validé par le propriétaire. Sur la même branche.
 - Rappels envoyés par StudyAI (`js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/`) : toucher la notification ouvre l'app, et non Claude. Prêts et testés sur la même branche, mais rien n'est encore installé dans Supabase ni en ligne.
 - L'app installée se met à jour toute seule.
 - Affichage contrôlé de 320 à 1280 px et téléphone couché, avec les marges de l'iPhone simulées. À confirmer sur son iPhone.

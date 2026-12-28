@@ -36,6 +36,7 @@ Où est quoi :
 | la répétition espacée, la progression | `js/core/progress.js`                                                |
 | le format d'un cours                  | `js/core/course.js`, `js/core/book-exercises.js`                     |
 | le parcours et l'ordre des leçons     | `js/core/path.js`                                                    |
+| le résumé du prof (onglet Résumé)     | `js/core/digest.js`, `js/ui/digest.js`                               |
 | les rappels                           | `js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/` |
 | la sauvegarde et le compte            | `js/services/store.js`, `supabase-remote.js`, `account.js`           |
 
@@ -61,6 +62,7 @@ Où est quoi :
 - L'`id` d'une leçon de livre est `matière-numéro` (`boya-10`) : c'est lui qui la range (`js/core/lesson-order.js`).
 - `books/` contient le sommaire des livres : reprendre le titre exact de la leçon quand un cours en vient. Ces fichiers ne sont pas envoyés dans l'app.
 - Une leçon entière d'un livre ne va jamais dans `courses.json`, qui est public : elle s'écrit dans `private/` (ignoré par Git) et va dans la table privée `documents` de Supabase. Marche à suivre et format : `LECONS.md`.
+- `kind: "digest"` : le résumé du prof, joué par parties de 5 mots, à part du parcours et de la séance du jour. Chaque partie montre d'abord ses mots et sa règle. Format : `LECONS.md`.
 - Un cours importé n'est jamais fiable : il passe par `parseCourse` (`js/core/course.js`).
 - Ne pas copier la marque Duolingo (logo, mascotte, visuels). La mascotte est la chèvre de `js/ui/mascot.js`.
 - Sur téléphone, le bouton du son est dessiné par Claude dans `#sound-slot`, et le son est coupé à chaque ouverture (`js/services/audio.js`).
