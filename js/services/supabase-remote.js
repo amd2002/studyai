@@ -8,7 +8,7 @@ import { RemoteWriter } from './remote-writer.js';
  * puis seulement ce qui a changé : le réseau est lent.
  */
 /** Changer le numéro quand un cours gagne un champ : l'app relit alors tous les cours. */
-const VERSIONS_KEY = 'studyai-zh-versions-2';
+const VERSIONS_KEY = 'studyai-zh-versions-3';
 
 const saveVersions = (versions) => write(VERSIONS_KEY, JSON.stringify(versions));
 
