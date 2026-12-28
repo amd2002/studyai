@@ -58,6 +58,14 @@ export class Session {
     return { right: total - this.missed, total };
   }
 
+  /** Dans une partie du résumé, un mot raté le reste : trouver ensuite son ton ne suffit pas. */
+  staysMissed(word) {
+    return (
+      this.round !== null &&
+      this.exercises.some(({ isRetry, practises }) => isRetry && practises === word)
+    );
+  }
+
   answer(correct) {
     this.result = correct;
     this.streak = correct ? this.streak + 1 : 0;

@@ -24,7 +24,7 @@ Dernière mise à jour : 28 décembre 2026.
 | `boya-01-lecture` | Pages 7 et 8 : texte « 第一次坐飞机 » (Dì yī cì zuò fēijī, Mon premier vol), 7 mots, 7 caractères par morceaux, 9 questions               |
 | `boya-24`         | Pages 163 à 167 : texte « 人生 » (Rénshēng, La vie), 15 phrases, 28 mots, 4 points de grammaire, 28 caractères par morceaux, 15 exercices |
 | `boya-24-lecture` | Page 168 : texte « 万幸 » (Wànxìng, Quelle chance !), 20 phrases, 11 mots, 9 caractères par morceaux                                      |
-| `digest-boya`     | Résumé du prof, leçons 1 à 20 : 620 mots, 59 points de grammaire. Visible seulement avec l'onglet Résumé, pas encore en ligne             |
+| `digest-boya`     | Résumé du prof, leçons 1 à 20 : 620 mots, 59 points de grammaire. Dans l'onglet Résumé                                                    |
 
 Le cours d'essai `cours-2026-12-24-avion-en-retard` est retiré de son compte (`deleted`) mais reste dans `courses.json`, dont on ne retire rien. La tâche programmée « Rappel chinois » ne lit plus ce fichier : elle envoie une phrase courte et le lien de l'app.
 
@@ -48,13 +48,13 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 - Un parcours et un livre par matière (`js/core/subjects.js`). Les mots à revoir restent communs.
 - Son : voix du téléphone, sinon voix de Claude (bouton à activer sur téléphone). Sans son, le pinyin s'affiche.
 - Voix chinoise du téléphone : la plus naturelle est choisie (`js/core/voices.js`), et on peut en changer dans l'onglet du profil. Les vieilles voix robotiques d'Apple passent en dernier.
-- Sons originaux, fabriqués par le navigateur (`js/services/effects.js`) : clic sur une carte, carillon qui monte avec les bonnes réponses, série de 5, erreur douce, fin de leçon, coffre. Sur la branche `claude/laughing-rubin-4zb0et`, pas encore en ligne.
-- Leçons rangées par numéro, même ajoutées dans le désordre (`js/core/lesson-order.js`). La séance du jour finit la leçon commencée, puis prend la plus petite pas encore faite. En haut du parcours, une rangée de boutons mène à chaque leçon. Sur la même branche.
-- Synthèse pour le cahier, à la fin de chaque leçon et de la séance du jour : 4 mots au plus à écrire sur papier, 5 fois si raté, 3 fois si fragile, 1 fois si su, avec l'ordre des traits à déplier (`js/core/homework.js`). Le propriétaire ne veut pas de papier pendant les exercices. Sur la même branche.
-- « Tracer au doigt » : dans chaque leçon et chaque note, 4 caractères à la fois, 3 copies chacun au doigt (modèle montré, modèle repassé, case vide avec le modèle au-dessus). Les moins recopiés passent d'abord (`buildCopyLesson`, `progress.copied`). Ne compte pas comme écrit de mémoire. Sur la même branche.
-- Notes de classe : la photo d'un tableau, envoyée dans Claude, devient une fiche courte rangée dans sa matière (`parseNote` dans `js/core/course.js`, `js/ui/notes.js`, guide dans `LECONS.md`). Sur la même branche. La première note, `note-2026-12-25-ecoute` (听力), est prête mais pas envoyée : l'envoyer **après** la mise en ligne, sinon l'ancienne version la prend pour un cours.
-- Onglet « Résumé » (`js/core/digest.js`, `js/ui/digest.js`) : le résumé du prof, à part du parcours long, en jeu. Une partie : 5 mots montrés, paires, sens lu ou entendu, bons tons, une règle puis le mot qui manque. Les mots ratés reviennent, et « Partie suivante » enchaîne. Un mot su dans le parcours compte aussi ici. Leçons 15 et 20 sans grammaire dans le fichier du prof. Visuel validé par le propriétaire. Sur la même branche.
-- Rappels envoyés par StudyAI (`js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/`) : toucher la notification ouvre l'app, et non Claude. Prêts et testés sur la même branche, mais rien n'est encore installé dans Supabase ni en ligne.
+- Sons originaux, fabriqués par le navigateur (`js/services/effects.js`) : clic sur une carte, carillon qui monte avec les bonnes réponses, série de 5, erreur douce, fin de leçon, coffre. En ligne depuis le 28 décembre 2026, avec les six points suivants.
+- Leçons rangées par numéro, même ajoutées dans le désordre (`js/core/lesson-order.js`). La séance du jour finit la leçon commencée, puis prend la plus petite pas encore faite. En haut du parcours, une rangée de boutons mène à chaque leçon.
+- Synthèse pour le cahier, à la fin de chaque leçon et de la séance du jour : 4 mots au plus à écrire sur papier, 5 fois si raté, 3 fois si fragile, 1 fois si su, avec l'ordre des traits à déplier (`js/core/homework.js`). Le propriétaire ne veut pas de papier pendant les exercices.
+- « Tracer au doigt » : dans chaque leçon et chaque note, 4 caractères à la fois, 3 copies chacun au doigt (modèle montré, modèle repassé, case vide avec le modèle au-dessus). Les moins recopiés passent d'abord (`buildCopyLesson`, `progress.copied`). Ne compte pas comme écrit de mémoire.
+- Notes de classe : la photo d'un tableau, envoyée dans Claude, devient une fiche courte rangée dans sa matière (`parseNote` dans `js/core/course.js`, `js/ui/notes.js`, guide dans `LECONS.md`). La première note, `note-2026-12-25-ecoute` (听力), est prête : l'envoyer après la mise en ligne, sinon l'ancienne version la prend pour un cours.
+- Onglet « Résumé » (`js/core/digest.js`, `js/ui/digest.js`) : le résumé du prof, à part du parcours long, en jeu. Une partie : 5 mots montrés, paires, sens lu ou entendu, bons tons, une règle puis le mot qui manque. Les mots ratés reviennent, et « Partie suivante » enchaîne. Un mot su dans le parcours compte aussi ici. Leçons 15 et 20 sans grammaire dans le fichier du prof. Visuel validé par le propriétaire.
+- Rappels envoyés par StudyAI (`js/services/reminders.js`, `sw.js`, `supabase/functions/reminders/`) : toucher la notification ouvre l'app, et non Claude. Tables, horaire et fonction installés dans Supabase le 28 décembre 2026. Reste l'essai sur son iPhone.
 - L'app installée se met à jour toute seule.
 - Affichage contrôlé de 320 à 1280 px et téléphone couché, avec les marges de l'iPhone simulées. À confirmer sur son iPhone.
 - « Chercher les nouveaux cours » regarde le site et le compte. Les tracés des leçons privées sont gardés pour écrire sans réseau.
@@ -72,13 +72,10 @@ Suivre `LECONS.md`. Le propriétaire envoie toutes les pages, puis écrit « C'e
 
 ## Mettre les rappels en service
 
-Chaque étape demande l'accord du propriétaire.
+Fait le 28 décembre 2026, avec son accord : migration, fonction `reminders` (`verify_jwt` à faux, elle vérifie elle-même son jeton) et mise en ligne. Reste :
 
-1. Appliquer `supabase/migrations/20261225000000_reminders.sql` (deux tables, l'horaire, l'envoi).
-2. Déployer la fonction `reminders` avec `verify_jwt` à faux : elle vérifie elle-même son jeton. Elle fabrique la clé de signature toute seule.
-3. Fusionner la branche dans `main`.
-4. Il ouvre l'app, Profil, « Activer les rappels ». Envoyer un essai : `select public.send_reminders();`, puis lire `net._http_response`.
-5. Si le rappel arrive et ouvre StudyAI, mettre en pause la tâche « Rappel chinois » de Claude.
+1. Il ouvre l'app, Profil, « Activer les rappels ». Envoyer un essai : `select public.send_reminders();`, puis lire `net._http_response`.
+2. Si le rappel arrive et ouvre StudyAI, mettre en pause la tâche « Rappel chinois » de Claude.
 
 ## Compte Supabase
 

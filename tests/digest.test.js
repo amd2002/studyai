@@ -82,6 +82,20 @@ test('le score compte seulement le premier essai', () => {
   assert.deepEqual(session.score, { right: 1, total: 2 });
 });
 
+test('un mot raté le reste jusqu’à la fin de la partie', () => {
+  const exercises = [
+    { kind: 'choice', practises: '苹果' },
+    { kind: 'choice', practises: '苹果' },
+  ];
+  for (const round of [{ digestId: 'x', number: 1 }, null]) {
+    const session = new Session({ exercises, round });
+    assert.equal(session.staysMissed('苹果'), false);
+    session.answer(false);
+    session.advance();
+    assert.equal(session.staysMissed('苹果'), round !== null, 'seulement dans le résumé');
+  }
+});
+
 test('les faux pinyins changent un seul ton', () => {
   assert.deepEqual(toneVariants('chá'), ['chā', 'chǎ', 'chà']);
   assert.ok(!toneVariants('shuǐguǒ').includes('shuíguǒ'), 'ce serait la vraie prononciation');
