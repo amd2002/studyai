@@ -19,7 +19,7 @@ import { hasClearTones, toneVariants } from './tones.js';
 
 const DIGEST = 'digest';
 const ROUND_WORDS = 5;
-const PINYIN_QUESTIONS = 3;
+const PINYIN_QUESTIONS = 2;
 const WRONG_ANSWERS = 2;
 
 /* ---------- Lecture d'un document ---------- */
@@ -93,6 +93,9 @@ const roundWords = ({ words }, progress) =>
 const examplesOf = ({ grammar }) =>
   grammar.flatMap((point) => point.examples.map((example) => ({ point, example })));
 
+/** Une partie va vite : toucher une réponse la valide, et une erreur revient sans sa fiche. */
+const quick = (question) => ({ ...question, checksOnTap: true, refresher: undefined });
+
 /** Lire un mot, ou l'entendre, puis choisir son sens. */
 function meaning(word, course, context, isHeard) {
   const reading = wordToFrench(word, course, context);
@@ -106,7 +109,9 @@ function meaning(word, course, context, isHeard) {
   };
 }
 
-function pinyinQuestion(word, refresher) {
+const canAskPinyin = (word) => hasClearTones(word) && toneVariants(word.py).length >= WRONG_ANSWERS;
+
+function pinyinQuestion(word) {
   const wrong = shuffle(toneVariants(word.py)).slice(0, WRONG_ANSWERS);
   return {
     kind: 'choice',
@@ -117,11 +122,18 @@ function pinyinQuestion(word, refresher) {
     answer: word.py,
     reveal: word,
     practises: word.zh,
-    refresher,
   };
 }
 
-const canAskPinyin = (word) => hasClearTones(word) && toneVariants(word.py).length >= WRONG_ANSWERS;
+/** Une seule question par mot : son sens, lu ou entendu, ou ses tons. */
+function wordQuestions(words, course, context, canListen) {
+  const forPinyin = shuffle(words.filter(canAskPinyin)).slice(0, PINYIN_QUESTIONS);
+  const forMeaning = shuffle(words.filter((word) => !forPinyin.includes(word)));
+  return [
+    ...forMeaning.map((word, i) => meaning(word, course, context, canListen && i % 2 === 1)),
+    ...forPinyin.map(pinyinQuestion),
+  ];
+}
 
 const grammarCard = ({ point: { pattern, py, fr }, example }) => ({
   kind: 'grammar',
@@ -129,7 +141,7 @@ const grammarCard = ({ point: { pattern, py, fr }, example }) => ({
   sentence: example,
 });
 
-const gapQuestion = ({ example }, refresher) => ({
+const gapQuestion = ({ example }) => ({
   kind: 'choice',
   prompt: 'Quel mot manque ?',
   stimulus: { centered: { sentence: example, gap: example.gap, fr: example.fr } },
@@ -138,11 +150,10 @@ const gapQuestion = ({ example }, refresher) => ({
   answer: example.gap,
   reveal: { zh: example.zh, py: example.py, fr: example.fr },
   understands: example.zh,
-  refresher,
 });
 
 /**
- * Une partie : 5 mots montrés, puis des jeux sur ces mots et une règle de la leçon.
+ * Une partie : 5 mots montrés, des paires, une question par mot, puis une règle et son trou.
  * On ne demande jamais un mot ni une règle qui n'ont pas été montrés juste avant.
  * @param {DigestLesson} lesson
  * @param {{ progress: import('./progress.js').Progress, canListen: boolean }} context
@@ -152,22 +163,12 @@ export function buildRound(lesson, { progress, canListen }) {
   const examples = examplesOf(lesson);
   const course = { words, sentences: examples.map(({ example }) => example) };
   const context = { courses: [], knownWords: words };
-  const meanings = shuffle(words).map((word, i) =>
-    meaning(word, course, context, canListen && i % 2 === 1),
-  );
-  const refresherOf = (word) => meanings.find(({ practises }) => practises === word.zh).refresher;
-  const pinyin = shuffle(words.filter(canAskPinyin))
-    .slice(0, PINYIN_QUESTIONS)
-    .map((word) => pinyinQuestion(word, refresherOf(word)));
-
   const [rule] = examples.toSorted(byNeed(({ example }) => progress.phrases[example.zh]));
-  const card = rule && grammarCard(rule);
   return compact([
     { kind: 'preview', prompt: `Regarde ces ${words.length} mots`, words },
     matchPairs(words),
-    ...meanings,
-    card,
-    ...pinyin,
-    rule && gapQuestion(rule, card),
+    ...wordQuestions(words, course, context, canListen).map(quick),
+    rule && grammarCard(rule),
+    rule && quick(gapQuestion(rule)),
   ]);
 }

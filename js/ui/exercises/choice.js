@@ -48,10 +48,11 @@ export const choice = {
 
     buttons.forEach((button, i) =>
       button.addEventListener('click', () => {
+        if (exercise.checksOnTap) return controls.resolve(check(i));
         buttons.forEach((other) => other.classList.toggle('is-selected', other === button));
         // Dans un texte à trou, entendre le mot ne donne pas la réponse, mais gêne la lecture.
         if (exercise.optionsIn === 'zh' && !exercise.stimulus.gap) speak(exercise.options[i].zh);
-        controls.ready(() => check(i));
+        return controls.ready(() => check(i));
       }),
     );
     mountStimulus(root);

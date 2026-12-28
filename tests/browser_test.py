@@ -52,7 +52,7 @@ SOLVE = """async (mistakes) => {
     if (e.kind === 'choice') {
       const good = e.options.findIndex(o => o.zh === e.answer);
       const miss = !e.isRetry && wrong < mistakes; if (miss) wrong++;
-      $(`[data-option="${miss ? (good + 1) % e.options.length : good}"]`).click(); next();
+      $(`[data-option="${miss ? (good + 1) % e.options.length : good}"]`).click(); if (!e.checksOnTap) next();
       if (s.result !== !miss) throw new Error('mauvaise correction');
     } else if (e.kind === 'order') {
       let rest = e.answer; const used = new Set();

@@ -82,17 +82,14 @@ test('le score compte seulement le premier essai', () => {
   assert.deepEqual(session.score, { right: 1, total: 2 });
 });
 
-test('un mot raté le reste jusqu’à la fin de la partie', () => {
-  const exercises = [
-    { kind: 'choice', practises: '苹果' },
-    { kind: 'choice', practises: '苹果' },
-  ];
-  for (const round of [{ digestId: 'x', number: 1 }, null]) {
-    const session = new Session({ exercises, round });
-    assert.equal(session.staysMissed('苹果'), false);
-    session.answer(false);
-    session.advance();
-    assert.equal(session.staysMissed('苹果'), round !== null, 'seulement dans le résumé');
+test('une partie est courte : une seule question par mot, sans fiche à revoir', () => {
+  for (let i = 0; i < 20; i++) {
+    const games = buildRound(lesson, context());
+    const asked = games.flatMap(({ practises }) => practises ?? []);
+    assert.equal(games.length, 9);
+    assert.deepEqual(asked.toSorted(), games[0].words.map(({ zh }) => zh).toSorted());
+    const questions = games.filter(({ kind }) => kind === 'choice');
+    assert.ok(questions.every(({ checksOnTap, refresher }) => checksOnTap && !refresher));
   }
 });
 

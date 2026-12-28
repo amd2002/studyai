@@ -134,8 +134,7 @@ function countCopy(char) {
 /** Seule la première tentative compte : la reprise vient juste après la correction. */
 function recordResult(exercise, correct) {
   if (exercise.isRetry) return;
-  if (exercise.practises && !(correct && session.staysMissed(exercise.practises)))
-    recordAnswer('words', exercise.practises, correct);
+  if (exercise.practises) recordAnswer('words', exercise.practises, correct);
   if (exercise.understands) recordAnswer('phrases', exercise.understands, correct);
   if (exercise.kind === 'write' && !exercise.withModel) recordAnswer('hz', exercise.char, correct);
   if (exercise.copy === LAST_COPY) countCopy(exercise.char);
@@ -205,7 +204,7 @@ function showExercise() {
     content: html`${contextNote(exercise)} ${heading(shown)} ${view.render(shown)}
     ${exercise.withoutSound && soundSwitch()}`,
     progress: running.ratio,
-    action: view.action,
+    action: exercise.checksOnTap ? 'Touche la bonne réponse' : view.action,
     theme: themeOf(running),
     onPrimary: () => {
       if (!check || running.result !== null) return advance();
