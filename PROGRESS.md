@@ -110,6 +110,7 @@ Interdit : utiliser l'identifiant ou le jeton de l'abonnement Claude dans l'app.
 4. Lui proposer, après la leçon 1, d'écrire la phrase au clavier au lieu de placer les mots.
 5. En attente de son accord, visuels déjà montrés : mots du quotidien, sommaire du livre.
 6. En attente : traducteur pour les autres apps. Il a dit d'attendre.
+7. « Écouter la leçon », comme un podcast, demandé le 30 décembre 2026 : visuel et extrait de la leçon 24 envoyés, attendre son accord. Un fichier audio préparé d'avance, car la voix du téléphone se coupe écran verrouillé ; stockage privé dans Supabase. Voix gratuite Kokoro (`ff_siwis`, `zf_xiaoxiao`). Comparer chaque pinyin lu à celui de la leçon : elle se trompait sur 迷倒 (mí dǎo).
 
 ## Décisions
 
